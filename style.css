@@ -841,3 +841,266 @@ html, body {
     width: 100vw;
   }
 }
+
+/* Tablet and touch-first layout: keep controls reachable without crowding the game. */
+@media (max-width: 1180px) {
+  html,
+  body {
+    min-height: 100svh;
+    min-height: 100dvh;
+    touch-action: pan-x;
+  }
+
+  body {
+    padding: 0;
+    justify-content: flex-start;
+  }
+
+  #app-shell {
+    width: 100%;
+    height: 100svh;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+
+  .parent-curriculum-strip {
+    min-height: 36px;
+    padding: 5px 10px;
+  }
+
+  .app-header-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "rewards cars"
+      "modes modes";
+    justify-content: initial;
+    gap: 7px;
+    min-height: 0;
+    padding: 7px 10px 9px;
+  }
+
+  .app-header-bar > .hud-cluster:first-child {
+    grid-area: rewards;
+    justify-self: start;
+  }
+
+  .app-header-bar > .toddler-mode-dock {
+    grid-area: modes;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-header-bar > .toddler-mode-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-header-bar > .hud-cluster:last-child {
+    grid-area: cars;
+    justify-self: end;
+  }
+
+  .hud-cluster {
+    gap: 7px;
+  }
+
+  .toddler-mode-dock {
+    gap: 5px;
+    padding: 4px 6px;
+    border-radius: 17px;
+  }
+
+  .mode-giant-btn {
+    flex: 1 0 72px;
+    max-width: 180px;
+    min-width: 72px;
+    min-height: 52px;
+    height: auto;
+    padding: 4px 5px;
+  }
+
+  .mode-giant-btn .mode-icon-slot,
+  .mode-giant-btn .mode-icon-slot img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .mode-giant-btn .mode-sub {
+    font-size: clamp(0.62rem, 1.15vw, 0.74rem);
+    line-height: 1.05;
+  }
+
+  .car-transform-bar {
+    gap: 3px;
+    padding: 3px 5px;
+  }
+
+  .car-chip-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .toy-pill {
+    min-height: 42px;
+    height: 42px;
+  }
+
+  .toy-pill.sound-btn {
+    width: 42px;
+  }
+
+  #stage-aspect-box {
+    width: min(100%, calc((100dvh - 145px) * 16 / 9));
+  }
+}
+
+/* Stack the toolbar on narrow phones so its 44px touch targets stay usable. */
+@media (max-width: 580px) {
+  .parent-curriculum-strip {
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+
+  .curriculum-badge {
+    font-size: 0.62rem;
+  }
+
+  .parent-gate-btn {
+    width: 34px;
+    height: 30px;
+    padding: 3px 5px;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #parental-gate-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .app-header-bar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "rewards"
+      "cars"
+      "modes";
+    gap: 6px;
+    padding: 6px 8px 8px;
+  }
+
+  .app-header-bar > .hud-cluster:first-child,
+  .app-header-bar > .hud-cluster:last-child {
+    justify-self: center;
+  }
+
+  .app-header-bar > .toddler-mode-dock {
+    justify-content: flex-start;
+  }
+
+  .mode-giant-btn {
+    flex: 1 0 56px;
+    min-width: 56px;
+    max-width: none;
+    padding-right: 2px;
+    padding-left: 2px;
+  }
+
+  .mode-giant-btn .mode-sub {
+    white-space: normal;
+    font-size: 0.58rem;
+    text-align: center;
+  }
+
+  .car-chip-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .toy-pill {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .toy-pill.sound-btn {
+    width: 44px;
+  }
+
+  #stage-aspect-box {
+    width: 100%;
+  }
+
+  #bilingual-popup {
+    gap: 6px;
+    padding: 5px 10px;
+    border-width: 2px;
+  }
+
+  #bilingual-popup .pop-en,
+  #bilingual-popup .pop-ko {
+    font-size: clamp(0.72rem, 3.2vw, 0.95rem);
+  }
+}
+
+@media (max-width: 580px) and (orientation: landscape) {
+  .app-header-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "rewards modes"
+      "cars modes";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 5px;
+    padding: 5px 8px;
+  }
+
+  .app-header-bar > .hud-cluster:last-child {
+    justify-self: start;
+  }
+
+  .app-header-bar > .toddler-mode-dock {
+    height: 100%;
+  }
+
+  .mode-giant-btn {
+    flex-basis: 68px;
+    min-width: 68px;
+    min-height: 46px;
+  }
+
+  .car-transform-bar {
+    gap: 1px;
+    padding: 2px;
+  }
+
+  .car-chip-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .toy-pill {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .toy-pill.sound-btn {
+    width: 44px;
+  }
+
+  #stage-aspect-box {
+    width: min(100%, calc((100dvh - 145px) * 16 / 9));
+  }
+}
