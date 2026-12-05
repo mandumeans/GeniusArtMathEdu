@@ -1,0 +1,435 @@
+{
+  "project": {
+    "name": "GeniusArtMathEdu",
+    "code": "G.A.M.E.",
+    "subtitle": "루파·모시·부릉이의 부릉부릉 미술·수학 놀이터",
+    "targetAge": "2-3",
+    "benchmark": ["Lingokids", "Sago Mini Road Trip", "GoodAppMyEdu"],
+    "version": "1.0.0"
+  },
+  "uxConfig": {
+    "noFail": true,
+    "zeroTextToddlerUi": true,
+    "mobileTouchFirst": true,
+    "fullscreenViewport": "100dvh",
+    "touchAction": "none",
+    "giantHitboxMinPx": 108,
+    "hitboxExpandMultiplier": 1.3,
+    "magneticSnapRadiusPx": 95,
+    "idleFingerHintMs": 3000,
+    "tapAndSwipeFallback": true,
+    "multitouchEnabled": true,
+    "uiPolicy": {
+      "toddlerFullscreenOnly": true,
+      "hideParentalHeaderInUi": true,
+      "hideParentalButtonInUi": true,
+      "stickerBookEnabled": true
+    },
+    "backendCompatibility": {
+      "parentalGateAction": "HOLD_PARENTAL_GATE",
+      "parentalGateHoldMs": 3000,
+      "keepEduMetrics": true,
+      "keepParentalReportOpenField": true
+    }
+  },
+  "visualEffects": [
+    {
+      "id": "global_touch_ripple",
+      "name": "Global Touch Ripple & Starburst",
+      "trigger": "any_pointer_down",
+      "description": "빈 배경이나 도로를 터치해도 손가락 끝에서 동심원 물결 + 별·하트·음표 파티클 폭발"
+    },
+    {
+      "id": "finger_drag_rainbow_trail",
+      "name": "Finger Drag Rainbow Trail",
+      "trigger": "pointer_move_drag_swipe",
+      "description": "손가락 드래그/스와이프 시 무지개 별가루 및 비눗방울 궤적 실시간 렌더링"
+    },
+    {
+      "id": "squash_stretch_jelly",
+      "name": "Squash & Stretch Jelly Physics",
+      "trigger": "object_or_button_tap",
+      "squashScaleX": 1.3,
+      "squashScaleY": 0.75,
+      "stretchScaleX": 0.85,
+      "stretchScaleY": 1.25,
+      "ease": "Bounce.easeOut"
+    },
+    {
+      "id": "signature_particle_vfx",
+      "name": "Signature Particle VFX",
+      "trigger": "mode_action_or_clear",
+      "confettiCountOnClear": 60,
+      "screenFlashOnClear": true
+    },
+    {
+      "id": "camera_shake_zoom_punch",
+      "name": "Micro Screen Shake & Zoom Punch",
+      "trigger": "tower_crash_or_fuel_boost",
+      "shakeIntensity": 0.012,
+      "shakeDurationMs": 260,
+      "zoomPunchScale": 1.06
+    },
+    {
+      "id": "floating_bounce_popups",
+      "name": "Big Size 3D Floating Bounce Popups",
+      "trigger": "count_color_or_word_event",
+      "durationMs": 900
+    }
+  ],
+  "assets": {
+    "lupa_clean": "assets/lupa_clean.png",
+    "mossi_clean": "assets/mossi_clean.png",
+    "playworld_bg": "assets/playworld_bg.png",
+    "cars_spritesheet_clean": "assets/cars_spritesheet_clean.png",
+    "atlasConfig": {
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "columns": 4,
+      "rows": 4
+    }
+  },
+  "characters": [
+    {
+      "id": "lupa",
+      "nameEn": "Lupa",
+      "nameKo": "루파",
+      "species": "Pink Axolotl",
+      "domain": "art",
+      "textureKey": "lupa_clean",
+      "origin": "GoodAppMyEdu",
+      "voiceKey": "friend_lupa",
+      "reaction": "rainbow_bubbles_giggle"
+    },
+    {
+      "id": "mossi",
+      "nameEn": "Mossi",
+      "nameKo": "모시",
+      "species": "Mint Fluffy Puppy",
+      "domain": "music_action",
+      "textureKey": "mossi_clean",
+      "origin": "GoodAppMyEdu",
+      "voiceKey": "friend_mossi",
+      "reaction": "tail_wag_tower_cheer"
+    },
+    {
+      "id": "vroomy",
+      "nameEn": "Vroomy",
+      "nameKo": "부릉이",
+      "species": "Transforming Toy Car",
+      "domain": "math_drive",
+      "textureKey": "cars_sheet",
+      "defaultFrame": "car_vroomy_red",
+      "origin": "NanoBananaAI",
+      "voiceKey": "red_car",
+      "reaction": "vroom_jump_trick"
+    }
+  ],
+  "carVariants": [
+    {
+      "id": "red_sport",
+      "nameEn": "Red Car",
+      "nameKo": "빨간 스포츠카 부릉이",
+      "spriteFrame": "car_vroomy_red",
+      "frameIndex": 0,
+      "accentHex": "#FF4D5A",
+      "sound": "playHonk",
+      "voiceKey": "red_car"
+    },
+    {
+      "id": "fire_truck",
+      "nameEn": "Fire Truck",
+      "nameKo": "삐뽀 소방차",
+      "spriteFrame": "car_fire_truck",
+      "frameIndex": 1,
+      "accentHex": "#E63946",
+      "sound": "playSiren",
+      "voiceKey": "fire_truck"
+    },
+    {
+      "id": "police_car",
+      "nameEn": "Police Car",
+      "nameKo": "폴리 경찰차",
+      "spriteFrame": "car_police",
+      "frameIndex": 2,
+      "accentHex": "#2D7FF9",
+      "sound": "playSiren",
+      "voiceKey": "police_car"
+    },
+    {
+      "id": "dump_truck",
+      "nameEn": "Dump Truck",
+      "nameKo": "영차 덤프트럭",
+      "spriteFrame": "car_dump_truck",
+      "frameIndex": 3,
+      "accentHex": "#FFB703",
+      "sound": "playHonk",
+      "voiceKey": "dump_truck"
+    },
+    {
+      "id": "rainbow_racer",
+      "nameEn": "Rainbow Car",
+      "nameKo": "무지개 레이서",
+      "spriteFrame": "car_rainbow",
+      "frameIndex": 4,
+      "accentHex": "#FF6FD8",
+      "sound": "playPaintSplash",
+      "voiceKey": "rainbow_car"
+    }
+  ],
+  "modes": [
+    {
+      "id": "town_hub",
+      "titleEn": "Vroomy's Town Drive",
+      "titleKo": "부릉부릉 카 타운 허브",
+      "domain": "motor_exploration",
+      "iconFrame": "car_vroomy_red",
+      "description": "화면 어디든 터치하면 부릉이가 루파·모시와 달려가며 풍선·과일·별을 터뜨리고 점프 묘기를 부리는 자유 탐색 허브"
+    },
+    {
+      "id": "art_carwash",
+      "titleEn": "Rainbow Car Wash & Paint Mix",
+      "titleKo": "무지개 버블 세차 & 색깔 혼합 도색 공방",
+      "domain": "art_color",
+      "iconFrame": "tool_sponge",
+      "scrubStep": 25,
+      "description": "비누거품 스펀지로 진흙을 닦아내고 3원색 물감(빨강·노랑·파랑)을 섞어 차체 색상을 도색하는 감각 미술 놀이"
+    },
+    {
+      "id": "math_fuel",
+      "titleEn": "1-2-3 Fruit Fuel Station",
+      "titleKo": "1~5 과일 주유소 & 화물 트럭",
+      "domain": "math_counting",
+      "iconFrame": "item_fuel_pump",
+      "targetRange": [1, 5],
+      "description": "목표 숫자(1~5)만큼 사과·바나나·딸기 연료를 주유하며 수량과 숫자를 익히고 터보 부스터로 질주하는 수 개념 놀이"
+    },
+    {
+      "id": "math_bridge",
+      "titleEn": "Shape Bridge & Tower Smash",
+      "titleKo": "모양 블록 다리 & 타워 크래시",
+      "domain": "math_geometry",
+      "iconFrame": "shape_square_bridge",
+      "magneticSnapRadiusPx": 95,
+      "slotsPerRound": 3,
+      "description": "95px 자석 스냅으로 동그라미·세모·네모·별 다리를 조립한 뒤 부릉이와 모시가 돌진해 블록 타워를 와장창 무너뜨리는 도형 놀이"
+    },
+    {
+      "id": "art_xylophone",
+      "titleEn": "Honk Xylophone & Bilingual Parade",
+      "titleKo": "빵빵 경적 실로폰 & 한/영 퍼레이드",
+      "domain": "music_bilingual",
+      "iconFrame": "item_trophy",
+      "noteCount": 8,
+      "description": "8음계 무지개 아스팔트 건반을 터치하거나 글리산도로 훑으며 실로폰·경적 연주와 한/영 단어를 익히는 리듬 놀이"
+    }
+  ],
+  "colorMixing": {
+    "primaries": ["red", "yellow", "blue"],
+    "recipes": [
+      {
+        "id": "red",
+        "inputs": ["red"],
+        "nameEn": "Red",
+        "nameKo": "빨강",
+        "hex": "#FF4D5A",
+        "voiceKey": "color_red"
+      },
+      {
+        "id": "yellow",
+        "inputs": ["yellow"],
+        "nameEn": "Yellow",
+        "nameKo": "노랑",
+        "hex": "#FFD53D",
+        "voiceKey": "color_yellow"
+      },
+      {
+        "id": "blue",
+        "inputs": ["blue"],
+        "nameEn": "Blue",
+        "nameKo": "파랑",
+        "hex": "#3B9EFF",
+        "voiceKey": "color_blue"
+      },
+      {
+        "id": "orange",
+        "inputs": ["red", "yellow"],
+        "nameEn": "Orange",
+        "nameKo": "주황",
+        "hex": "#FF8C2B",
+        "voiceKey": "color_orange"
+      },
+      {
+        "id": "green",
+        "inputs": ["yellow", "blue"],
+        "nameEn": "Green",
+        "nameKo": "초록",
+        "hex": "#4CD964",
+        "voiceKey": "color_green"
+      },
+      {
+        "id": "purple",
+        "inputs": ["red", "blue"],
+        "nameEn": "Purple",
+        "nameKo": "보라",
+        "hex": "#A55EEA",
+        "voiceKey": "color_purple"
+      },
+      {
+        "id": "rainbow",
+        "inputs": ["red", "yellow", "blue"],
+        "nameEn": "Rainbow",
+        "nameKo": "무지개",
+        "hex": "#FF6FD8",
+        "voiceKey": "color_rainbow",
+        "transformsTo": "rainbow_racer"
+      }
+    ]
+  },
+  "fuelCounting": {
+    "minTarget": 1,
+    "maxTarget": 5,
+    "fruits": [
+      {
+        "id": "apple",
+        "nameEn": "Apple",
+        "nameKo": "사과",
+        "spriteFrame": "fruit_apple",
+        "frameIndex": 9,
+        "accentHex": "#FF4D5A"
+      },
+      {
+        "id": "banana",
+        "nameEn": "Banana",
+        "nameKo": "바나나",
+        "spriteFrame": "fruit_banana",
+        "frameIndex": 10,
+        "accentHex": "#FFD53D"
+      },
+      {
+        "id": "strawberry",
+        "nameEn": "Strawberry",
+        "nameKo": "딸기",
+        "spriteFrame": "fruit_strawberry",
+        "frameIndex": 11,
+        "accentHex": "#FF6B9D"
+      }
+    ],
+    "missions": [
+      { "targetNumber": 1, "voiceKey": "count_1", "rewardStars": 3 },
+      { "targetNumber": 2, "voiceKey": "count_2", "rewardStars": 3 },
+      { "targetNumber": 3, "voiceKey": "count_3", "rewardStars": 3 },
+      { "targetNumber": 4, "voiceKey": "count_4", "rewardStars": 3 },
+      { "targetNumber": 5, "voiceKey": "count_5", "rewardStars": 3 }
+    ]
+  },
+  "shapeBridge": {
+    "magneticSnapRadiusPx": 95,
+    "slotsPerRound": 3,
+    "towerSmashRewardStars": 3,
+    "shapes": [
+      {
+        "id": "circle",
+        "nameEn": "Circle",
+        "nameKo": "동그라미",
+        "spriteFrame": "shape_circle_wheel",
+        "frameIndex": 12,
+        "voiceKey": "shape_circle"
+      },
+      {
+        "id": "triangle",
+        "nameEn": "Triangle",
+        "nameKo": "세모",
+        "spriteFrame": "shape_triangle_sign",
+        "frameIndex": 13,
+        "voiceKey": "shape_triangle"
+      },
+      {
+        "id": "square",
+        "nameEn": "Square",
+        "nameKo": "네모",
+        "spriteFrame": "shape_square_bridge",
+        "frameIndex": 14,
+        "voiceKey": "shape_square"
+      },
+      {
+        "id": "star",
+        "nameEn": "Star",
+        "nameKo": "별",
+        "spriteFrame": "shape_star_booster",
+        "frameIndex": 15,
+        "voiceKey": "shape_star"
+      }
+    ]
+  },
+  "xylophone": {
+    "notes": [
+      { "index": 0, "solfegeKo": "도", "note": "C4", "freqHz": 261.63, "colorHex": "#FF4D5A", "wordKey": "red_car" },
+      { "index": 1, "solfegeKo": "레", "note": "D4", "freqHz": 293.66, "colorHex": "#FF8C2B", "wordKey": "fire_truck" },
+      { "index": 2, "solfegeKo": "미", "note": "E4", "freqHz": 329.63, "colorHex": "#FFD53D", "wordKey": "color_yellow" },
+      { "index": 3, "solfegeKo": "파", "note": "F4", "freqHz": 349.23, "colorHex": "#4CD964", "wordKey": "color_green" },
+      { "index": 4, "solfegeKo": "솔", "note": "G4", "freqHz": 392.00, "colorHex": "#3B9EFF", "wordKey": "police_car" },
+      { "index": 5, "solfegeKo": "라", "note": "A4", "freqHz": 440.00, "colorHex": "#5E60CE", "wordKey": "shape_star" },
+      { "index": 6, "solfegeKo": "시", "note": "B4", "freqHz": 493.88, "colorHex": "#A55EEA", "wordKey": "friend_lupa" },
+      { "index": 7, "solfegeKo": "높은도", "note": "C5", "freqHz": 523.25, "colorHex": "#FF6FD8", "wordKey": "rainbow_car" }
+    ],
+    "songs": [
+      {
+        "id": "twinkle_star",
+        "titleEn": "Twinkle Little Star",
+        "titleKo": "반짝반짝 작은 별",
+        "sequence": [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0]
+      },
+      {
+        "id": "wheels_on_bus",
+        "titleEn": "Wheels on the Bus",
+        "titleKo": "바퀴가 굴러가네",
+        "sequence": [0, 3, 3, 3, 5, 7, 5, 3, 4, 2, 0]
+      }
+    ]
+  },
+  "bilingualDictionary": [
+    { "key": "red_car", "category": "vehicle", "en": "Red Car!", "ko": "빨간 자동차 부릉부릉!" },
+    { "key": "fire_truck", "category": "vehicle", "en": "Fire Truck!", "ko": "용감한 소방차 삐뽀삐뽀!" },
+    { "key": "police_car", "category": "vehicle", "en": "Police Car!", "ko": "출동 경찰차 위잉위잉!" },
+    { "key": "dump_truck", "category": "vehicle", "en": "Dump Truck!", "ko": "힘센 덤프트럭 영차!" },
+    { "key": "rainbow_car", "category": "vehicle", "en": "Rainbow Car!", "ko": "반짝반짝 무지개 자동차!" },
+    { "key": "color_red", "category": "color", "en": "Red!", "ko": "빨간색!" },
+    { "key": "color_yellow", "category": "color", "en": "Yellow!", "ko": "노란색!" },
+    { "key": "color_blue", "category": "color", "en": "Blue!", "ko": "파란색!" },
+    { "key": "color_orange", "category": "color", "en": "Orange!", "ko": "빨강이랑 노랑이 만나 주황색!" },
+    { "key": "color_green", "category": "color", "en": "Green!", "ko": "노랑이랑 파랑이 만나 초록색!" },
+    { "key": "color_purple", "category": "color", "en": "Purple!", "ko": "빨강이랑 파랑이 만나 보라색!" },
+    { "key": "color_rainbow", "category": "color", "en": "Rainbow!", "ko": "우와~ 무지개색 부릉이 완성!" },
+    { "key": "count_1", "category": "number_fruit", "en": "One Apple!", "ko": "사과 하나! 꿀꺽!" },
+    { "key": "count_2", "category": "number_fruit", "en": "Two Bananas!", "ko": "바나나 둘! 꿀꺽!" },
+    { "key": "count_3", "category": "number_fruit", "en": "Three Strawberries!", "ko": "딸기 셋! 꿀꺽!" },
+    { "key": "count_4", "category": "number_fruit", "en": "Four Oranges!", "ko": "오렌지 넷! 냠냠!" },
+    { "key": "count_5", "category": "number_fruit", "en": "Five Grapes!", "ko": "포도 다섯! 부릉 출발!" },
+    { "key": "shape_circle", "category": "shape", "en": "Circle!", "ko": "동그라미 바퀴 착!" },
+    { "key": "shape_triangle", "category": "shape", "en": "Triangle!", "ko": "세모 표지판 착!" },
+    { "key": "shape_square", "category": "shape", "en": "Square!", "ko": "네모 다리 착!" },
+    { "key": "shape_star", "category": "shape", "en": "Star!", "ko": "반짝반짝 별!" },
+    { "key": "shape_heart", "category": "shape", "en": "Heart!", "ko": "사랑해 하트!" },
+    { "key": "friend_lupa", "category": "friend", "en": "Lupa!", "ko": "핑크 루파 꺄르르~" },
+    { "key": "friend_mossi", "category": "friend", "en": "Mossi!", "ko": "신나는 강아지 모시 멍멍!" }
+  ],
+  "stickerBook": [
+    { "id": "sticker_vroomy_red", "nameEn": "Vroomy Racer", "nameKo": "빨간 부릉이", "textureKey": "cars_sheet", "frameName": "car_vroomy_red", "voiceKey": "red_car" },
+    { "id": "sticker_fire_truck", "nameEn": "Brave Fire Truck", "nameKo": "용감한 소방차", "textureKey": "cars_sheet", "frameName": "car_fire_truck", "voiceKey": "fire_truck" },
+    { "id": "sticker_police_car", "nameEn": "Polly Police Car", "nameKo": "폴리 경찰차", "textureKey": "cars_sheet", "frameName": "car_police", "voiceKey": "police_car" },
+    { "id": "sticker_dump_truck", "nameEn": "Mighty Dump Truck", "nameKo": "힘센 덤프트럭", "textureKey": "cars_sheet", "frameName": "car_dump_truck", "voiceKey": "dump_truck" },
+    { "id": "sticker_rainbow_racer", "nameEn": "Rainbow Racer", "nameKo": "무지개 레이서", "textureKey": "cars_sheet", "frameName": "car_rainbow", "voiceKey": "rainbow_car" },
+    { "id": "sticker_lupa_bubble", "nameEn": "Artist Lupa", "nameKo": "물감 요정 루파", "textureKey": "lupa_clean", "frameName": null, "voiceKey": "friend_lupa" },
+    { "id": "sticker_mossi_smash", "nameEn": "Hero Mossi", "nameKo": "에너자이저 모시", "textureKey": "mossi_clean", "frameName": null, "voiceKey": "friend_mossi" },
+    { "id": "sticker_bubble_sponge", "nameEn": "Bubble Sponge", "nameKo": "보글보글 스펀지", "textureKey": "cars_sheet", "frameName": "tool_sponge", "voiceKey": "color_blue" },
+    { "id": "sticker_paint_palette", "nameEn": "Magic Palette", "nameKo": "무지개 팔레트", "textureKey": "cars_sheet", "frameName": "tool_palette", "voiceKey": "color_rainbow" },
+    { "id": "sticker_golden_trophy", "nameEn": "Star Trophy", "nameKo": "황금 별 트로피", "textureKey": "cars_sheet", "frameName": "item_trophy", "voiceKey": "shape_star" },
+    { "id": "sticker_fruit_fuel_pump", "nameEn": "Fruit Fuel Pump", "nameKo": "과일 주유기", "textureKey": "cars_sheet", "frameName": "item_fuel_pump", "voiceKey": "count_5" },
+    { "id": "sticker_happy_apple", "nameEn": "Happy Apple", "nameKo": "방긋 사과", "textureKey": "cars_sheet", "frameName": "fruit_apple", "voiceKey": "count_1" },
+    { "id": "sticker_sunny_banana", "nameEn": "Sunny Banana", "nameKo": "달콤 바나나", "textureKey": "cars_sheet", "frameName": "fruit_banana", "voiceKey": "count_2" },
+    { "id": "sticker_sweet_strawberry", "nameEn": "Sweet Strawberry", "nameKo": "새콤 딸기", "textureKey": "cars_sheet", "frameName": "fruit_strawberry", "voiceKey": "count_3" },
+    { "id": "sticker_circle_wheel", "nameEn": "Rainbow Wheel", "nameKo": "동그라미 바퀴", "textureKey": "cars_sheet", "frameName": "shape_circle_wheel", "voiceKey": "shape_circle" },
+    { "id": "sticker_star_booster", "nameEn": "Star Booster", "nameKo": "별빛 부스터", "textureKey": "cars_sheet", "frameName": "shape_star_booster", "voiceKey": "shape_star" }
+  ]
+}

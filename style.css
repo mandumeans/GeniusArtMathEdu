@@ -1,0 +1,843 @@
+/* GeniusArtMathEdu (G.A.M.E.) — Commercial Lingokids × Sago Mini Grade Responsive Frame & 3D Toy UI */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  background: radial-gradient(circle at 50% 24%, #f0f9ff 0%, #bae6fd 52%, #7dd3fc 100%);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+#portrait-rotate-banner {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+}
+
+/* Unified Console Frame: Exact 1:1 width match between Header & 16:9 Stage on Desktop! */
+#app-shell {
+  width: min(98vw, calc((98dvh - 104px) * 16 / 9), 1380px);
+  max-height: 98dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow:
+    0 24px 60px rgba(12, 74, 110, 0.24),
+    0 0 0 4px rgba(255, 255, 255, 0.94);
+}
+
+/* [MQS-4] Reassuring Parental STEAM Curriculum Strip + 3-Second Hold Gate */
+.parent-curriculum-strip {
+  flex: 0 0 auto;
+  min-height: 34px;
+  background: linear-gradient(90deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 16px;
+  gap: 10px;
+  font-size: 0.76rem;
+}
+
+.curriculum-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.curriculum-badge {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+.curriculum-title {
+  font-weight: 700;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.curriculum-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #bae6fd;
+  font-size: 0.73rem;
+}
+
+.focus-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.parent-gate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px 0 6px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(125, 211, 252, 0.45);
+  background: rgba(14, 116, 144, 0.35);
+  color: #f0f9ff;
+  font-size: 0.73rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.18s, transform 0.15s;
+}
+
+.parent-gate-btn:hover {
+  background: rgba(14, 116, 144, 0.55);
+}
+
+.parent-gate-btn.holding {
+  background: rgba(245, 158, 11, 0.32);
+  border-color: #fbbf24;
+}
+
+.hold-ring-wrap {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hold-ring-svg {
+  transform: rotate(-90deg);
+}
+
+.hold-ring-track {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+
+.hold-ring-fill {
+  stroke: #fbbf24;
+  transition: stroke-dashoffset 0.06s linear;
+}
+
+.lock-icon-svg {
+  position: absolute;
+  color: #fde68a;
+}
+
+/* Chunky 3D Glossy Toy Navigation Header */
+.app-header-bar {
+  flex: 0 0 auto;
+  min-height: 68px;
+  width: 100%;
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+  border-bottom: 3px solid #bae6fd;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  gap: 8px;
+  z-index: 25;
+}
+
+.hud-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.toy-pill {
+  height: 46px;
+  border-radius: 999px;
+  border: 2.5px solid #cbd5e1;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  box-shadow: 0 4px 0 #cbd5e1, 0 6px 12px rgba(15, 23, 42, 0.08);
+  color: #1e293b;
+  font-size: 1.05rem;
+  font-weight: 900;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.toy-pill:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #cbd5e1;
+}
+
+.toy-pill.star-pill {
+  background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+  border-color: #f59e0b;
+  box-shadow: 0 4px 0 #d97706, 0 6px 14px rgba(245, 158, 11, 0.2);
+  color: #b45309;
+  font-size: 1.18rem;
+}
+
+.toy-pill.sticker-btn {
+  background: linear-gradient(180deg, #fdf2f8 0%, #fce7f3 100%);
+  border-color: #ec4899;
+  box-shadow: 0 4px 0 #db2777, 0 6px 14px rgba(236, 72, 153, 0.18);
+  color: #be185d;
+}
+
+.toy-pill.sound-btn {
+  width: 46px;
+  padding: 0;
+  border-color: #38bdf8;
+  box-shadow: 0 4px 0 #0284c7, 0 6px 14px rgba(2, 132, 199, 0.16);
+}
+
+.toy-pill.clear-btn {
+  height: 38px;
+  font-size: 0.86rem;
+  padding: 0 14px;
+}
+
+.hidden-svg {
+  display: none;
+}
+
+/* 5 Playlearning Mode Toy Tabs */
+.toddler-mode-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #e0f2fe;
+  padding: 5px 8px;
+  border-radius: 22px;
+  border: 2px solid #bae6fd;
+}
+
+.mode-giant-btn {
+  min-width: 88px;
+  height: 54px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  border: 2.5px solid transparent;
+  background: rgba(255, 255, 255, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s, box-shadow 0.16s;
+}
+
+.mode-giant-btn .mode-icon-slot {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mode-giant-btn .mode-icon-slot img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.16));
+}
+
+.mode-giant-btn .mode-sub {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #475569;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+.mode-giant-btn.active {
+  background: #ffffff;
+  border-color: #0284c7;
+  box-shadow: 0 4px 0 #0284c7, 0 8px 16px rgba(2, 132, 199, 0.22);
+  transform: translateY(-2px);
+}
+
+.mode-giant-btn.active .mode-sub {
+  color: #0369a1;
+}
+
+/* 5 Vehicle Transformation Bar */
+.car-transform-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #e0f2fe;
+  padding: 4px 7px;
+  border-radius: 999px;
+  border: 2px solid #bae6fd;
+}
+
+.car-chip-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  background: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 3px;
+  transition: transform 0.16s ease, background-color 0.16s, box-shadow 0.16s;
+}
+
+.car-chip-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.15));
+}
+
+.car-chip-btn.active {
+  transform: scale(1.14) translateY(-1px);
+  background: #ffffff;
+  border-color: #f59e0b;
+  box-shadow: 0 3px 0 #d97706, 0 6px 12px rgba(245, 158, 11, 0.28);
+}
+
+/* =========================================================================
+   STRICT 16:9 STAGE WRAPPER (Zero Canvas Distortion on Any Viewport!)
+   ========================================================================= */
+#stage-wrapper {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#stage-aspect-box {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: min(100%, calc((98dvh - 118px) * 16 / 9));
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #7cd4fd;
+}
+
+#phaser-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* NEVER force width/height 100% !important on canvas; let Phaser Scale.FIT preserve exact 16:9! */
+#phaser-stage canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  touch-action: none;
+}
+
+/* Top-Center Bilingual Word Pill */
+#bilingual-popup {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px) scale(0.95);
+  z-index: 15;
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #38bdf8;
+  border-radius: 999px;
+  padding: 7px 24px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16), 0 3px 0 #0284c7;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  opacity: 0;
+  white-space: nowrap;
+  max-width: 92%;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#bilingual-popup.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+#bilingual-popup .pop-en {
+  font-size: clamp(0.95rem, 2vw, 1.38rem);
+  font-weight: 900;
+  color: #e11d48;
+  letter-spacing: 0.3px;
+}
+
+#bilingual-popup .pop-ko {
+  font-size: clamp(0.85rem, 1.6vw, 1.12rem);
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* Modals (Sticker Sandbox & Parental STEAM Report) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.hidden {
+  display: none !important;
+}
+
+.toy-modal-card {
+  width: min(800px, 95vw);
+  max-height: 88dvh;
+  background: #ffffff;
+  border-radius: 30px;
+  border: 3px solid #e0f2fe;
+  padding: 22px 24px;
+  box-shadow: 0 26px 65px rgba(15, 23, 42, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.toy-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toy-modal-title {
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.close-giant-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* Sticker Sandbox */
+.sticker-sandbox-stage {
+  position: relative;
+  width: 100%;
+  height: 168px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #bbf7d0 58%, #86efac 100%);
+  border: 2.5px solid #38bdf8;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.sandbox-hint {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #0369a1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.placed-sandbox-sticker {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.2));
+  touch-action: none;
+}
+
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 10px;
+}
+
+.sticker-cell {
+  background: #f8fafc;
+  border: 2.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 102px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.sticker-cell.unlocked {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  box-shadow: 0 3px 0 #d97706;
+}
+
+.sticker-cell.locked {
+  opacity: 0.52;
+  filter: grayscale(0.85);
+}
+
+.sticker-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.sticker-name {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #334155;
+  text-align: center;
+}
+
+/* Parental STEAM Report Styles */
+.parent-report-card {
+  max-width: 760px;
+}
+
+.parent-badge-pill {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #0284c7;
+  background: #e0f2fe;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+  letter-spacing: 0.4px;
+}
+
+.parent-name-box {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.parent-name-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.parent-name-info strong {
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.parent-name-info span {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.parent-name-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#player-name-input {
+  width: 165px;
+  height: 40px;
+  border-radius: 12px;
+  border: 2px solid #38bdf8;
+  padding: 0 12px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.save-name-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.report-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.report-kpi-box {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.kpi-value {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.kpi-value.safe {
+  color: #16a34a;
+  font-size: 1.02rem;
+}
+
+.report-bars-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.metric-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.metric-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #334155;
+}
+
+.metric-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.domain-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.domain-dot.art { background: #f43f5e; }
+.domain-dot.math { background: #f59e0b; }
+.domain-dot.shape { background: #10b981; }
+.domain-dot.bilingual { background: #0284c7; }
+.domain-dot.motor { background: #8b5cf6; }
+
+.metric-track {
+  width: 100%;
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.metric-fill {
+  height: 100%;
+  width: 18%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.metric-fill.art { background: linear-gradient(90deg, #f43f5e, #fb923c); }
+.metric-fill.math { background: linear-gradient(90deg, #f59e0b, #eab308); }
+.metric-fill.shape { background: linear-gradient(90deg, #10b981, #34d399); }
+.metric-fill.bilingual { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.metric-fill.motor { background: linear-gradient(90deg, #8b5cf6, #c084fc); }
+
+.report-affinity-row {
+  display: flex;
+  justify-content: space-around;
+  background: #f0f9ff;
+  border-radius: 14px;
+  padding: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0369a1;
+}
+
+@keyframes jellySquash {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.1, 0.92); }
+  100% { transform: scale(1); }
+}
+
+.jelly-bounce {
+  animation: jellySquash 0.24s ease-out;
+}
+
+/* Responsive Tablet & Mobile Adaptations (Keeping Exact 16:9 Canvas!) */
+@media (max-width: 980px) {
+  body {
+    padding: 0;
+  }
+  #app-shell {
+    width: 100vw;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .curriculum-title {
+    max-width: 240px;
+  }
+  .app-header-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 5px 8px;
+    gap: 5px;
+    min-height: 54px;
+  }
+  .mode-giant-btn {
+    min-width: 62px;
+    height: 46px;
+    padding: 3px 6px;
+  }
+  .mode-giant-btn .mode-icon-slot,
+  .mode-giant-btn .mode-icon-slot img {
+    width: 24px;
+    height: 24px;
+  }
+  .mode-giant-btn .mode-sub {
+    font-size: 0.62rem;
+  }
+  .car-chip-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .toy-pill {
+    height: 38px;
+    font-size: 0.88rem;
+    padding: 0 10px;
+  }
+  .toy-pill.sound-btn {
+    width: 38px;
+  }
+  .report-kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  #portrait-rotate-banner {
+    display: inline-flex;
+  }
+  .curriculum-title,
+  .focus-chip {
+    display: none;
+  }
+  #app-shell {
+    width: 100vw;
+  }
+  #stage-aspect-box {
+    width: 100vw;
+  }
+}
