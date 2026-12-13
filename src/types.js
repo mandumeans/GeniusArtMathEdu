@@ -90,6 +90,27 @@
     Object.freeze({ index: 7, solfegeKo: '높은도', note: 'C5', freqHz: 523.25, colorHex: '#FF6FD8' })
   ]);
 
+  var RHYTHM_SONGS = Object.freeze([
+    Object.freeze({
+      id: 'twinkle_star',
+      titleKo: '⭐ 작은 별',
+      titleEn: 'Twinkle Star',
+      notes: Object.freeze([0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0])
+    }),
+    Object.freeze({
+      id: 'airplane',
+      titleKo: '✈️ 비행기',
+      titleEn: 'Airplane',
+      notes: Object.freeze([2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4])
+    }),
+    Object.freeze({
+      id: 'butterfly',
+      titleKo: '🦋 나비야',
+      titleEn: 'Butterfly',
+      notes: Object.freeze([4, 2, 2, 3, 1, 1, 0, 1, 2, 3, 4, 4, 4])
+    })
+  ]);
+
   // Little Fox Style A-to-Z Phonics Alphabet Curriculum (26 Letters: Letter + Representative Sound + Word + Korean)
   var PHONICS_ALPHABET = Object.freeze([
     Object.freeze({ index: 0, letter: 'A', pair: 'Aa', soundEn: 'ah, ah', soundKo: '애, 애', wordEn: 'Apple', wordKo: '사과', emoji: '🍎', colorHex: '#FF4D5A', chantEn: 'A! ah, ah, Apple!', chantKo: '에이! 애, 애, 애플 사과!' }),
@@ -143,7 +164,7 @@
   var MAGNETIC_SNAP_RADIUS = 95;
   var GIANT_HITBOX_MIN_PX = 108;
   var HITBOX_EXPAND_MULTIPLIER = 1.3;
-  var IDLE_FINGER_HINT_MS = 3000;
+  var IDLE_FINGER_HINT_MS = 2500;
   var PARENTAL_GATE_HOLD_MS = 3000;
   var CARWASH_SCRUB_STEP = 25;
   var FUEL_MIN_TARGET = 1;
@@ -274,9 +295,9 @@
 
   function createDefaultBridgeSlots() {
     return [
-      { slotId: 'slot_0', expectedShape: 'circle', x: 300, y: 340, filled: false, snappedShape: null },
-      { slotId: 'slot_1', expectedShape: 'triangle', x: 450, y: 340, filled: false, snappedShape: null },
-      { slotId: 'slot_2', expectedShape: 'square', x: 600, y: 340, filled: false, snappedShape: null }
+      { slotId: 'slot_0', expectedShape: 'circle', x: 342, y: 196, filled: false, snappedShape: null },
+      { slotId: 'slot_1', expectedShape: 'triangle', x: 480, y: 196, filled: false, snappedShape: null },
+      { slotId: 'slot_2', expectedShape: 'square', x: 618, y: 196, filled: false, snappedShape: null }
     ];
   }
 
@@ -319,7 +340,7 @@
       xylophone: {
         lastNoteIndex: null,
         notesPlayed: 0,
-        activeSongId: null,
+        activeSongId: 'twinkle_star',
         songProgress: 0,
         soundMode: 'xylophone'
       },
@@ -475,6 +496,7 @@
     FUEL_FRUITS: FUEL_FRUITS,
     BRIDGE_SHAPES: BRIDGE_SHAPES,
     XYLOPHONE_NOTES: XYLOPHONE_NOTES,
+    RHYTHM_SONGS: RHYTHM_SONGS,
     XYLOPHONE_SOUND_MODES: XYLOPHONE_SOUND_MODES,
     PHONICS_ALPHABET: PHONICS_ALPHABET,
     STICKER_IDS: STICKER_IDS,

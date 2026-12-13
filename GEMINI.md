@@ -7,7 +7,7 @@
 * **핵심 캐릭터 트리오 (원조 계승 + 신규 자동차 캐릭터 합류)**:
   1. **🦎 핑크 젤리 우파루파 `루파 (Lupa)`**: 원조 `C:\Users\burni\Documents\Dev\GIT\GoodAppMyEdu\assets\lupa_clean.png` 계승 — 미술(Art)·물감 버블·색채 마법 담당
   2. **🐕‍🦺 민트 털복숭이 강아지 `모시 (Mossi)`**: 원조 `C:\Users\burni\Documents\Dev\GIT\GoodAppMyEdu\assets\mossi_clean.png` 계승 — 음악(Music)·블록 크래시·신나는 응원 담당
-  3. **🚗 꼬마 변신 자동차 `부릉이 (Vroomy)` & 중장비 친구들 (신규 AI 생성)**: `@pixel-artist`가 `image-generator`(Nano Banana)로 새롭게 제작하는 반짝이는 눈을 가진 귀여운 빨간 스포츠카/소방차/덤프트럭/경찰차 캐릭터 — 수학(Math)·드라이빙·모양 도로 조립 담당
+  3. **🚗 꼬마 변신 자동차 `부릉이 (Vroomy)` & 중장비 친구들 (신규 AI 생성)**: `@builder`가 `image-generator`(Nano Banana)로 제작·관리하는 반짝이는 눈을 가진 귀여운 빨간 스포츠카/소방차/덤프트럭/경찰차 캐릭터 — 수학(Math)·드라이빙·모양 도로 조립 담당
 * **핵심 기술 스택**: HTML5, Phaser 3 (2D Engine), Nano Banana AI PNG Sprite Atlas + `GoodAppMyEdu` 레거시 PNG 통합 번들(`src/assets-bundle.js`), Web Audio API 유아용 폴리포닉 신시사이저 + Web Speech API 한/영 바이링구얼 TTS(`"Red Car! 빨간 자동차 부릉부릉!"`), Pure FSM Engine(`src/engine.js`)
 * **에이전트 실행 런타임**: **Herdr (`herdr`)** + Windows Terminal (`run-harness.cmd`로 워크스페이스 진입 및 `HERDR_ENV=1` 내부 `agy` 기동, 상세 오케스트레이션은 [`.agents/skills/herdr-orchestration/SKILL.md`](.agents/skills/herdr-orchestration/SKILL.md) 참조)
 
@@ -19,7 +19,7 @@
    * `index.html`을 로컬 탐색기에서 더블클릭(`file://`)으로 실행했을 때 단 하나의 CORS 차단(`<script type="module" src=...>` 금지)이나 콘솔 런타임 에러도 발생해서는 안 됩니다.
 2. **[MQS-2] 원조 캐릭터(`Lupa`, `Mossi`) + 신규 AI 자동차 캐릭터(`Vroomy`) 정식 PNG 번들링 필수 (`fillRect` 하드코딩 금지)**
    * 코드 안에서 `ctx.fillRect()` 사각형 몇 개나 이모티콘만으로 캐릭터·자동차를 대충 때우는 행위를 절대 금지합니다.
-   * 반드시 원조 `GoodAppMyEdu`의 `lupa_clean.png`, `mossi_clean.png`를 복사·통합하고, `@pixel-artist`가 `image-generator`로 생성·투명화(외곽선 보존형 Flood-Fill)한 **신규 자동차 캐릭터 시트(`assets/cars_spritesheet_clean.png`) 및 놀이맵 배경(`assets/playworld_bg.png`)**을 `src/assets-bundle.js`(`window.SnowmanAssetBundle`)로 묶어 Phaser 3 텍스처로 렌더링해야 합니다.
+   * 반드시 원조 `GoodAppMyEdu`의 `lupa_clean.png`, `mossi_clean.png`를 복사·통합하고, `@builder`가 `image-generator`로 생성·투명화(외곽선 보존형 Flood-Fill)한 **신규 자동차 캐릭터 시트(`assets/cars_spritesheet_clean.png`) 및 놀이맵 배경(`assets/playworld_bg.png`)**을 `src/assets-bundle.js`(`window.SnowmanAssetBundle`)로 묶어 Phaser 3 텍스처로 렌더링해야 합니다.
 3. **[MQS-3] 링고키즈 감성 × 독창적 'Art & Math 카 타운(Car Town)' 5대 놀이 모드 필수 구현**
    * 단순 링고키즈 복제를 넘어, 아기가 가장 좋아하는 **'자동차(Car)'를 매개로 미술(Art)과 수학(Math)을 연결**하는 독창적 5대 모드가 유기적으로 작동해야 합니다:
      1. **🚗 [Hub & Drive: 루파·모시·부릉이의 부릉부릉 타운 (Vroomy's Playlearning Town)]**: 터치하는 곳으로 부릉이가 달려가며 경적(`빵빵!`), 헤드라이트 반짝임, 점프 트릭을 선보이고 루파·모시가 탑승/교대하는 인터랙티브 메인 놀이터.

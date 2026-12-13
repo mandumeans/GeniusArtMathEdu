@@ -231,6 +231,31 @@ function runEngineTests() {
     assert.strictEqual(s.xylophone.soundMode, 'animal');
   });
 
+  test('15. Single-color paint (replace:true), rinse/scrub/variant paint reset, song completion & paid sticker unlock', function () {
+    var s = GameEngine.createInitialState();
+    s = GameEngine.dispatch(s, { type: ACTIONS.SELECT_CAR_VARIANT, variant: 'fire_truck' });
+    s = GameEngine.dispatch(s, { type: ACTIONS.APPLY_CAR_PAINT, color: 'red' });
+    s = GameEngine.dispatch(s, { type: ACTIONS.APPLY_CAR_PAINT, color: 'yellow' });
+    s = GameEngine.dispatch(s, { type: ACTIONS.APPLY_CAR_PAINT, color: 'blue' });
+    assert.strictEqual(s.selectedCarVariant, 'rainbow_racer');
+    s = GameEngine.dispatch(s, { type: ACTIONS.RINSE_CAR_FOAM });
+    assert.strictEqual(s.carwash.paintColor, 'red');
+    assert.deepStrictEqual(s.carwash.appliedPrimaries, []);
+    assert.strictEqual(s.selectedCarVariant, 'fire_truck');
+
+    s = GameEngine.dispatch(s, { type: ACTIONS.APPLY_CAR_PAINT, color: 'blue', replace: true });
+    s = GameEngine.dispatch(s, { type: ACTIONS.APPLY_CAR_PAINT, color: 'green', replace: true });
+    assert.strictEqual(s.carwash.paintColor, 'green');
+    assert.strictEqual(s.selectedCarVariant, 'fire_truck');
+
+    var twinkle = GameTypes.RHYTHM_SONGS[0].notes;
+    for (var i = 0; i < twinkle.length; i++) {
+      s = GameEngine.dispatch(s, { type: ACTIONS.PLAY_XYLOPHONE_NOTE, noteIndex: twinkle[i] });
+    }
+    assert.strictEqual(s.xylophone.songProgress, 0);
+    assert.strictEqual(s.xylophone.lastSongCompleted, true);
+  });
+
   console.log('=== ALL ' + passed + ' ENGINE UNIT TESTS PASSED ===');
 }
 

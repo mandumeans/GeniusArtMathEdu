@@ -147,6 +147,29 @@ html, body {
   border-color: #fbbf24;
 }
 
+.mobile-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1.5px solid rgba(125, 211, 252, 0.48);
+  border-radius: 999px;
+  background: rgba(14, 116, 144, 0.35);
+  color: #f0f9ff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mobile-menu-toggle:active {
+  background: rgba(14, 116, 144, 0.7);
+}
+
 .hold-ring-wrap {
   position: relative;
   width: 22px;
@@ -848,7 +871,7 @@ html, body {
   body {
     min-height: 100svh;
     min-height: 100dvh;
-    touch-action: pan-x;
+    touch-action: none;
   }
 
   body {
@@ -872,6 +895,27 @@ html, body {
   .parent-curriculum-strip {
     min-height: 36px;
     padding: 5px 10px;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    flex: 0 0 auto;
+  }
+
+  .curriculum-title {
+    display: none;
+  }
+
+  #app-shell.mobile-menu-collapsed .parent-curriculum-strip {
+    min-height: 52px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  #app-shell.mobile-menu-collapsed .curriculum-right,
+  #app-shell.mobile-menu-collapsed .app-header-bar {
+    display: none;
   }
 
   .app-header-bar {
@@ -1102,5 +1146,49 @@ html, body {
 
   #stage-aspect-box {
     width: min(100%, calc((100dvh - 145px) * 16 / 9));
+  }
+}
+
+@media (max-width: 1180px) and (max-aspect-ratio: 4/5) {
+  #portrait-rotate-banner {
+    flex: 0 0 auto;
+  }
+
+  #app-shell {
+    height: calc(100dvh - 34px);
+    max-height: calc(100dvh - 34px);
+  }
+}
+
+/* Use the full viewport width on short landscape screens, including phones. */
+@media (max-width: 1180px) and (orientation: landscape) and (max-height: 600px) {
+  #stage-aspect-box {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+}
+
+/* iPads and other touch tablets use the whole screen width edge to edge. */
+@media (max-width: 1440px) and (pointer: coarse) {
+  body {
+    padding: 0;
+  }
+
+  #app-shell {
+    width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  #stage-aspect-box {
+    width: 100%;
+  }
+
+  #stage-wrapper {
+    width: calc(100% + env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+    margin-left: calc(-1 * env(safe-area-inset-left, 0px));
+    margin-right: calc(-1 * env(safe-area-inset-right, 0px));
   }
 }

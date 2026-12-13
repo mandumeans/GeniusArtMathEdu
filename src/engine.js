@@ -249,6 +249,11 @@
         var rawVariant = payload.variant || payload.carVariant || payload.id;
         var variant = GameTypes.normalizeCarVariant(rawVariant);
         state.selectedCarVariant = variant;
+        if (variant !== CAR_VARIANTS.RAINBOW_RACER) {
+          state.carwash.baseVariant = variant;
+        }
+        state.carwash.appliedPrimaries = [];
+        state.carwash.paintColor = 'red';
         state.stars += 1;
         state.eduMetrics.bilingualWords += 1;
 
@@ -282,6 +287,11 @@
         state.carwash.mudLevel = GameTypes.clamp(prevMud - amount, 0, 100);
         var prevFoam = state.carwash.foamLevel;
         state.carwash.foamLevel = GameTypes.clamp(prevFoam + 30, 0, 100);
+        state.carwash.appliedPrimaries = [];
+        state.carwash.paintColor = 'red';
+        if (state.selectedCarVariant === CAR_VARIANTS.RAINBOW_RACER) {
+          state.selectedCarVariant = state.carwash.baseVariant || CAR_VARIANTS.RED_SPORT;
+        }
         state.eduMetrics.artColorScore += 2;
 
         if (state.carwash.mudLevel === 0) {
@@ -352,6 +362,11 @@
       case ACTIONS.RINSE_CAR_FOAM: {
         state.carwash.foamLevel = 0;
         state.carwash.isClean = true;
+        state.carwash.appliedPrimaries = [];
+        state.carwash.paintColor = 'red';
+        if (state.selectedCarVariant === CAR_VARIANTS.RAINBOW_RACER) {
+          state.selectedCarVariant = state.carwash.baseVariant || CAR_VARIANTS.RED_SPORT;
+        }
         state.stars += 1;
         state.eduMetrics.artColorScore += 2;
         setLastEvent(
@@ -612,10 +627,35 @@
         var noteObj = XYLOPHONE_NOTES[noteIdx];
         state.xylophone.lastNoteIndex = noteIdx;
         state.xylophone.notesPlayed += 1;
-        state.xylophone.songProgress += 1;
         state.stars += 1;
         state.eduMetrics.bilingualWords += 2;
         state.eduMetrics.artColorScore += 1;
+
+        var songs = GameTypes.RHYTHM_SONGS || [];
+        var activeSong = songs[0];
+        for (var si = 0; si < songs.length; si++) {
+          if (songs[si].id === state.xylophone.activeSongId) {
+            activeSong = songs[si];
+            break;
+          }
+        }
+        var songCompleted = false;
+        state.xylophone.lastSongCompleted = false;
+        if (activeSong && activeSong.notes && activeSong.notes.length > 0) {
+          var expectedNote = activeSong.notes[state.xylophone.songProgress % activeSong.notes.length];
+          if (noteIdx === expectedNote) {
+            state.xylophone.songProgress += 1;
+            if (state.xylophone.songProgress >= activeSong.notes.length) {
+              songCompleted = true;
+              state.xylophone.lastSongCompleted = true;
+              state.xylophone.songProgress = 0;
+              state.stars += 3;
+              unlockNextSticker(state, 'sticker_golden_trophy');
+            }
+          }
+        } else {
+          state.xylophone.songProgress += 1;
+        }
 
         if (state.xylophone.notesPlayed % 4 === 0) {
           unlockNextSticker(state, 'sticker_golden_trophy');
@@ -624,11 +664,11 @@
         setLastEvent(
           state,
           ACTIONS.PLAY_XYLOPHONE_NOTE,
-          VISUAL_EFFECTS.FLOATING_BOUNCE_POPUPS,
-          'rainbow_car',
-          'Note ' + noteObj.note + '! Honk Honk Xylophone!',
-          noteObj.solfegeKo + '~ 빵빵 경적 실로폰 멜로디!',
-          { noteIndex: noteIdx, freqHz: noteObj.freqHz, solfegeKo: noteObj.solfegeKo }
+          songCompleted ? VISUAL_EFFECTS.SIGNATURE_PARTICLE_VFX : VISUAL_EFFECTS.FLOATING_BOUNCE_POPUPS,
+          songCompleted ? 'shape_star' : 'rainbow_car',
+          songCompleted ? ('Hooray! ' + activeSong.titleEn + ' Complete!') : ('Note ' + noteObj.note + '! Honk Honk Xylophone!'),
+          songCompleted ? ('우와~ ' + activeSong.titleKo + ' 연주 성공!') : (noteObj.solfegeKo + '~ 빵빵 경적 실로폰 멜로디!'),
+          { noteIndex: noteIdx, freqHz: noteObj.freqHz, solfegeKo: noteObj.solfegeKo, songCompleted: songCompleted }
         );
         break;
       }
@@ -711,6 +751,33 @@
 
       case ACTIONS.OPEN_GIFT_STICKER: {
         var preferred = payload.stickerId || STICKER_IDS[Math.floor(safeRandom(rng) * STICKER_IDS.length)];
+        var costStars = typeof payload.costStars === 'number' && payload.costStars > 0 ? Math.floor(payload.costStars) : 0;
+        if (costStars > 0) {
+          if (state.stars < costStars) {
+            setLastEvent(
+              state,
+              ACTIONS.OPEN_GIFT_STICKER,
+              VISUAL_EFFECTS.GLOBAL_TOUCH_RIPPLE,
+              'shape_star',
+              'Collect 3 stars in play modes to unlock!',
+              '놀이에서 별을 모아 스티커를 열어봐요!',
+              { unlocked: false, requiredStars: costStars }
+            );
+            break;
+          }
+          state.stars -= costStars;
+          var unlockedPaid = unlockNextSticker(state, preferred);
+          setLastEvent(
+            state,
+            ACTIONS.OPEN_GIFT_STICKER,
+            VISUAL_EFFECTS.SIGNATURE_PARTICLE_VFX,
+            'shape_star',
+            'Hooray! New Sticker Unlocked: ' + unlockedPaid,
+            '우와~ 별 3개로 칭찬 스티커 선물 상자가 열렸어요!',
+            { stickerId: unlockedPaid, unlocked: true }
+          );
+          break;
+        }
         var unlocked = unlockNextSticker(state, preferred);
         state.stars += 2;
         setLastEvent(
@@ -720,7 +787,7 @@
           'shape_star',
           'Hooray! New Sticker Unlocked: ' + unlocked,
           '우와~ 반짝반짝 칭찬 스티커 선물 상자가 열렸어요!',
-          { stickerId: unlocked }
+          { stickerId: unlocked, unlocked: true }
         );
         break;
       }

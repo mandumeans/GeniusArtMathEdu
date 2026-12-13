@@ -446,7 +446,58 @@
     }
   }
 
-  function spawnStickerInSandboxAndWorld(item) {
+  var STICKER_STORAGE_KEY = 'GAME_STICKER_SAVE_V1';
+
+  function saveStickerBookPersistence() {
+    if (typeof localStorage === 'undefined' || !appState) return;
+    try {
+      var stage = typeof document !== 'undefined' ? document.getElementById('sticker-sandbox-stage') : null;
+      var placed = [];
+      if (stage) {
+        var nodes = stage.querySelectorAll('.placed-sandbox-sticker');
+        for (var i = 0; i < nodes.length; i++) {
+          placed.push({
+            id: nodes[i].getAttribute('data-sticker-id'),
+            left: nodes[i].style.left,
+            top: nodes[i].style.top
+          });
+        }
+      }
+      localStorage.setItem(STICKER_STORAGE_KEY, JSON.stringify({
+        unlockedStickers: appState.unlockedStickers || [],
+        placedStickers: placed
+      }));
+    } catch (err) {}
+  }
+
+  function restoreStickerBookPersistence() {
+    if (typeof localStorage === 'undefined' || !appState) return;
+    try {
+      var raw = localStorage.getItem(STICKER_STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.unlockedStickers)) {
+        parsed.unlockedStickers.forEach(function (sid) {
+          if (appState.unlockedStickers.indexOf(sid) === -1) {
+            appState.unlockedStickers.push(sid);
+          }
+        });
+      }
+      if (parsed && Array.isArray(parsed.placedStickers)) {
+        parsed.placedStickers.forEach(function (ps) {
+          var meta = null;
+          for (var i = 0; i < STICKER_META.length; i++) {
+            if (STICKER_META[i].id === ps.id) { meta = STICKER_META[i]; break; }
+          }
+          if (meta) {
+            spawnStickerInSandboxAndWorld(meta, ps.left, ps.top, true);
+          }
+        });
+      }
+    } catch (err) {}
+  }
+
+  function spawnStickerInSandboxAndWorld(item, presetLeft, presetTop, skipSave) {
     var Audio = getAudio();
     var bundle = window.SnowmanAssetBundle;
     var imgSrc = null;
@@ -464,36 +515,68 @@
 
       var stEl = document.createElement('img');
       stEl.className = 'placed-sandbox-sticker';
+      stEl.setAttribute('data-sticker-id', item.id);
+      stEl.draggable = false;
       stEl.src = imgSrc;
       stEl.alt = item.nameEn;
-      stEl.style.left = sx + 'px';
-      stEl.style.top = sy + 'px';
+      stEl.style.left = presetLeft || (sx + 'px');
+      stEl.style.top = presetTop || (sy + 'px');
 
       var isDragging = false;
+      var movedDist = 0;
+      var startClientX = 0;
+      var startClientY = 0;
+      var lastTapAt = 0;
+
+      var endDrag = function () {
+        if (isDragging) {
+          isDragging = false;
+          saveStickerBookPersistence();
+        }
+      };
+
       stEl.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
         e.stopPropagation();
         isDragging = true;
+        movedDist = 0;
+        startClientX = e.clientX;
+        startClientY = e.clientY;
         try { stEl.setPointerCapture(e.pointerId); } catch (err) {}
-        if (Audio) {
-          Audio.playPop();
-          Audio.speakSimpleWord(item.nameEn, item.nameKo);
-        }
-        showBilingualToast(item.nameEn.toUpperCase(), item.nameKo);
       });
       stEl.addEventListener('pointermove', function (e) {
         if (!isDragging) return;
+        e.preventDefault();
+        movedDist += Math.hypot(e.clientX - startClientX, e.clientY - startClientY);
+        startClientX = e.clientX;
+        startClientY = e.clientY;
         var r = stage.getBoundingClientRect();
         stEl.style.left = Math.max(28, Math.min(r.width - 28, e.clientX - r.left)) + 'px';
         stEl.style.top = Math.max(28, Math.min(r.height - 28, e.clientY - r.top)) + 'px';
       });
       stEl.addEventListener('pointerup', function () {
-        isDragging = false;
+        var wasTap = movedDist < 8;
+        endDrag();
+        if (wasTap) {
+          var now = Date.now();
+          if (now - lastTapAt < 320) {
+            stEl.remove();
+            saveStickerBookPersistence();
+            return;
+          }
+          lastTapAt = now;
+          applyDomJellyBounce(stEl);
+          if (Audio) {
+            Audio.playPop();
+            Audio.speakSimpleWord(item.nameEn, item.nameKo);
+          }
+          showBilingualToast(item.nameEn.toUpperCase(), item.nameKo);
+        }
       });
+      stEl.addEventListener('pointercancel', endDrag);
+      stEl.addEventListener('lostpointercapture', endDrag);
       stage.appendChild(stEl);
-    }
-
-    if (activeScene && activeScene.spawnInteractiveWorldSticker) {
-      activeScene.spawnInteractiveWorldSticker(item);
+      if (!skipSave) saveStickerBookPersistence();
     }
   }
 
@@ -503,9 +586,7 @@
       var nodes = stage.querySelectorAll('.placed-sandbox-sticker');
       for (var i = 0; i < nodes.length; i++) nodes[i].remove();
     }
-    if (activeScene && activeScene.placedWorldStickersContainer) {
-      activeScene.placedWorldStickersContainer.removeAll(true);
-    }
+    saveStickerBookPersistence();
   }
 
   function renderStickerBookGrid() {
@@ -524,6 +605,7 @@
 
       var img = document.createElement('img');
       img.className = 'sticker-thumb';
+      img.draggable = false;
       if (item.singleKey && bundle && bundle.PNG_TEXTURES[item.singleKey]) {
         img.src = bundle.PNG_TEXTURES[item.singleKey].dataUri;
       } else if (typeof item.frameIdx === 'number' && croppedFrameDataUris[item.frameIdx]) {
@@ -533,17 +615,27 @@
 
       var label = document.createElement('div');
       label.className = 'sticker-name';
-      label.textContent = isUnlocked ? (item.nameKo) : '터치해서 열기';
+      label.textContent = isUnlocked ? (item.nameKo) : '⭐ 3개로 열기';
 
       cell.appendChild(img);
       cell.appendChild(label);
 
-      cell.addEventListener('pointerdown', function () {
+      cell.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
         applyDomJellyBounce(cell);
-        if (!isUnlocked && Types) {
-          dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: item.id }, { silent: true });
-          if (Audio) Audio.playFanfare();
-          renderStickerBookGrid();
+        if (!isUnlocked) {
+          if (Types && appState.stars >= 3) {
+            dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: item.id, costStars: 3 }, { silent: true });
+            if (Audio) Audio.playFanfare();
+            saveStickerBookPersistence();
+            renderStickerBookGrid();
+            spawnStickerInSandboxAndWorld(item);
+            showBilingualToast(item.nameEn.toUpperCase(), item.nameKo + ' 해금!');
+          } else {
+            if (Audio) Audio.playPop();
+            showBilingualToast('Collect 3 stars!', '놀이에서 별을 모아 스티커를 열어봐요!');
+          }
+          return;
         }
         spawnStickerInSandboxAndWorld(item);
         if (Audio) {
@@ -779,11 +871,36 @@
           if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' });
         });
 
-        // Soft Glowing Concentric Guide Halo (Replaces ugly OS `👆` emoji!)
-        scene.guideHalo = scene.add.container(480, 380).setDepth(92).setAlpha(0);
-        var haloOuter = scene.add.circle(0, 0, 32, 0xfef08a, 0.22).setStrokeStyle(3.5, 0xfbbf24, 0.9);
-        var haloInner = scene.add.circle(0, 0, 14, 0xffffff, 0.72);
-        scene.guideHalo.add([haloOuter, haloInner]);
+        // Cute Cartoon White-Gloved Hand Pointer + Click Ripple Ring (Vector Graphics, zero OS emoji)
+        scene.guideHand = scene.add.container(480, 380).setDepth(94).setAlpha(0);
+        scene.guideHandRipple = scene.add.circle(-14, -26, 12, 0xfef08a, 0.35).setStrokeStyle(3, 0xfbbf24, 0.95);
+        var handG = scene.add.graphics();
+        // Black outline + crisp white cartoon glove (index finger pointing up-left at (-12, -26))
+        handG.lineStyle(3.5, 0x0f172a, 1);
+        handG.fillStyle(0xffffff, 1);
+        // Palm
+        handG.fillRoundedRect(-18, -6, 36, 32, 14);
+        handG.strokeRoundedRect(-18, -6, 36, 32, 14);
+        // Thumb (left)
+        handG.fillRoundedRect(-28, 2, 16, 14, 7);
+        handG.strokeRoundedRect(-28, 2, 16, 14, 7);
+        // Index finger (pointing up)
+        handG.fillRoundedRect(-18, -32, 13, 30, 6.5);
+        handG.strokeRoundedRect(-18, -32, 13, 30, 6.5);
+        // Curled middle, ring, pinky fingers
+        handG.fillRoundedRect(-4, -12, 11, 14, 5);
+        handG.strokeRoundedRect(-4, -12, 11, 14, 5);
+        handG.fillRoundedRect(7, -9, 10, 13, 5);
+        handG.strokeRoundedRect(7, -9, 10, 13, 5);
+        // Glove cuff (bright sky-blue)
+        handG.fillStyle(0x38bdf8, 1);
+        handG.fillRoundedRect(-15, 22, 30, 10, 4);
+        handG.strokeRoundedRect(-15, 22, 30, 10, 4);
+        // Soft specular highlight on palm
+        handG.fillStyle(0xe0f2fe, 0.7);
+        handG.fillCircle(4, 10, 6);
+        scene.guideHand.add([scene.guideHandRipple, handG]);
+        scene.guideHandVisible = false;
 
         scene.input.on('pointerdown', function (pointer) {
           scene.lastInputTime = scene.time.now;
@@ -819,7 +936,14 @@
       },
 
       update: function (time, delta) {
-        if (time - this.lastInputTime > 4800 && this.guideHalo.alpha === 0) {
+        var isIdleBusy = Boolean(this.isFuelLaunching || this.isSmashingTower || this.isXyloAutoPlaying || this.isBoardingAnim);
+        var isModalOpen = Boolean(appState && (appState.stickerBookOpen || appState.parentalReportOpen));
+        if (isIdleBusy || isModalOpen) {
+          this.lastInputTime = time;
+          if (this.guideHandVisible) {
+            this.hideFingerHint();
+          }
+        } else if (time - this.lastInputTime > 4800 && !this.guideHandVisible) {
           this.showFingerHint();
         }
         if (appState && appState.mode === 'town_hub') {
@@ -827,31 +951,113 @@
         }
       },
 
-      showFingerHint: function () {
-        if (!this.guideHalo) return;
-        var tx = this.vroomyContainer ? this.vroomyContainer.x : 480;
-        var ty = this.vroomyContainer ? this.vroomyContainer.y : 380;
-        if (this.hintTarget && this.hintTarget.active) {
-          tx = this.hintTarget.x;
-          ty = this.hintTarget.y;
+      getModeHintSpec: function () {
+        var mode = appState ? appState.mode : 'town_hub';
+        if (mode === 'town_hub') {
+          var target = (this.townRampPads && this.townRampPads[0]) || (this.townCollectibles && this.townCollectibles[0]);
+          return {
+            type: 'tap',
+            x: target ? target.x : 480,
+            y: target ? target.y : 395
+          };
         }
-        this.guideHalo.setPosition(tx, ty).setScale(0.85).setAlpha(0.92);
-        this.tweens.killTweensOf(this.guideHalo);
-        this.tweens.add({
-          targets: this.guideHalo,
-          scale: 1.25,
-          alpha: 0.35,
-          duration: 750,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut'
-        });
+        if (mode === 'art_carwash') {
+          var cw = appState ? appState.carwash : null;
+          if (cw && cw.mudLevel > 0) {
+            return { type: 'drag', fromX: 130, fromY: 466, toX: 480, toY: 292 };
+          }
+          if (cw && cw.foamLevel > 0) {
+            return { type: 'drag', fromX: 228, fromY: 466, toX: 480, toY: 292 };
+          }
+          return { type: 'drag', fromX: 332, fromY: 466, toX: 480, toY: 292 };
+        }
+        if (mode === 'math_fuel') {
+          var fx = this.fuelHintFrom ? this.fuelHintFrom.x : 360;
+          var fy = this.fuelHintFrom ? this.fuelHintFrom.y : 468;
+          return { type: 'drag', fromX: fx, fromY: fy, toX: 285, toY: 342 };
+        }
+        if (mode === 'math_bridge') {
+          if (this.bridgeHintFrom && this.bridgeHintTo) {
+            return {
+              type: 'drag',
+              fromX: this.bridgeHintFrom.x,
+              fromY: this.bridgeHintFrom.y,
+              toX: this.bridgeHintTo.x,
+              toY: this.bridgeHintTo.y
+            };
+          }
+          return { type: 'drag', fromX: 255, fromY: 462, toX: 342, toY: 196 };
+        }
+        if (mode === 'art_xylophone') {
+          var xPos = this.xyloHintPos || { x: 165, y: 446 };
+          return { type: 'tap', x: xPos.x, y: xPos.y };
+        }
+        return { type: 'tap', x: 480, y: 340 };
+      },
+
+      showFingerHint: function () {
+        if (!this.guideHand) return;
+        this.guideHandVisible = true;
+        this.tweens.killTweensOf(this.guideHand);
+        this.tweens.killTweensOf(this.guideHandRipple);
+        var spec = this.getModeHintSpec();
+        var hand = this.guideHand;
+        var ripple = this.guideHandRipple;
+
+        if (spec.type === 'drag') {
+          hand.setPosition(spec.fromX + 12, spec.fromY + 26).setScale(0.95).setAlpha(0.96);
+          ripple.setScale(0.8).setAlpha(0.6);
+          this.tweens.add({
+            targets: hand,
+            x: spec.toX + 12,
+            y: spec.toY + 26,
+            duration: 1050,
+            hold: 260,
+            repeatDelay: 220,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+          });
+          this.tweens.add({
+            targets: ripple,
+            scale: 1.5,
+            alpha: 0.15,
+            duration: 700,
+            yoyo: true,
+            repeat: -1
+          });
+        } else {
+          hand.setPosition(spec.x + 12, spec.y + 26).setScale(1).setAlpha(0.96);
+          ripple.setScale(0.6).setAlpha(0.85);
+          this.tweens.add({
+            targets: hand,
+            y: spec.y + 18,
+            scale: 0.88,
+            duration: 380,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Quad.easeInOut'
+          });
+          this.tweens.add({
+            targets: ripple,
+            scale: 1.9,
+            alpha: 0,
+            duration: 760,
+            repeat: -1,
+            ease: 'Quad.easeOut'
+          });
+        }
       },
 
       hideFingerHint: function () {
-        if (!this.guideHalo) return;
-        this.tweens.killTweensOf(this.guideHalo);
-        this.guideHalo.setAlpha(0);
+        if (!this.guideHand) return;
+        this.guideHandVisible = false;
+        if (this.initialHintTimer) {
+          this.initialHintTimer.remove(false);
+          this.initialHintTimer = null;
+        }
+        this.tweens.killTweensOf(this.guideHand);
+        this.tweens.killTweensOf(this.guideHandRipple);
+        this.guideHand.setAlpha(0);
       },
 
       animateCharacterBoarding: function (charId) {
@@ -943,8 +1149,8 @@
       },
 
       playGroundedCharacterBounce: function (charImg) {
-        if (!charImg || !charImg.scene) return;
-        this.tweens.killTweensOf(charImg);
+        if (!charImg || !charImg.scene || charImg._isBouncing) return;
+        charImg._isBouncing = true;
         charImg.y = 0;
         this.tweens.add({
           targets: charImg,
@@ -954,6 +1160,7 @@
           ease: 'Quad.easeOut',
           onComplete: function () {
             charImg.y = 0;
+            charImg._isBouncing = false;
           }
         });
       },
@@ -971,16 +1178,27 @@
 
       playSquashStretch: function (target, baseW, baseH) {
         if (!target || !target.scene) return;
-        var w = baseW || target.displayWidth || 128;
-        var h = baseH || target.displayHeight || 128;
-        target.setDisplaySize(w * 1.15, h * 0.86);
-        this.tweens.add({
-          targets: target,
-          displayWidth: w,
-          displayHeight: h,
-          duration: 260,
-          ease: 'Back.easeOut'
-        });
+        if (typeof target.setDisplaySize === 'function') {
+          var w = baseW || target.displayWidth || 128;
+          var h = baseH || target.displayHeight || 128;
+          target.setDisplaySize(w * 1.15, h * 0.86);
+          this.tweens.add({
+            targets: target,
+            displayWidth: w,
+            displayHeight: h,
+            duration: 260,
+            ease: 'Back.easeOut'
+          });
+        } else if (typeof target.setScale === 'function') {
+          target.setScale(1.12, 0.88);
+          this.tweens.add({
+            targets: target,
+            scaleX: 1,
+            scaleY: 1,
+            duration: 260,
+            ease: 'Back.easeOut'
+          });
+        }
       },
 
       spawnTouchRipple: function (x, y) {
@@ -1153,6 +1371,90 @@
         this.playSquashStretch(this.vroomy, sz, sz);
       },
 
+      triggerVehicleSpecialVfx: function (x, y) {
+        var scene = this;
+        var variant = appState ? appState.selectedCarVariant : 'red_sport';
+        if (variant === 'fire_truck') {
+          for (var wi = 0; wi < 12; wi++) {
+            var angle = -Math.PI * 0.8 + (wi / 11) * Math.PI * 0.6;
+            var drop = scene.add.circle(x, y - 16, 6, 0x38bdf8, 0.92).setDepth(75);
+            scene.tweens.add({
+              targets: drop,
+              x: x + Math.cos(angle) * 78,
+              y: y - 16 + Math.sin(angle) * 72 + 24,
+              scale: 0.3,
+              alpha: 0,
+              duration: 520,
+              ease: 'Quad.easeOut',
+              onComplete: function () { drop.destroy(); }
+            });
+          }
+        } else if (variant === 'police_car') {
+          var redFlash = scene.add.circle(x - 14, y - 34, 16, 0xef4444, 0.9).setDepth(76);
+          var blueFlash = scene.add.circle(x + 14, y - 34, 16, 0x3b82f6, 0.9).setDepth(76);
+          scene.tweens.add({
+            targets: [redFlash, blueFlash],
+            scale: 2.1,
+            alpha: 0,
+            duration: 380,
+            repeat: 2,
+            onComplete: function () { redFlash.destroy(); blueFlash.destroy(); }
+          });
+        } else if (variant === 'dump_truck') {
+          scene.spawnShockwaveRing(x, y + 24, 0xf59e0b);
+          if (scene.cameras && scene.cameras.main) {
+            scene.cameras.main.shake(160, 0.006);
+          }
+        } else if (variant === 'rainbow_racer') {
+          scene.spawnStarburst(x, y - 10, 10);
+          var rColors = [0xff4d5a, 0xffd53d, 0x4cd964, 0x38bdf8, 0xa855f7];
+          for (var ri = 0; ri < 8; ri++) {
+            var rDot = scene.add.circle(x + (ri - 3.5) * 14, y, 7, rColors[ri % rColors.length], 0.92).setDepth(75);
+            scene.tweens.add({
+              targets: rDot,
+              y: y - 48,
+              alpha: 0,
+              scale: 1.5,
+              duration: 460,
+              onComplete: function () { rDot.destroy(); }
+            });
+          }
+        } else {
+          scene.spawnStarburst(x, y - 10, 7);
+        }
+      },
+
+      triggerRampStunt: function (padX, padY) {
+        var scene = this;
+        var Audio = getAudio();
+        if (!scene.vroomy || scene.isJumpingRamp) return;
+        scene.isJumpingRamp = true;
+        scene.trackBoostTimer = 2200;
+        if (Audio) Audio.playBoosterZoom();
+        scene.spawnStarburst(padX || scene.vroomyContainer.x, padY || scene.vroomyContainer.y, 12);
+        scene.triggerVehicleSpecialVfx(scene.vroomyContainer.x, scene.vroomyContainer.y);
+        scene.tweens.add({
+          targets: scene,
+          jumpOffsetY: -68,
+          duration: 300,
+          yoyo: true,
+          ease: 'Quad.easeOut',
+          onComplete: function () {
+            scene.jumpOffsetY = 0;
+            scene.isJumpingRamp = false;
+          }
+        });
+        scene.tweens.add({
+          targets: scene.vroomy,
+          angle: scene.vroomy.flipX ? 360 : -360,
+          duration: 580,
+          ease: 'Cubic.easeInOut',
+          onComplete: function () {
+            if (scene.vroomy) scene.vroomy.setAngle(0);
+          }
+        });
+      },
+
       activateTurboAndJump: function () {
         var scene = this;
         var Audio = getAudio();
@@ -1166,6 +1468,7 @@
         }
         scene.trackBoostTimer = 1900;
         scene.playSquashStretch(scene.vroomy, scene.vroomy.displayWidth, scene.vroomy.displayHeight);
+        scene.triggerVehicleSpecialVfx(scene.vroomyContainer.x, scene.vroomyContainer.y);
 
         if (!scene.isJumpingRamp) {
           scene.isJumpingRamp = true;
@@ -1241,9 +1544,11 @@
         this.vroomy.setFlipX(movingRight);
         this.passengerSprite.setFlipX(movingRight);
         this.passengerSprite.x = movingRight ? -8 : 8;
-        // Subtle banking tilt along oval curves!
-        var bankDeg = Phaser.Math.Clamp((tangentY / TRACK_RADIUS_Y) * (movingRight ? 5.5 : -5.5), -6, 6);
-        this.vroomy.setAngle(bankDeg);
+        // Subtle banking tilt along oval curves (skip during 360 ramp flip stunt)
+        if (!this.isJumpingRamp) {
+          var bankDeg = Phaser.Math.Clamp((tangentY / TRACK_RADIUS_Y) * (movingRight ? 5.5 : -5.5), -6, 6);
+          this.vroomy.setAngle(bankDeg);
+        }
 
         this.nitroFlameOuter.setVisible(isBoosting);
         this.nitroFlameInner.setVisible(isBoosting);
@@ -1272,6 +1577,17 @@
         var scene = this;
         var Audio = getAudio();
         var Types = getTypes();
+        if (scene.townRampPads && scene.time) {
+          var now = scene.time.now;
+          for (var rpi = 0; rpi < scene.townRampPads.length; rpi++) {
+            var pad = scene.townRampPads[rpi];
+            if (now > pad.cooldownUntil && Phaser.Math.Distance.Between(carX, carY, pad.x, pad.y) < 42) {
+              pad.cooldownUntil = now + 2400;
+              scene.triggerRampStunt(pad.x, pad.y);
+              break;
+            }
+          }
+        }
         if (!scene.townCollectibles) return;
 
         for (var i = 0; i < scene.townCollectibles.length; i++) {
@@ -1321,6 +1637,7 @@
         scene.modeContainer.removeAll(true);
         scene.carOverlayContainer.removeAll(true);
         scene.foregroundFxContainer.removeAll(true);
+        if (scene.stopXyloAutoPlay) scene.stopXyloAutoPlay();
         scene.tweens.killTweensOf(scene.vroomyContainer);
 
         var bgKey = MODE_BG_KEYS[modeId] || 'playworld_bg';
@@ -1366,6 +1683,10 @@
             scene.buildXylophoneMode();
           }
         }
+
+        // Show hand tutorial guide ONLY when truly needed (after 4.8s of idle hesitation, NOT immediately on mode switch)
+        scene.lastInputTime = scene.time.now;
+        scene.hideFingerHint();
       },
 
       // =========================================================================
@@ -1479,6 +1800,33 @@
           });
         });
 
+        // Rainbow Booster Jump Pads (Top & Bottom of Oval Track)
+        scene.townRampPads = [];
+        var rampAngles = [Math.PI * 0.5, -Math.PI * 0.5];
+        rampAngles.forEach(function (rAngle) {
+          var rPt = getTrackPoint(rAngle);
+          var pad = scene.add.container(rPt.x, rPt.y + 4);
+          var rampG = scene.add.graphics();
+          rampG.fillStyle(0xfef08a, 0.92);
+          rampG.fillRoundedRect(-44, -14, 88, 28, 12);
+          rampG.lineStyle(3, 0xf97316, 1);
+          rampG.strokeRoundedRect(-44, -14, 88, 28, 12);
+          var stripes = [0xff4d5a, 0xfbbf24, 0x4cd964, 0x38bdf8];
+          stripes.forEach(function (col, si) {
+            rampG.fillStyle(col, 0.9);
+            rampG.fillRoundedRect(-32 + si * 17, -9, 12, 18, 4);
+          });
+          var padHit = scene.add.circle(0, 0, 52, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          pad.add([rampG, padHit]);
+          scene.modeContainer.add(pad);
+          padHit.on('pointerdown', function (pointer, lx, ly, event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            scene.steerVroomyAlongTrackTo(rPt.x, rPt.y);
+            scene.triggerRampStunt(rPt.x, rPt.y);
+          });
+          scene.townRampPads.push({ angle: rAngle, x: rPt.x, y: rPt.y, container: pad, cooldownUntil: 0 });
+        });
+
         scene.hintTarget = scene.vroomyContainer;
       },
 
@@ -1553,8 +1901,8 @@
         };
         scene.syncCarWashOverlays();
 
-        // 3. Glossy Tactile Toy Dock Tray at Bottom (6 Giant Physical Toy Tools, ZERO Reading Needed!)
-        var dockTray = drawRoundedCard(scene, 480, 466, 760, 96, 44, 0xffffff, 0.94, 0xbae6fd, 3.5);
+        // 3. Glossy Tactile Toy Dock Tray at Bottom (Sponge + Hose + 5 Solid Paint Balloons + Star Stamp)
+        var dockTray = drawRoundedCard(scene, 480, 466, 816, 96, 44, 0xffffff, 0.94, 0xbae6fd, 3.5);
         scene.modeContainer.add(dockTray);
 
         var scrubStepAt = function (wx, wy) {
@@ -1567,6 +1915,7 @@
               scene.playGroundedCharacterBounce(scene.lupa);
             }
           }
+          scene.syncVroomyVariantSprite(232);
           scene.syncCarWashOverlays();
           scene.playSquashStretch(scene.vroomy, 232, 232);
         };
@@ -1605,6 +1954,7 @@
               dispatchAction({ type: Types.ACTIONS.RINSE_CAR_FOAM });
             }
           }
+          scene.syncVroomyVariantSprite(232);
           scene.syncCarWashOverlays();
           scene.spawnStarburst(carX, carY - 20, 8);
           scene.playSquashStretch(scene.vroomy, 232, 232);
@@ -1628,27 +1978,50 @@
             });
           }
           if (Types) {
-            dispatchAction({ type: Types.ACTIONS.APPLY_CAR_PAINT, color: colorKey });
+            dispatchAction({ type: Types.ACTIONS.APPLY_CAR_PAINT, color: colorKey, replace: true });
             if (Types.ACTIONS.RINSE_CAR_FOAM && appState.carwash.foamLevel > 0) {
-              dispatchAction({ type: Types.ACTIONS.RINSE_CAR_FOAM }, { silent: true });
+              appState.carwash.foamLevel = 0;
             }
           }
           scene.syncVroomyVariantSprite(232);
           scene.syncCarWashOverlays();
-          var mixed = appState.carwash.paintColor;
-          var mixedSpec = PAINT_SPECS[mixed] || pSpec;
-          scene.spawnShockwaveRing(carX, carY, mixedSpec.hex);
-          if (mixed === 'rainbow') {
-            scene.spawnConfettiShower();
-          }
+          scene.spawnShockwaveRing(carX, carY, pSpec.hex);
           scene.playGroundedCharacterBounce(scene.lupa);
           scene.playGroundedCharacterBounce(scene.mossi);
         };
 
+        // Right-side [진흙탕 풍덩! 새로 세차하기] Reset Button
+        var resetBtn = scene.add.container(868, 174).setDepth(60);
+        var resetBg = drawRoundedCard(scene, 0, 0, 124, 72, 24, 0x78350f, 0.92, 0xfbbf24, 3.5);
+        var resetIcon = scene.textures.exists('toys_sheet')
+          ? scene.add.sprite(-30, 0, 'toys_sheet', 5).setDisplaySize(42, 42)
+          : scene.add.circle(-30, 0, 16, 0x92400e, 1);
+        var resetLbl = scene.add.text(18, 0, '진흙탕\n풍덩!', {
+          fontFamily: FONT_STACK,
+          fontSize: '15px',
+          fontStyle: '900',
+          color: '#FEF3C7',
+          align: 'center'
+        }).setOrigin(0.5);
+        var resetHit = scene.add.rectangle(0, 0, 124, 72, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+        resetBtn.add([resetBg, resetIcon, resetLbl, resetHit]);
+        scene.foregroundFxContainer.add(resetBtn);
+        resetHit.on('pointerdown', function (pointer, lx, ly, event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          scene.playSquashStretch(resetBtn, 124, 72);
+          if (Audio) Audio.playBubbleScrub();
+          if (Types && Types.ACTIONS.RESET_CARWASH) {
+            dispatchAction({ type: Types.ACTIONS.RESET_CARWASH });
+          }
+          scene.syncVroomyVariantSprite(232);
+          scene.syncCarWashOverlays();
+          scene.playSquashStretch(scene.vroomy, 232, 232);
+        });
+
         // Tool 1: Giant Soapy Sponge (Rub over Vroomy OR tap!)
-        var spongeHome = { x: 175, y: 466 };
-        var spongePod = scene.add.circle(spongeHome.x, spongeHome.y, 40, 0xfce7f3, 1).setStrokeStyle(3, 0xf472b6, 1);
-        var spongeTool = scene.add.sprite(spongeHome.x, spongeHome.y, 'cars_sheet', 5).setDisplaySize(86, 86).setDepth(58);
+        var spongeHome = { x: 130, y: 466 };
+        var spongePod = scene.add.circle(spongeHome.x, spongeHome.y, 38, 0xfce7f3, 1).setStrokeStyle(3, 0xf472b6, 1);
+        var spongeTool = scene.add.sprite(spongeHome.x, spongeHome.y, 'cars_sheet', 5).setDisplaySize(80, 80).setDepth(58);
         scene.modeContainer.add(spongePod);
         scene.foregroundFxContainer.add(spongeTool);
         scene.hintTarget = spongeTool;
@@ -1694,12 +2067,12 @@
           }
         });
 
-        // Tool 2: Water Spray Hose Nozzle (Drag or Tap to Rinse Foam & Mud!)
-        var hoseHome = { x: 295, y: 466 };
-        var hosePod = scene.add.circle(hoseHome.x, hoseHome.y, 40, 0xe0f2fe, 1).setStrokeStyle(3, 0x0ea5e9, 1);
+        // Tool 2: Water Spray Hose Nozzle (Drag or Tap to Rinse Foam & Mud & Paint!)
+        var hoseHome = { x: 228, y: 466 };
+        var hosePod = scene.add.circle(hoseHome.x, hoseHome.y, 38, 0xe0f2fe, 1).setStrokeStyle(3, 0x0ea5e9, 1);
         var hoseTool = scene.textures.exists('toys_sheet')
-          ? scene.add.sprite(hoseHome.x, hoseHome.y, 'toys_sheet', 1).setDisplaySize(84, 84).setDepth(58)
-          : scene.add.circle(hoseHome.x, hoseHome.y, 34, 0x0ea5e9, 1).setDepth(58);
+          ? scene.add.sprite(hoseHome.x, hoseHome.y, 'toys_sheet', 1).setDisplaySize(78, 78).setDepth(58)
+          : scene.add.circle(hoseHome.x, hoseHome.y, 32, 0x0ea5e9, 1).setDepth(58);
         scene.modeContainer.add(hosePod);
         scene.foregroundFxContainer.add(hoseTool);
 
@@ -1719,22 +2092,27 @@
         });
         hoseTool.on('pointerup', function () {
           if (Phaser.Math.Distance.Between(hoseTool.x, hoseTool.y, hoseHome.x, hoseHome.y) < 18) {
-            scene.playSquashStretch(hoseTool, 84, 84);
+            scene.playSquashStretch(hoseTool, 78, 78);
             rinseCarClean();
           }
         });
 
-        // Tools 3, 4, 5: Glossy Paint Water-Balloons (Red, Yellow, Blue)
+        // Tools 3..7: 5 Solid-Color Glossy Paint Balloons (Red, Yellow, Blue, Green, Purple)
         var balloonDefs = [
-          { color: 'red', toyFrame: 2, x: 425, bg: 0xffe4e6, border: 0xf43f5e },
-          { color: 'yellow', toyFrame: 3, x: 540, bg: 0xfef9c3, border: 0xeab308 },
-          { color: 'blue', toyFrame: 4, x: 655, bg: 0xdbeafe, border: 0x3b82f6 }
+          { color: 'red', toyFrame: 2, tintHex: null, x: 332, bg: 0xffe4e6, border: 0xf43f5e },
+          { color: 'yellow', toyFrame: 3, tintHex: null, x: 430, bg: 0xfef9c3, border: 0xeab308 },
+          { color: 'blue', toyFrame: 4, tintHex: null, x: 528, bg: 0xdbeafe, border: 0x3b82f6 },
+          { color: 'green', toyFrame: 4, tintHex: 0x22c55e, x: 626, bg: 0xdcfce7, border: 0x22c55e },
+          { color: 'purple', toyFrame: 4, tintHex: 0xa855f7, x: 724, bg: 0xf3e8ff, border: 0xa855f7 }
         ];
         balloonDefs.forEach(function (bd) {
-          var pod = scene.add.circle(bd.x, 466, 39, bd.bg, 1).setStrokeStyle(3, bd.border, 1);
+          var pod = scene.add.circle(bd.x, 466, 37, bd.bg, 1).setStrokeStyle(3, bd.border, 1);
           var balloon = scene.textures.exists('toys_sheet')
-            ? scene.add.sprite(bd.x, 466, 'toys_sheet', bd.toyFrame).setDisplaySize(82, 82).setDepth(58)
-            : scene.add.circle(bd.x, 466, 32, bd.border, 1).setDepth(58);
+            ? scene.add.sprite(bd.x, 466, 'toys_sheet', bd.toyFrame).setDisplaySize(76, 76).setDepth(58)
+            : scene.add.circle(bd.x, 466, 30, bd.border, 1).setDepth(58);
+          if (bd.tintHex && balloon.setTint) {
+            balloon.setTint(bd.tintHex);
+          }
           scene.modeContainer.add(pod);
           scene.foregroundFxContainer.add(balloon);
 
@@ -1748,7 +2126,7 @@
             if (Phaser.Math.Distance.Between(balloon.x, balloon.y, carX, carY) <= 155) {
               splashPaintBalloon(bd.color, balloon.x, balloon.y);
               balloon.setPosition(bd.x, 466).setScale(0.2);
-              scene.tweens.add({ targets: balloon, scale: 1, displayWidth: 82, displayHeight: 82, duration: 280, ease: 'Back.easeOut' });
+              scene.tweens.add({ targets: balloon, scale: 1, displayWidth: 76, displayHeight: 76, duration: 280, ease: 'Back.easeOut' });
             } else {
               scene.tweens.add({ targets: balloon, x: bd.x, y: 466, duration: 220, ease: 'Back.easeOut' });
             }
@@ -1764,24 +2142,24 @@
                 ease: 'Quad.easeIn',
                 onComplete: function () {
                   splashPaintBalloon(bd.color, carX, carY);
-                  balloon.setPosition(bd.x, 466).setDisplaySize(82, 82);
+                  balloon.setPosition(bd.x, 466).setDisplaySize(76, 76);
                 }
               });
             }
           });
         });
 
-        // Tool 6: Star Decal Stamp / Muddy Play Reset (`x = 775`)
-        var starHome = { x: 775, y: 466 };
-        var starPod = scene.add.circle(starHome.x, starHome.y, 39, 0xfef3c7, 1).setStrokeStyle(3, 0xf59e0b, 1);
-        var starTool = scene.add.sprite(starHome.x, starHome.y, 'cars_sheet', 15).setDisplaySize(78, 78).setDepth(58);
+        // Tool 8: Star Decal Stamp (`x = 826`)
+        var starHome = { x: 826, y: 466 };
+        var starPod = scene.add.circle(starHome.x, starHome.y, 37, 0xfef3c7, 1).setStrokeStyle(3, 0xf59e0b, 1);
+        var starTool = scene.add.sprite(starHome.x, starHome.y, 'cars_sheet', 15).setDisplaySize(72, 72).setDepth(58);
         scene.modeContainer.add(starPod);
         scene.foregroundFxContainer.add(starTool);
 
         starTool.setInteractive({ useHandCursor: true });
         starTool.on('pointerdown', function (pointer, lx, ly, event) {
           if (event && event.stopPropagation) event.stopPropagation();
-          scene.playSquashStretch(starTool, 78, 78);
+          scene.playSquashStretch(starTool, 72, 72);
           if (Audio) Audio.playFanfare();
           if (Types && Types.ACTIONS.ADD_CAR_DECAL) {
             dispatchAction({ type: Types.ACTIONS.ADD_CAR_DECAL, decalId: 'star_booster' });
@@ -1801,37 +2179,81 @@
         var Audio = getAudio();
         var Types = getTypes();
 
-        scene.setCharacterAnchors(112, 390, 862, 390);
+        scene.setCharacterAnchors(88, 392, 902, 392);
+        scene.isFuelLaunching = false;
 
-        var carX = 605;
-        var carY = 362;
+        var carX = 285;
+        var carY = 342;
         scene.vroomyContainer.setPosition(carX, carY);
         scene.vroomyShadow.setPosition(0, 50).setSize(164, 30);
 
-        // Smooth Curved Rubber Fuel Hose (`CubicBezier`)
+        // Smooth Curved Rubber Fuel Hose (`CubicBezier`) from Pump (left) to Vroomy
         var hoseGfx = scene.add.graphics();
-        var drawCurvedHose = function (attachX, attachY) {
+        var drawCurvedHose = function (attachX, attachY, glow) {
           hoseGfx.clear();
           var curve = new Phaser.Curves.CubicBezier(
-            new Phaser.Math.Vector2(358, 344),
-            new Phaser.Math.Vector2(415, 422),
-            new Phaser.Math.Vector2(485, 418),
+            new Phaser.Math.Vector2(148, 338),
+            new Phaser.Math.Vector2(175, 420),
+            new Phaser.Math.Vector2(215, 412),
             new Phaser.Math.Vector2(attachX, attachY)
           );
           hoseGfx.lineStyle(11, 0x1e293b, 0.95);
           curve.draw(hoseGfx, 28);
-          hoseGfx.lineStyle(6, 0xef4444, 1);
+          hoseGfx.lineStyle(6, glow ? 0xfbbf24 : 0xef4444, 1);
           curve.draw(hoseGfx, 28);
         };
-        drawCurvedHose(carX - 66, carY + 6);
+        drawCurvedHose(carX - 56, carY + 8, false);
 
-        var pumpShadow = scene.add.ellipse(312, 396, 108, 24, 0x0f172a, 0.25);
-        var pump = scene.add.sprite(312, 332, 'cars_sheet', 8).setDisplaySize(150, 150);
+        var pumpShadow = scene.add.ellipse(138, 392, 96, 22, 0x0f172a, 0.25);
+        var pump = scene.add.sprite(138, 326, 'cars_sheet', 8).setDisplaySize(134, 134);
         scene.modeContainer.add([pumpShadow, hoseGfx, pump]);
 
-        // Dynamic Compact Number & Fruit Slot Signboard (Zero awkward empty right space!)
+        // Right Finish Line: Checkered Arch + Crown Gift Box (`toys_sheet` frame 14)
+        var goalX = 825;
+        var goalY = 338;
+        var archG = scene.add.graphics();
+        archG.fillStyle(0x334155, 1);
+        archG.fillRoundedRect(goalX - 56, goalY - 90, 12, 128, 5);
+        archG.fillRoundedRect(goalX + 44, goalY - 90, 12, 128, 5);
+        for (var ci = 0; ci < 8; ci++) {
+          archG.fillStyle(ci % 2 === 0 ? 0x0f172a : 0xffffff, 1);
+          archG.fillRect(goalX - 56 + ci * 14, goalY - 96, 14, 18);
+        }
+        var giftShadow = scene.add.ellipse(goalX, goalY + 42, 92, 22, 0x0f172a, 0.24);
+        var giftBox = scene.textures.exists('toys_sheet')
+          ? scene.add.sprite(goalX, goalY + 2, 'toys_sheet', 14).setDisplaySize(96, 96)
+          : scene.add.rectangle(goalX, goalY + 2, 74, 74, 0xfbbf24, 1);
+        scene.tweens.add({
+          targets: giftBox,
+          y: goalY - 6,
+          scaleX: 1.04,
+          scaleY: 0.96,
+          duration: 620,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+        scene.modeContainer.add([archG, giftShadow, giftBox]);
+
+        // Hungry Vroomy Thought Bubble & Sweat Drop (visible when energy < 100%)
+        var hungryBubble = scene.add.container(carX + 32, carY - 82).setDepth(48);
+        var bubbleBg = scene.add.ellipse(0, 0, 74, 52, 0xffffff, 0.96).setStrokeStyle(3, 0xf59e0b, 1);
+        var bubbleDot1 = scene.add.circle(-18, 28, 6, 0xffffff, 0.95).setStrokeStyle(2, 0xf59e0b, 1);
+        var bubbleFruit = scene.add.sprite(0, -1, 'cars_sheet', 9).setDisplaySize(36, 36);
+        hungryBubble.add([bubbleDot1, bubbleBg, bubbleFruit]);
+        scene.carOverlayContainer.add(hungryBubble);
+        scene.tweens.add({
+          targets: hungryBubble,
+          y: carY - 90,
+          duration: 540,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+
+        // Dynamic Signboard: [배고픈 부릉이에게 과일 N개를 주세요! -> 선물상자 출발!] + Progress Bar
         scene.fuelHudGroup = scene.add.container(0, 0);
-        scene.cargoStackGroup = scene.add.container(carX, carY - 62).setDepth(44);
+        scene.cargoStackGroup = scene.add.container(carX, carY - 56).setDepth(44);
         scene.modeContainer.add(scene.fuelHudGroup);
         scene.carOverlayContainer.add(scene.cargoStackGroup);
 
@@ -1843,39 +2265,41 @@
 
           var t = appState ? appState.fuelStation.targetNumber : 3;
           var c = appState ? appState.fuelStation.currentCount : 0;
+          var pct = Math.min(100, Math.round((c / Math.max(1, t)) * 100));
           var added = (appState && appState.fuelStation.addedFruits) ? appState.fuelStation.addedFruits : [];
 
-          var cardW = 110 + t * 56;
-          var centerX = 560;
-          var centerY = 132;
-          var bgPill = drawRoundedCard(scene, centerX, centerY, cardW, 74, 37, 0xffffff, 0.96, 0xfbbf24, 4);
+          hungryBubble.setVisible(c < t);
+
+          var cardW = 480;
+          var centerX = 510;
+          var centerY = 122;
+          var bgPill = drawRoundedCard(scene, centerX, centerY, cardW, 92, 30, 0xffffff, 0.96, 0xfbbf24, 4);
           scene.fuelHudGroup.add(bgPill);
 
-          var leftEdge = centerX - cardW / 2;
-          var numCircle = scene.add.circle(leftEdge + 44, centerY, 26, 0xffedd5, 1).setStrokeStyle(3, 0xf97316, 1);
-          var numTxt = scene.add.text(leftEdge + 44, centerY, String(t), {
+          var titleTxt = scene.add.text(centerX, centerY - 26, '배고픈 부릉이에게 과일 ' + t + '개를 주세요! ➔ 선물상자 출발!', {
             fontFamily: FONT_STACK,
-            fontSize: '34px',
+            fontSize: '15px',
             fontStyle: '900',
-            color: '#EA580C'
+            color: '#9A3412'
           }).setOrigin(0.5);
-          scene.fuelHudGroup.add([numCircle, numTxt]);
+          scene.fuelHudGroup.add(titleTxt);
 
+          var startX = centerX - (t * 48) / 2 - 42;
           for (var i = 0; i < t; i++) {
-            var sx = leftEdge + 104 + i * 54;
+            var sx = startX + i * 48;
             var filled = i < c;
-            var slotBg = scene.add.circle(sx, centerY, 22, filled ? 0xdcfce7 : 0xf1f5f9, 1)
+            var slotBg = scene.add.circle(sx, centerY + 8, 19, filled ? 0xdcfce7 : 0xf1f5f9, 1)
               .setStrokeStyle(2.5, filled ? 0x22c55e : 0xcbd5e1, 1);
             scene.fuelHudGroup.add(slotBg);
 
             if (filled) {
               var fKey = added[i] || 'apple';
-              var miniFruit = scene.add.sprite(sx, centerY, 'cars_sheet', fruitFrameMap[fKey] || 9).setDisplaySize(36, 36);
+              var miniFruit = scene.add.sprite(sx, centerY + 8, 'cars_sheet', fruitFrameMap[fKey] || 9).setDisplaySize(32, 32);
               scene.fuelHudGroup.add(miniFruit);
             } else {
-              var idxLbl = scene.add.text(sx, centerY, String(i + 1), {
+              var idxLbl = scene.add.text(sx, centerY + 8, String(i + 1), {
                 fontFamily: FONT_STACK,
-                fontSize: '17px',
+                fontSize: '15px',
                 fontStyle: 'bold',
                 color: '#94A3B8'
               }).setOrigin(0.5);
@@ -1883,12 +2307,26 @@
             }
           }
 
+          // Energy Battery Progress Bar (0% -> 100% FULL!)
+          var barX = centerX + 122;
+          var barY = centerY + 8;
+          var barTrack = scene.add.rectangle(barX, barY, 128, 22, 0xe2e8f0, 1).setStrokeStyle(2, 0x94a3b8, 1);
+          var fillW = Math.max(4, Math.round(124 * (pct / 100)));
+          var barFill = scene.add.rectangle(barX - 62 + fillW / 2, barY, fillW, 18, pct >= 100 ? 0x22c55e : 0xf59e0b, 1);
+          var pctTxt = scene.add.text(barX, barY, pct >= 100 ? '100% FULL!' : (pct + '%'), {
+            fontFamily: FONT_STACK,
+            fontSize: '12px',
+            fontStyle: '900',
+            color: '#0F172A'
+          }).setOrigin(0.5);
+          scene.fuelHudGroup.add([barTrack, barFill, pctTxt]);
+
           // Render stacked fruit cargo badges right above Vroomy!
           var shownCount = Math.min(c, 5);
           var cargoStart = -((shownCount - 1) * 34) / 2;
           for (var k = 0; k < shownCount; k++) {
             var fk = added[k] || 'apple';
-            var cargoSpr = scene.add.sprite(cargoStart + k * 34, 0, 'cars_sheet', fruitFrameMap[fk] || 9).setDisplaySize(42, 42);
+            var cargoSpr = scene.add.sprite(cargoStart + k * 34, 0, 'cars_sheet', fruitFrameMap[fk] || 9).setDisplaySize(40, 40);
             scene.cargoStackGroup.add(cargoSpr);
           }
         };
@@ -1903,6 +2341,7 @@
           { id: 'banana', frame: 10, x: 480, y: 468 },
           { id: 'strawberry', frame: 11, x: 600, y: 468 }
         ];
+        scene.fuelHintFrom = { x: 360, y: 468 };
 
         fruits.forEach(function (f, idx) {
           var fSprite = scene.add.sprite(f.x, f.y, 'cars_sheet', f.frame).setDisplaySize(82, 82).setDepth(55);
@@ -1913,48 +2352,72 @@
           scene.input.setDraggable(fSprite);
 
           var feedFruitToVroomy = function () {
+            if (scene.isFuelLaunching) return;
             if (Audio) Audio.playFuelGlug((appState ? appState.fuelStation.currentCount : 0) + 1);
             if (Types) {
               dispatchAction({ type: Types.ACTIONS.ADD_FUEL_ITEM, fruit: f.id });
             }
+            drawCurvedHose(carX - 56, carY + 8, true);
+            scene.time.delayedCall(220, function () {
+              if (!scene.isFuelLaunching) drawCurvedHose(carX - 56, carY + 8, false);
+            });
             scene.refreshFuelVisualSlots();
             scene.playSquashStretch(scene.vroomy, 176, 176);
-            scene.playSquashStretch(pump, 150, 150);
+            scene.playSquashStretch(pump, 134, 134);
             scene.spawnStarburst(carX, carY - 40, 6);
 
             if (appState.fuelStation.fuelMissionCleared) {
+              scene.isFuelLaunching = true;
               if (Audio) {
                 Audio.playBoosterZoom();
-                Audio.cheerPlayerWithReason('과일 연료 충전 완료! 부릉부릉 터보 출발!');
+                Audio.cheerPlayerWithReason('과일 에너지 100% 풀충전! 선물상자로 출발!');
               }
-              scene.spawnConfettiShower();
               scene.nitroFlameOuter.setVisible(true).setPosition(-74, 18);
               scene.nitroFlameInner.setVisible(true).setPosition(-62, 18);
               hoseGfx.clear();
 
               scene.tweens.add({
                 targets: [scene.vroomyContainer, scene.cargoStackGroup],
-                x: 920,
-                duration: 380,
+                x: goalX - 28,
+                duration: 520,
                 ease: 'Quad.easeIn',
                 onComplete: function () {
                   if (!scene.vroomyContainer) return;
-                  scene.vroomyContainer.x = 120;
-                  scene.cargoStackGroup.x = 120;
+                  if (Audio) Audio.playFanfare();
+                  scene.spawnConfettiShower();
+                  scene.spawnStarburst(goalX, goalY - 24, 14);
+                  scene.playSquashStretch(giftBox, 118, 118);
+                  var rewardTrophy = scene.add.sprite(goalX, goalY - 20, 'cars_sheet', 7).setDisplaySize(66, 66).setDepth(75);
                   scene.tweens.add({
-                    targets: [scene.vroomyContainer, scene.cargoStackGroup],
-                    x: carX,
-                    duration: 420,
+                    targets: rewardTrophy,
+                    y: goalY - 125,
+                    scale: 1.35,
+                    alpha: 0,
+                    duration: 780,
                     ease: 'Cubic.easeOut',
-                    onComplete: function () {
-                      scene.nitroFlameOuter.setVisible(false);
-                      scene.nitroFlameInner.setVisible(false);
-                      if (Types && appState.mode === 'math_fuel') {
-                        dispatchAction({ type: Types.ACTIONS.NEXT_FUEL_MISSION });
-                        drawCurvedHose(carX - 66, carY + 6);
-                        scene.refreshFuelVisualSlots();
+                    onComplete: function () { rewardTrophy.destroy(); }
+                  });
+
+                  scene.time.delayedCall(620, function () {
+                    if (!scene.vroomyContainer) return;
+                    scene.vroomyContainer.x = 120;
+                    scene.cargoStackGroup.x = 120;
+                    scene.tweens.add({
+                      targets: [scene.vroomyContainer, scene.cargoStackGroup],
+                      x: carX,
+                      duration: 420,
+                      ease: 'Cubic.easeOut',
+                      onComplete: function () {
+                        scene.nitroFlameOuter.setVisible(false);
+                        scene.nitroFlameInner.setVisible(false);
+                        scene.isFuelLaunching = false;
+                        if (Types && appState.mode === 'math_fuel') {
+                          dispatchAction({ type: Types.ACTIONS.NEXT_FUEL_MISSION });
+                          drawCurvedHose(carX - 56, carY + 8, false);
+                          scene.refreshFuelVisualSlots();
+                        }
                       }
-                    }
+                    });
                   });
                 }
               });
@@ -1962,10 +2425,12 @@
           };
 
           fSprite.on('pointerdown', function () {
+            if (scene.isFuelLaunching) return;
             scene.playSquashStretch(fSprite, 82, 82);
           });
 
           fSprite.on('pointerup', function () {
+            if (scene.isFuelLaunching) return;
             if (Phaser.Math.Distance.Between(fSprite.x, fSprite.y, f.x, f.y) < 20) {
               scene.tweens.add({
                 targets: fSprite,
@@ -1984,10 +2449,15 @@
           });
 
           fSprite.on('drag', function (pointer, dragX, dragY) {
+            if (scene.isFuelLaunching) return;
             fSprite.setPosition(dragX, dragY);
           });
 
           fSprite.on('dragend', function () {
+            if (scene.isFuelLaunching) {
+              fSprite.setPosition(f.x, f.y).setDisplaySize(82, 82);
+              return;
+            }
             if (Phaser.Math.Distance.Between(fSprite.x, fSprite.y, carX, carY) <= 145) {
               fSprite.setPosition(f.x, f.y).setDisplaySize(82, 82);
               feedFruitToVroomy();
@@ -2007,10 +2477,37 @@
         var Audio = getAudio();
         var Types = getTypes();
 
-        scene.setCharacterAnchors(66, 174, 902, 174);
+        scene.setCharacterAnchors(66, 174, 210, 174);
 
-        scene.vroomyContainer.setPosition(168, 172);
+        scene.vroomyContainer.setPosition(155, 172);
         scene.vroomyShadow.setPosition(0, 36).setSize(118, 22);
+
+        // Canyon Sparkling Blue River + White Foam Ripples + 3D Bridge Piers & Railings
+        var riverG = scene.add.graphics();
+        riverG.fillStyle(0x0284c7, 0.55);
+        riverG.fillRect(255, 255, 450, 130);
+        // Stone/Wood Bridge Piers & Safety Railings
+        riverG.fillStyle(0x78350f, 1);
+        riverG.fillRoundedRect(245, 206, 28, 180, 6);
+        riverG.fillRoundedRect(688, 206, 28, 180, 6);
+        riverG.fillStyle(0x92400e, 1);
+        riverG.fillRoundedRect(225, 198, 60, 16, 6);
+        riverG.fillRoundedRect(675, 198, 60, 16, 6);
+        scene.modeContainer.add(riverG);
+
+        for (var wi = 0; wi < 6; wi++) {
+          var wave = scene.add.ellipse(315 + wi * 65, 310 + (wi % 2) * 28, 46, 10, 0xe0f2fe, 0.72);
+          scene.modeContainer.add(wave);
+          scene.tweens.add({
+            targets: wave,
+            x: wave.x + 28,
+            alpha: 0.25,
+            duration: 950 + wi * 110,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+          });
+        }
 
         var shapeFrameMap = { circle: 12, triangle: 13, square: 14, star: 15 };
         var spanXs = [342, 480, 618];
@@ -2018,28 +2515,40 @@
 
         var slots = appState ? appState.shapeBridge.slots : [];
         scene.bridgeSlotVisuals = [];
+        scene.bridgeHintTo = null;
+        scene.bridgeHintFrom = null;
 
         slots.forEach(function (slot, idx) {
-          var sx = spanXs[idx] || slot.x;
-          slot.x = sx;
-          slot.y = spanY;
-
+          var sx = spanXs[idx] || 342;
           var slotHolder = scene.add.container(sx, spanY);
 
-          // Unfilled: Warm wooden dashed socket outline; Filled: Real 3D Bridge Girder Deck (`toys_sheet` frame 10)!
+          // Unfilled: Bright Pulsing Neon Shape Guide; Filled: Real 3D Bridge Girder Deck
           var socketRim = drawRoundedCard(
-            scene, 0, 0, 134, 64, 16,
-            0xfffbeb, slot.filled ? 0 : 0.72,
-            0xf59e0b, slot.filled ? 0 : 3.5
+            scene, 0, 0, 134, 66, 16,
+            0xfffbeb, slot.filled ? 0 : 0.85,
+            0x38bdf8, slot.filled ? 0 : 4
           );
+          if (!slot.filled) {
+            scene.tweens.add({
+              targets: socketRim,
+              alpha: { from: 0.55, to: 1 },
+              scale: { from: 0.96, to: 1.04 },
+              duration: 580,
+              yoyo: true,
+              repeat: -1
+            });
+            if (!scene.bridgeHintTo) {
+              scene.bridgeHintTo = { x: sx, y: spanY, expectedShape: slot.expectedShape };
+            }
+          }
 
           var girderDeck = scene.textures.exists('toys_sheet')
             ? scene.add.sprite(0, 2, 'toys_sheet', 10).setDisplaySize(148, 92).setVisible(Boolean(slot.filled))
             : scene.add.rectangle(0, 0, 136, 56, 0x475569, 1).setVisible(Boolean(slot.filled));
 
           var shapeBadge = scene.add.sprite(0, -2, 'cars_sheet', shapeFrameMap[slot.expectedShape] || 12)
-            .setDisplaySize(slot.filled ? 46 : 56, slot.filled ? 46 : 56)
-            .setAlpha(slot.filled ? 0.96 : 0.65);
+            .setDisplaySize(slot.filled ? 46 : 58, slot.filled ? 46 : 58)
+            .setAlpha(slot.filled ? 0.96 : 0.78);
 
           slotHolder.add([socketRim, girderDeck, shapeBadge]);
           scene.modeContainer.add(slotHolder);
@@ -2054,25 +2563,30 @@
           });
         });
 
-        // Right Cliff Target: 6 Chunky 3D Smiling Monster Toy Blocks (`toys_sheet` frames 6, 7, 8, 9)!
+        // Right Cliff Target: Grand 4-Tier Pyramid 10 Monster Blocks + Golden Star Trophy on Top!
         scene.towerBlocks = [];
-        var monsterFrames = [6, 7, 8, 9, 6, 8];
+        var monsterFrames = [6, 7, 8, 9, 6, 7, 8, 9, 6, 8];
         var towerPositions = [
-          { x: 752, y: 178 }, { x: 806, y: 178 },
-          { x: 754, y: 130 }, { x: 804, y: 130 },
-          { x: 779, y: 82 },  { x: 779, y: 36 }
+          // Tier 1 (4 blocks)
+          { x: 726, y: 184 }, { x: 766, y: 184 }, { x: 806, y: 184 }, { x: 846, y: 184 },
+          // Tier 2 (3 blocks)
+          { x: 746, y: 142 }, { x: 786, y: 142 }, { x: 826, y: 142 },
+          // Tier 3 (2 blocks)
+          { x: 766, y: 100 }, { x: 806, y: 100 },
+          // Tier 4 (1 block)
+          { x: 786, y: 58 }
         ];
         towerPositions.forEach(function (tp, bIdx) {
           var blk = scene.textures.exists('toys_sheet')
-            ? scene.add.sprite(tp.x, tp.y, 'toys_sheet', monsterFrames[bIdx % monsterFrames.length]).setDisplaySize(64, 64)
-            : scene.add.rectangle(tp.x, tp.y, 44, 44, 0xf43f5e, 1);
+            ? scene.add.sprite(tp.x, tp.y, 'toys_sheet', monsterFrames[bIdx % monsterFrames.length]).setDisplaySize(50, 50)
+            : scene.add.rectangle(tp.x, tp.y, 40, 40, 0xf43f5e, 1);
           scene.modeContainer.add(blk);
           scene.towerBlocks.push(blk);
 
           scene.tweens.add({
             targets: blk,
-            angle: { from: -2.5, to: 2.5 },
-            duration: 600 + bIdx * 75,
+            angle: { from: -2.2, to: 2.2 },
+            duration: 580 + bIdx * 45,
             yoyo: true,
             repeat: -1,
             ease: 'Sine.easeInOut'
@@ -2084,29 +2598,21 @@
               scene.executeTowerSmash();
             } else {
               if (Audio) Audio.playPop();
-              scene.playSquashStretch(blk, 64, 64);
+              scene.playSquashStretch(blk, 50, 50);
             }
           });
         });
 
-        // Launch Booster Button when bridge is completed
-        scene.bridgeLaunchBtn = scene.add.container(480, 314).setVisible(Boolean(appState && appState.shapeBridge.bridgeComplete)).setDepth(60);
-        var launchBg = drawRoundedCard(scene, 0, 0, 248, 64, 32, 0xe11d48, 1, 0xfef08a, 4);
-        var launchStar = scene.add.sprite(-88, 0, 'cars_sheet', 15).setDisplaySize(44, 44);
-        var launchTxt = scene.add.text(16, 0, '출발! 타워 와장창!', {
-          fontFamily: FONT_STACK,
-          fontSize: '20px',
-          fontStyle: '900',
-          color: '#FFFFFF'
-        }).setOrigin(0.5);
-        var launchHit = scene.add.rectangle(0, 0, 248, 64, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-        scene.bridgeLaunchBtn.add([launchBg, launchStar, launchTxt, launchHit]);
-        scene.foregroundFxContainer.add(scene.bridgeLaunchBtn);
-
-        launchHit.on('pointerdown', function (pointer, lx, ly, event) {
-          if (event && event.stopPropagation) event.stopPropagation();
-          scene.bridgeLaunchBtn.setVisible(false);
-          scene.executeTowerSmash();
+        var trophy = scene.add.sprite(786, 18, 'cars_sheet', 7).setDisplaySize(48, 48);
+        scene.modeContainer.add(trophy);
+        scene.towerBlocks.push(trophy);
+        scene.tweens.add({
+          targets: trophy,
+          y: 12,
+          duration: 520,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
         });
 
         // Bottom Floating Tray with All 4 Real 3D Bridge Pieces + Shape Icons
@@ -2123,6 +2629,28 @@
           shuffledShapes[swapIdx] = tmp;
         }
 
+        var refreshBridgeHint = function () {
+          scene.bridgeHintTo = null;
+          scene.bridgeHintFrom = null;
+          for (var vi = 0; vi < scene.bridgeSlotVisuals.length; vi++) {
+            var v = scene.bridgeSlotVisuals[vi];
+            if (!v.slotData.filled) {
+              scene.bridgeHintTo = { x: v.x, y: v.y, expectedShape: v.slotData.expectedShape };
+              break;
+            }
+          }
+          if (scene.bridgeHintTo && scene.bridgeTrayPieces) {
+            for (var pi = 0; pi < scene.bridgeTrayPieces.length; pi++) {
+              var p = scene.bridgeTrayPieces[pi];
+              if (p.shapeKey === scene.bridgeHintTo.expectedShape && p.container.visible) {
+                scene.bridgeHintFrom = { x: p.startX, y: p.startY };
+                break;
+              }
+            }
+          }
+        };
+        scene.bridgeTrayPieces = [];
+
         shuffledShapes.forEach(function (shapeKey, idx) {
           var startX = 255 + idx * 150;
           var startY = 462;
@@ -2135,9 +2663,7 @@
 
           pieceContainer.add([miniDeck, pieceIcon]);
           scene.foregroundFxContainer.add(pieceContainer);
-
-          var isExpectedFirst = slots[0] && !slots[0].filled && slots[0].expectedShape === shapeKey;
-          if (isExpectedFirst) scene.hintTarget = pieceContainer;
+          scene.bridgeTrayPieces.push({ shapeKey: shapeKey, container: pieceContainer, startX: startX, startY: startY });
 
           var alreadyFilled = slots.some(function (sl) {
             return sl.expectedShape === shapeKey && sl.filled;
@@ -2172,8 +2698,8 @@
                 dispatchAction({
                   type: Types.ACTIONS.TRY_SNAP_SHAPE,
                   shape: shapeKey,
-                  x: targetVis.x,
-                  y: targetVis.y,
+                  x: targetVis.slotData.x,
+                  y: targetVis.slotData.y,
                   tapAssist: true
                 });
               }
@@ -2186,17 +2712,13 @@
               scene.spawnStarburst(targetVis.x, targetVis.y, 6);
               scene.playGroundedCharacterBounce(scene.lupa);
               scene.playGroundedCharacterBounce(scene.mossi);
+              refreshBridgeHint();
 
               if (appState && appState.shapeBridge.bridgeComplete) {
-                if (Audio) Audio.cheerPlayerWithReason('우와! 튼튼한 다리 완성! 이제 타워를 무너뜨려 볼까!');
-                scene.bridgeLaunchBtn.setVisible(true);
-                scene.hintTarget = scene.bridgeLaunchBtn;
-                scene.tweens.add({
-                  targets: scene.bridgeLaunchBtn,
-                  scale: { from: 0.88, to: 1.07 },
-                  duration: 420,
-                  yoyo: true,
-                  repeat: -1
+                scene.hideFingerHint();
+                if (Audio) Audio.cheerPlayerWithReason('우와! 튼튼한 다리 완성! 모시랑 부릉이가 타워를 무너뜨려요!');
+                scene.time.delayedCall(280, function () {
+                  scene.executeTowerSmash();
                 });
               }
             } else {
@@ -2226,6 +2748,8 @@
             }
           });
         });
+
+        refreshBridgeHint();
       },
 
       executeTowerSmash: function () {
@@ -2238,35 +2762,41 @@
         if (Types) dispatchAction({ type: Types.ACTIONS.SMASH_BLOCK_TOWER });
         if (Audio) Audio.playVroom();
 
+        // Mossi hops onto Vroomy to charge across the bridge together!
+        scene.mossiContainer.setVisible(false);
+        scene.passengerSprite.setTexture('mossi_clean').setVisible(true).setPosition(-10, -28);
         scene.nitroFlameOuter.setVisible(true).setPosition(-68, 16);
         scene.nitroFlameInner.setVisible(true).setPosition(-56, 16);
 
         scene.tweens.add({
           targets: scene.vroomyContainer,
-          x: 735,
+          x: 785,
           y: 172,
-          duration: 440,
+          duration: 460,
           ease: 'Quad.easeIn',
           onComplete: function () {
-            if (Audio) Audio.playTowerCrash();
-            scene.cameras.main.shake(220, 0.012);
+            if (Audio) {
+              Audio.playTowerCrash();
+              Audio.playFanfare();
+            }
+            scene.cameras.main.shake(260, 0.015);
             scene.spawnConfettiShower();
-            scene.playGroundedCharacterBounce(scene.mossi);
+            scene.spawnStarburst(786, 120, 14);
 
             scene.towerBlocks.forEach(function (blk) {
               scene.tweens.killTweensOf(blk);
               scene.tweens.add({
                 targets: blk,
-                x: blk.x + Phaser.Math.Between(-160, 160),
-                y: blk.y - Phaser.Math.Between(95, 200),
-                angle: Phaser.Math.Between(-220, 220),
+                x: blk.x + Phaser.Math.Between(-220, 220),
+                y: blk.y - Phaser.Math.Between(120, 260),
+                angle: Phaser.Math.Between(-360, 360),
                 alpha: 0,
-                duration: 580,
+                duration: 680,
                 ease: 'Cubic.easeOut'
               });
             });
 
-            scene.time.delayedCall(1150, function () {
+            scene.time.delayedCall(1200, function () {
               scene.isSmashingTower = false;
               if (Types && appState.mode === 'math_bridge') {
                 dispatchAction({ type: Types.ACTIONS.RESET_BRIDGE_ROUND }, { silent: true });
@@ -2282,80 +2812,156 @@
       // Vroomy drives & hops across 8 Rainbow Musical Road Keys + 3 Toy Sound Modes
       // + 100% HD Sprite Bilingual/Alphabet Chant Stage!
       // =========================================================================
+      // =========================================================================
+      // MODE 5: 100% NURSERY-RHYME XYLOPHONE CONCERT STAGE (`bg_phonics`)
+      // 3 Famous Children's Songs + Auto-Play + Guided Star & Hand Cursor!
+      // =========================================================================
+      stopXyloAutoPlay: function () {
+        if (this.xyloAutoPlayTimer) {
+          this.xyloAutoPlayTimer.remove(false);
+          this.xyloAutoPlayTimer = null;
+        }
+        this.isXyloAutoPlaying = false;
+      },
+
       buildXylophoneMode: function () {
         var scene = this;
         var Audio = getAudio();
         var Types = getTypes();
 
-        // Lupa & Mossi dance beside the speakers on the wooden concert stage!
+        scene.stopXyloAutoPlay();
         scene.setCharacterAnchors(88, 350, 872, 350);
 
-        if (typeof scene.activeParadeCardIdx !== 'number') scene.activeParadeCardIdx = 0;
+        var songs = (Types && Types.RHYTHM_SONGS) ? Types.RHYTHM_SONGS : [
+          { id: 'twinkle_star', titleKo: '⭐ 작은 별', titleEn: 'Twinkle Star', notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
+          { id: 'airplane', titleKo: '✈️ 비행기', titleEn: 'Airplane', notes: [2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4] },
+          { id: 'butterfly', titleKo: '🦋 나비야', titleEn: 'Butterfly', notes: [4, 2, 2, 3, 1, 1, 0, 1, 2, 3, 4, 4, 4] }
+        ];
+        var getActiveSong = function () {
+          var sid = (appState && appState.xylophone) ? appState.xylophone.activeSongId : 'twinkle_star';
+          for (var i = 0; i < songs.length; i++) {
+            if (songs[i].id === sid) return songs[i];
+          }
+          return songs[0];
+        };
 
         var soundMode = (appState && appState.xylophone && appState.xylophone.soundMode) ? appState.xylophone.soundMode : 'xylophone';
+        var noteDefs = [
+          { ko: '도', en: 'C', hex: 0xff4d5a, dark: 0xbe123c },
+          { ko: '레', en: 'D', hex: 0xff8c2b, dark: 0xc2410c },
+          { ko: '미', en: 'E', hex: 0xfbbf24, dark: 0xb45309 },
+          { ko: '파', en: 'F', hex: 0x22c55e, dark: 0x15803d },
+          { ko: '솔', en: 'G', hex: 0x0ea5e9, dark: 0x0369a1 },
+          { ko: '라', en: 'A', hex: 0x6366f1, dark: 0x4338ca },
+          { ko: '시', en: 'B', hex: 0xa855f7, dark: 0x7e22ce },
+          { ko: '도', en: 'C5', hex: 0xec4899, dark: 0xbe185d }
+        ];
 
-        // 1. Upper-Center Festive Bilingual Chant Stage Card (100% HD Illustrated Sprites!)
-        var firstCard = PARADE_CHANT_CARDS[scene.activeParadeCardIdx % PARADE_CHANT_CARDS.length];
-        scene.phonicsHeroCard = scene.add.container(480, 178);
-        var stageCardBg = drawRoundedCard(scene, 0, 0, 520, 166, 34, 0xffffff, 0.96, 0x38bdf8, 4);
+        // 1. Top Concert Stage Board (3 Song Tabs + Auto-Play Button + Colored Solfege Sheet Bubbles)
+        var stageCardBg = drawRoundedCard(scene, 480, 172, 690, 174, 32, 0xffffff, 0.96, 0x38bdf8, 4);
+        scene.modeContainer.add(stageCardBg);
 
-        scene.heroLetterTxt = scene.add.text(-188, -18, firstCard.pair, {
-          fontFamily: FONT_STACK,
-          fontSize: '68px',
-          fontStyle: '900',
-          color: firstCard.accent
-        }).setOrigin(0.5);
+        scene.songTabNodes = [];
+        songs.forEach(function (song, sIdx) {
+          var tx = 235 + sIdx * 145;
+          var ty = 118;
+          var isSel = getActiveSong().id === song.id;
+          var tabBg = drawRoundedCard(scene, tx, ty, 132, 40, 20, isSel ? 0xfef08a : 0xf1f5f9, 1, isSel ? 0xf59e0b : 0xcbd5e1, 3);
+          var tabTxt = scene.add.text(tx, ty, song.titleKo, {
+            fontFamily: FONT_STACK,
+            fontSize: '15px',
+            fontStyle: '900',
+            color: '#0F172A'
+          }).setOrigin(0.5);
+          var tabHit = scene.add.rectangle(tx, ty, 132, 40, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          scene.modeContainer.add([tabBg, tabTxt, tabHit]);
+          scene.songTabNodes.push({ id: song.id, bg: tabBg });
 
-        scene.heroIllustrationHolder = scene.add.container(-42, 0);
-
-        scene.heroWordTxt = scene.add.text(128, -18, firstCard.wordEn, {
-          fontFamily: FONT_STACK,
-          fontSize: '32px',
-          fontStyle: '900',
-          color: '#0F172A'
-        }).setOrigin(0.5);
-
-        scene.heroWordKoTxt = scene.add.text(128, 26, firstCard.wordKo, {
-          fontFamily: FONT_STACK,
-          fontSize: '23px',
-          fontStyle: 'bold',
-          color: '#0284C7'
-        }).setOrigin(0.5);
-
-        var heroHit = scene.add.rectangle(0, 0, 520, 166, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-        heroHit.on('pointerdown', function (pointer, lx, ly, event) {
-          if (event && event.stopPropagation) event.stopPropagation();
-          scene.activeParadeCardIdx = (scene.activeParadeCardIdx + 1) % PARADE_CHANT_CARDS.length;
-          scene.triggerXylophoneKey(scene.activeParadeCardIdx % 8, true);
+          tabHit.on('pointerdown', function (pointer, lx, ly, event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            scene.stopXyloAutoPlay();
+            if (Audio) Audio.playPop();
+            if (Types && Types.ACTIONS.SELECT_RHYTHM_SONG) {
+              dispatchAction({ type: Types.ACTIONS.SELECT_RHYTHM_SONG, songId: song.id }, { silent: true });
+            } else if (appState && appState.xylophone) {
+              appState.xylophone.activeSongId = song.id;
+              appState.xylophone.songProgress = 0;
+            }
+            scene.renderActiveMode('art_xylophone');
+          });
         });
 
-        scene.phonicsHeroCard.add([
-          stageCardBg,
-          scene.heroLetterTxt,
-          scene.heroIllustrationHolder,
-          scene.heroWordTxt,
-          scene.heroWordKoTxt,
-          heroHit
-        ]);
-        scene.modeContainer.add(scene.phonicsHeroCard);
+        // [🎵 자동 연주 듣기] Button
+        var autoBtnX = 708;
+        var autoBtnY = 118;
+        var autoBg = drawRoundedCard(scene, autoBtnX, autoBtnY, 176, 40, 20, 0x38bdf8, 1, 0x0284c7, 3);
+        var autoTxt = scene.add.text(autoBtnX, autoBtnY, '🎵 자동 연주 듣기', {
+          fontFamily: FONT_STACK,
+          fontSize: '14px',
+          fontStyle: '900',
+          color: '#FFFFFF'
+        }).setOrigin(0.5);
+        var autoHit = scene.add.rectangle(autoBtnX, autoBtnY, 176, 40, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+        scene.modeContainer.add([autoBg, autoTxt, autoHit]);
 
-        scene.renderParadeCardArt = function (cardObj) {
-          scene.heroIllustrationHolder.removeAll(true);
-          var halo = scene.add.circle(0, 0, 56, 0xfef9c3, 1).setStrokeStyle(3, 0xfacc15, 1);
-          var art = cardObj.imageKey
-            ? scene.add.image(0, 2, cardObj.imageKey).setDisplaySize(96, 96)
-            : scene.add.sprite(0, 0, cardObj.sheet || 'cars_sheet', cardObj.frame || 0).setDisplaySize(98, 98);
-          scene.heroIllustrationHolder.add([halo, art]);
+        autoHit.on('pointerdown', function (pointer, lx, ly, event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          if (scene.isXyloAutoPlaying) {
+            scene.stopXyloAutoPlay();
+            return;
+          }
+          var song = getActiveSong();
+          if (appState && appState.xylophone) appState.xylophone.songProgress = 0;
+          scene.refreshSongSheetBubbles();
+          scene.isXyloAutoPlaying = true;
+          var stepIdx = 0;
+          scene.xyloAutoPlayTimer = scene.time.addEvent({
+            delay: 460,
+            repeat: song.notes.length - 1,
+            callback: function () {
+              if (!scene.isXyloAutoPlaying || !appState || appState.mode !== 'art_xylophone') return;
+              scene.triggerXylophoneKey(song.notes[stepIdx], true);
+              stepIdx += 1;
+              if (stepIdx >= song.notes.length) {
+                scene.isXyloAutoPlaying = false;
+              }
+            }
+          });
+        });
+
+        // Solfege Score Bubbles Container
+        scene.songSheetContainer = scene.add.container(0, 0);
+        scene.modeContainer.add(scene.songSheetContainer);
+
+        scene.refreshSongSheetBubbles = function () {
+          scene.songSheetContainer.removeAll(true);
+          var song = getActiveSong();
+          var progress = (appState && appState.xylophone) ? (appState.xylophone.songProgress || 0) : 0;
+          var count = song.notes.length;
+          var spacing = Math.min(44, 620 / Math.max(1, count));
+          var startBX = 480 - ((count - 1) * spacing) / 2;
+
+          for (var i = 0; i < count; i++) {
+            var nIdx = song.notes[i];
+            var nDef = noteDefs[nIdx] || noteDefs[0];
+            var bx = startBX + i * spacing;
+            var by = 196;
+            var isDone = i < progress;
+            var isCur = i === progress;
+            var bubble = scene.add.circle(bx, by, isCur ? 19 : 16, nDef.hex, isDone ? 1 : (isCur ? 0.95 : 0.36))
+              .setStrokeStyle(isCur ? 3.5 : 2, isCur ? 0xfacc15 : 0xffffff, 1);
+            var lbl = scene.add.text(bx, by, nDef.ko, {
+              fontFamily: FONT_STACK,
+              fontSize: isCur ? '16px' : '13px',
+              fontStyle: '900',
+              color: '#FFFFFF'
+            }).setOrigin(0.5).setAlpha(isDone || isCur ? 1 : 0.8);
+            scene.songSheetContainer.add([bubble, lbl]);
+          }
         };
-        scene.renderParadeCardArt(firstCard);
+        scene.refreshSongSheetBubbles();
 
-        // 2. Three Toy Sound-Mode Selector Bubbles (Xylophone / Car Horn / Rubber Duck Animal!)
-        var soundModes = [
-          { id: 'xylophone', toyFrame: 12, x: 185, y: 145 },
-          { id: 'horn', toyFrame: 11, x: 185, y: 222 },
-          { id: 'animal', toyFrame: 13, x: 775, y: 178 }
-        ];
-        // Place all 3 sound buttons neatly in a horizontal pill row at y=292 above the keys!
+        // 2. Three Toy Sound-Mode Selector Bubbles (Xylophone / Car Horn / Rubber Duck Animal)
         var instPill = drawRoundedCard(scene, 480, 294, 290, 56, 28, 0xffffff, 0.94, 0xe2e8f0, 2.5);
         scene.modeContainer.add(instPill);
 
@@ -2392,18 +2998,7 @@
           scene.soundModeCircles.push({ id: ib.id, ring: ring });
         });
 
-        // 3. 8-Note Glossy 3D Rainbow Road Keys Across the Wooden Stage Deck (`y = 442`)
-        var noteDefs = [
-          { ko: '도', en: 'C', hex: 0xff4d5a, dark: 0xbe123c },
-          { ko: '레', en: 'D', hex: 0xff8c2b, dark: 0xc2410c },
-          { ko: '미', en: 'E', hex: 0xfbbf24, dark: 0xb45309 },
-          { ko: '파', en: 'F', hex: 0x22c55e, dark: 0x15803d },
-          { ko: '솔', en: 'G', hex: 0x0ea5e9, dark: 0x0369a1 },
-          { ko: '라', en: 'A', hex: 0x6366f1, dark: 0x4338ca },
-          { ko: '시', en: 'B', hex: 0xa855f7, dark: 0x7e22ce },
-          { ko: '도', en: 'C5', hex: 0xec4899, dark: 0xbe185d }
-        ];
-
+        // 3. 8-Note Glossy 3D Rainbow Road Keys Across the Wooden Stage Deck (`y = 446`)
         scene.xyloKeys = [];
         var startX = 165;
         var spacing = 90;
@@ -2429,6 +3024,7 @@
             index: idx,
             x: kx,
             y: keyY,
+            ko: nd.ko,
             label: noteLbl,
             hit: hit,
             hex: nd.hex
@@ -2436,6 +3032,7 @@
 
           hit.on('pointerdown', function (pointer, lx, ly, event) {
             if (event && event.stopPropagation) event.stopPropagation();
+            scene.stopXyloAutoPlay();
             scene.triggerXylophoneKey(idx, false);
           });
         });
@@ -2444,19 +3041,23 @@
         scene.vroomyContainer.setVisible(true).setPosition(startX, 368);
         scene.vroomyShadow.setPosition(0, 34).setSize(102, 20);
 
-        // Glowing Guided Melody Star above the next Twinkle-Twinkle key!
-        var firstMelodyKey = scene.xyloKeys[TWINKLE_MELODY[scene.melodyCursor % TWINKLE_MELODY.length]];
-        scene.melodyGuideStar = scene.add.sprite(firstMelodyKey.x, 376, 'cars_sheet', 15).setDisplaySize(40, 40).setDepth(48);
+        // Glowing Guided Melody Star above the next expected song key!
+        var initSong = getActiveSong();
+        var initProgress = (appState && appState.xylophone) ? (appState.xylophone.songProgress || 0) : 0;
+        var nextKeyIdx = initSong.notes[initProgress % initSong.notes.length];
+        var firstMelodyKey = scene.xyloKeys[nextKeyIdx] || scene.xyloKeys[0];
+        scene.melodyGuideStar = scene.add.sprite(firstMelodyKey.x, 376, 'cars_sheet', 15).setDisplaySize(44, 44).setDepth(48);
         scene.foregroundFxContainer.add(scene.melodyGuideStar);
         scene.tweens.add({
           targets: scene.melodyGuideStar,
-          y: 366,
-          duration: 480,
+          y: 364,
+          duration: 460,
           yoyo: true,
           repeat: -1,
           ease: 'Sine.easeInOut'
         });
 
+        scene.xyloHintPos = { x: firstMelodyKey.x, y: firstMelodyKey.y };
         scene.hintTarget = firstMelodyKey.hit;
       },
 
@@ -2467,6 +3068,7 @@
           if (Math.abs(px - k.x) <= 42) {
             if (this.lastGlissandoIdx !== k.index) {
               this.lastGlissandoIdx = k.index;
+              this.stopXyloAutoPlay();
               this.triggerXylophoneKey(k.index, false);
             }
             break;
@@ -2474,7 +3076,7 @@
         }
       },
 
-      triggerXylophoneKey: function (noteIdx, keepCardIdx) {
+      triggerXylophoneKey: function (noteIdx, fromAutoPlay) {
         var scene = this;
         var Audio = getAudio();
         var Types = getTypes();
@@ -2484,20 +3086,40 @@
         var keyObj = scene.xyloKeys[idx];
         var curSoundMode = (appState && appState.xylophone && appState.xylophone.soundMode) ? appState.xylophone.soundMode : 'xylophone';
 
-        if (!keepCardIdx) {
-          scene.activeParadeCardIdx = (scene.activeParadeCardIdx + 1) % PARADE_CHANT_CARDS.length;
-        }
-        var card = PARADE_CHANT_CARDS[scene.activeParadeCardIdx];
-
         if (Audio) {
           Audio.playXylophoneNote(idx, curSoundMode);
-          Audio.speakByKey('phonics_' + card.letter);
         }
 
         if (Types) {
           dispatchAction({ type: Types.ACTIONS.PLAY_XYLOPHONE_NOTE, noteIndex: idx }, { silent: true });
         }
-        showBilingualToast(card.pair + ' · ' + card.wordEn + '!', card.wordKo);
+
+        var songDone = Boolean(appState && appState.xylophone && appState.xylophone.lastSongCompleted);
+        if (songDone) {
+          if (Audio) Audio.playFanfare();
+          scene.spawnConfettiShower();
+          showBilingualToast('SONG COMPLETE!', appState.lastEvent.messageKo);
+        } else {
+          showBilingualToast(keyObj.ko + '!', keyObj.ko + '!');
+        }
+
+        // Pop crisp solfege label above the key
+        var popNote = scene.add.text(keyObj.x, keyObj.y - 42, keyObj.ko + '!', {
+          fontFamily: FONT_STACK,
+          fontSize: '28px',
+          fontStyle: '900',
+          color: '#FFFFFF',
+          stroke: '#0F172A',
+          strokeThickness: 5
+        }).setOrigin(0.5).setDepth(75);
+        scene.tweens.add({
+          targets: popNote,
+          y: keyObj.y - 96,
+          alpha: 0,
+          duration: 520,
+          ease: 'Cubic.easeOut',
+          onComplete: function () { popNote.destroy(); }
+        });
 
         // Drive & Hop Vroomy onto the tapped Rainbow Road Key!
         var movingRight = keyObj.x >= scene.vroomyContainer.x;
@@ -2519,28 +3141,24 @@
           }
         });
 
-        // Update Upper Parade Chant Card with HD Sprite!
-        if (scene.heroLetterTxt && card) {
-          scene.heroLetterTxt.setText(card.pair).setColor(card.accent);
-          scene.heroWordTxt.setText(card.wordEn);
-          scene.heroWordKoTxt.setText(card.wordKo);
-          scene.renderParadeCardArt(card);
-          scene.tweens.add({
-            targets: scene.phonicsHeroCard,
-            scale: { from: 1.06, to: 1 },
-            duration: 210,
-            ease: 'Back.easeOut'
-          });
-        }
-
         scene.spawnShockwaveRing(keyObj.x, keyObj.y - 20, keyObj.hex);
         scene.spawnStarburst(keyObj.x, keyObj.y - 36, 5);
         scene.playGroundedCharacterBounce(idx % 2 === 0 ? scene.lupa : scene.mossi);
 
-        // Advance Guided Melody Star
-        scene.melodyCursor += 1;
-        var nextNoteIdx = TWINKLE_MELODY[scene.melodyCursor % TWINKLE_MELODY.length];
+        if (scene.refreshSongSheetBubbles) {
+          scene.refreshSongSheetBubbles();
+        }
+
+        var songs = (Types && Types.RHYTHM_SONGS) ? Types.RHYTHM_SONGS : [{ id: 'twinkle_star', notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] }];
+        var activeSid = (appState && appState.xylophone) ? appState.xylophone.activeSongId : 'twinkle_star';
+        var curSong = songs[0];
+        for (var si = 0; si < songs.length; si++) {
+          if (songs[si].id === activeSid) { curSong = songs[si]; break; }
+        }
+        var nextProgress = (appState && appState.xylophone) ? (appState.xylophone.songProgress || 0) : 0;
+        var nextNoteIdx = curSong.notes[nextProgress % curSong.notes.length];
         if (scene.melodyGuideStar && scene.xyloKeys[nextNoteIdx]) {
+          scene.xyloHintPos = { x: scene.xyloKeys[nextNoteIdx].x, y: scene.xyloKeys[nextNoteIdx].y };
           scene.tweens.add({
             targets: scene.melodyGuideStar,
             x: scene.xyloKeys[nextNoteIdx].x,
@@ -2561,6 +3179,50 @@
     if (typeof document === 'undefined') return;
     var Types = getTypes();
     var Audio = getAudio();
+
+    var menuToggle = document.getElementById('mobile-menu-toggle');
+    var menuToggleLabel = document.getElementById('mobile-menu-toggle-label');
+    var appShell = document.getElementById('app-shell');
+    var mobileMenuQuery = typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(max-width: 1180px)')
+      : null;
+    var wasMobileLayout = !!(mobileMenuQuery && mobileMenuQuery.matches);
+
+    function setMobileMenuExpanded(expanded) {
+      if (!appShell || !menuToggle) return;
+      appShell.classList.toggle('mobile-menu-collapsed', !expanded);
+      menuToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      menuToggle.setAttribute('aria-label', expanded ? '놀이 메뉴 접기' : '놀이 메뉴 펼치기');
+      if (menuToggleLabel) menuToggleLabel.textContent = expanded ? '메뉴 접기' : '메뉴 펼치기';
+    }
+
+    if (menuToggle && appShell) {
+      if (wasMobileLayout) setMobileMenuExpanded(false);
+      menuToggle.addEventListener('click', function () {
+        setMobileMenuExpanded(appShell.classList.contains('mobile-menu-collapsed'));
+        if (typeof window !== 'undefined' && window.__GAME_PHASER_INSTANCE__) {
+          window.requestAnimationFrame(function () {
+            var game = window.__GAME_PHASER_INSTANCE__;
+            if (game && game.scale) game.scale.refresh();
+          });
+        }
+      });
+      if (mobileMenuQuery) {
+        var handleMenuViewportChange = function (event) {
+          if (!event.matches) {
+            setMobileMenuExpanded(true);
+          } else if (!wasMobileLayout) {
+            setMobileMenuExpanded(false);
+          }
+          wasMobileLayout = event.matches;
+        };
+        if (mobileMenuQuery.addEventListener) {
+          mobileMenuQuery.addEventListener('change', handleMenuViewportChange);
+        } else if (mobileMenuQuery.addListener) {
+          mobileMenuQuery.addListener(handleMenuViewportChange);
+        }
+      }
+    }
 
     document.addEventListener('contextmenu', function (e) {
       e.preventDefault();
@@ -2815,6 +3477,9 @@
 
     if (typeof window !== 'undefined' && typeof Phaser !== 'undefined') {
       var scenes = createPhaserScenes();
+      var mobileWideQuery = window.matchMedia
+        ? window.matchMedia('(max-width: 1180px) and (orientation: landscape) and (max-height: 600px)')
+        : null;
       var config = {
         type: Phaser.AUTO,
         parent: 'phaser-stage',
@@ -2827,8 +3492,21 @@
         },
         scene: scenes
       };
-      window.__GAME_PHASER_INSTANCE__ = new Phaser.Game(config);
+      var game = new Phaser.Game(config);
+      window.__GAME_PHASER_INSTANCE__ = game;
+
+      var refreshResponsiveScale = function () {
+        if (!game.scale) return;
+        if (game.scale.scaleMode !== Phaser.Scale.FIT) {
+          game.scale.scaleMode = Phaser.Scale.FIT;
+        }
+        game.scale.refresh();
+      };
+
+      window.addEventListener('resize', refreshResponsiveScale);
     }
+    restoreStickerBookPersistence();
+    syncHudFromState();
   }
 
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
