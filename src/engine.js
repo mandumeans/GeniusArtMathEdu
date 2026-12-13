@@ -252,6 +252,7 @@
         if (variant !== CAR_VARIANTS.RAINBOW_RACER) {
           state.carwash.baseVariant = variant;
         }
+        state.carwash.hasCustomPaint = false;
         state.carwash.appliedPrimaries = [];
         state.carwash.paintColor = 'red';
         state.stars += 1;
@@ -287,6 +288,7 @@
         state.carwash.mudLevel = GameTypes.clamp(prevMud - amount, 0, 100);
         var prevFoam = state.carwash.foamLevel;
         state.carwash.foamLevel = GameTypes.clamp(prevFoam + 30, 0, 100);
+        state.carwash.hasCustomPaint = false;
         state.carwash.appliedPrimaries = [];
         state.carwash.paintColor = 'red';
         if (state.selectedCarVariant === CAR_VARIANTS.RAINBOW_RACER) {
@@ -332,6 +334,7 @@
         } else {
           mixResult = GameTypes.resolveMixedColor(state.carwash.appliedPrimaries, incomingColor);
         }
+        state.carwash.hasCustomPaint = true;
         state.carwash.appliedPrimaries = mixResult.primaries;
         state.carwash.paintColor = mixResult.mixedColor;
         state.carwash.mudLevel = 0;
@@ -362,6 +365,7 @@
       case ACTIONS.RINSE_CAR_FOAM: {
         state.carwash.foamLevel = 0;
         state.carwash.isClean = true;
+        state.carwash.hasCustomPaint = false;
         state.carwash.appliedPrimaries = [];
         state.carwash.paintColor = 'red';
         if (state.selectedCarVariant === CAR_VARIANTS.RAINBOW_RACER) {
@@ -408,6 +412,7 @@
         state.carwash.mudLevel = 100;
         state.carwash.foamLevel = 0;
         state.carwash.isClean = false;
+        state.carwash.hasCustomPaint = false;
         state.carwash.appliedPrimaries = [];
         state.carwash.paintColor = 'red';
         state.carwash.decals = [];

@@ -366,6 +366,7 @@
     if (!appState) appState = Engine.createInitialState();
 
     appState = Engine.dispatch(appState, action);
+    saveStickerBookPersistence();
     syncHudFromState();
 
     if (opts.silent || action.type === 'TAP_WORLD') {
@@ -463,9 +464,24 @@
           });
         }
       }
+      var worldPlaced = [];
+      if (activeScene && activeScene.placedWorldStickersContainer && activeScene.placedWorldStickersContainer.list) {
+        var wList = activeScene.placedWorldStickersContainer.list;
+        for (var w = 0; w < wList.length; w++) {
+          var wNode = wList[w];
+          if (wNode && wNode._stickerId) {
+            worldPlaced.push({
+              id: wNode._stickerId,
+              x: Math.round(wNode.x),
+              y: Math.round(wNode.y)
+            });
+          }
+        }
+      }
       localStorage.setItem(STICKER_STORAGE_KEY, JSON.stringify({
         unlockedStickers: appState.unlockedStickers || [],
-        placedStickers: placed
+        placedStickers: placed,
+        worldStickers: worldPlaced
       }));
     } catch (err) {}
   }
@@ -490,14 +506,31 @@
             if (STICKER_META[i].id === ps.id) { meta = STICKER_META[i]; break; }
           }
           if (meta) {
-            spawnStickerInSandboxAndWorld(meta, ps.left, ps.top, true);
+            var stageCheck = typeof document !== 'undefined' ? document.getElementById('sticker-sandbox-stage') : null;
+            var alreadyExists = stageCheck && stageCheck.querySelector('.placed-sandbox-sticker[data-sticker-id="' + ps.id + '"][data-pos-key="' + (ps.left + '_' + ps.top) + '"]');
+            if (!alreadyExists) {
+              spawnStickerInSandboxAndWorld(meta, ps.left, ps.top, true, true);
+            }
           }
         });
+      }
+      if (parsed && Array.isArray(parsed.worldStickers) && activeScene && activeScene.spawnInteractiveWorldSticker) {
+        if (activeScene.placedWorldStickersContainer && activeScene.placedWorldStickersContainer.list && activeScene.placedWorldStickersContainer.list.length === 0) {
+          parsed.worldStickers.forEach(function (ws) {
+            var wMeta = null;
+            for (var j = 0; j < STICKER_META.length; j++) {
+              if (STICKER_META[j].id === ws.id) { wMeta = STICKER_META[j]; break; }
+            }
+            if (wMeta) {
+              activeScene.spawnInteractiveWorldSticker(wMeta, ws.x, ws.y, true);
+            }
+          });
+        }
       }
     } catch (err) {}
   }
 
-  function spawnStickerInSandboxAndWorld(item, presetLeft, presetTop, skipSave) {
+  function spawnStickerInSandboxAndWorld(item, presetLeft, presetTop, skipSave, sandboxOnly) {
     var Audio = getAudio();
     var bundle = window.SnowmanAssetBundle;
     var imgSrc = null;
@@ -510,12 +543,15 @@
     var stage = typeof document !== 'undefined' ? document.getElementById('sticker-sandbox-stage') : null;
     if (stage && imgSrc) {
       var rect = stage.getBoundingClientRect();
-      var sx = 65 + Math.random() * Math.max(120, (rect.width || 480) - 130);
-      var sy = 56 + Math.random() * 82;
+      var stageW = rect.width > 60 ? rect.width : 640;
+      var stageH = rect.height > 40 ? rect.height : 168;
+      var sx = Math.round(70 + Math.random() * Math.max(120, stageW - 140));
+      var sy = Math.round(52 + Math.random() * Math.max(40, stageH - 104));
 
       var stEl = document.createElement('img');
       stEl.className = 'placed-sandbox-sticker';
       stEl.setAttribute('data-sticker-id', item.id);
+      stEl.setAttribute('data-pos-key', (presetLeft || (sx + 'px')) + '_' + (presetTop || (sy + 'px')));
       stEl.draggable = false;
       stEl.src = imgSrc;
       stEl.alt = item.nameEn;
@@ -531,6 +567,7 @@
       var endDrag = function () {
         if (isDragging) {
           isDragging = false;
+          stEl.setAttribute('data-pos-key', stEl.style.left + '_' + stEl.style.top);
           saveStickerBookPersistence();
         }
       };
@@ -551,8 +588,10 @@
         startClientX = e.clientX;
         startClientY = e.clientY;
         var r = stage.getBoundingClientRect();
-        stEl.style.left = Math.max(28, Math.min(r.width - 28, e.clientX - r.left)) + 'px';
-        stEl.style.top = Math.max(28, Math.min(r.height - 28, e.clientY - r.top)) + 'px';
+        var rw = r.width > 60 ? r.width : 640;
+        var rh = r.height > 40 ? r.height : 168;
+        stEl.style.left = Math.max(28, Math.min(rw - 28, e.clientX - r.left)) + 'px';
+        stEl.style.top = Math.max(28, Math.min(rh - 28, e.clientY - r.top)) + 'px';
       });
       stEl.addEventListener('pointerup', function () {
         var wasTap = movedDist < 8;
@@ -576,8 +615,13 @@
       stEl.addEventListener('pointercancel', endDrag);
       stEl.addEventListener('lostpointercapture', endDrag);
       stage.appendChild(stEl);
-      if (!skipSave) saveStickerBookPersistence();
     }
+
+    // Also spawn draggable interactive toy sticker right onto the Phaser PlayWorld stage so kids can drag & play with it on the screen!
+    if (!sandboxOnly && activeScene && activeScene.spawnInteractiveWorldSticker) {
+      activeScene.spawnInteractiveWorldSticker(item, null, null, skipSave);
+    }
+    if (!skipSave) saveStickerBookPersistence();
   }
 
   function clearAllPlacedStickers() {
@@ -585,6 +629,9 @@
     if (stage) {
       var nodes = stage.querySelectorAll('.placed-sandbox-sticker');
       for (var i = 0; i < nodes.length; i++) nodes[i].remove();
+    }
+    if (activeScene && activeScene.placedWorldStickersContainer) {
+      activeScene.placedWorldStickersContainer.removeAll(true);
     }
     saveStickerBookPersistence();
   }
@@ -615,7 +662,7 @@
 
       var label = document.createElement('div');
       label.className = 'sticker-name';
-      label.textContent = isUnlocked ? (item.nameKo) : '⭐ 3개로 열기';
+      label.textContent = isUnlocked ? (item.nameKo) : '터치해서 꺼내기!';
 
       cell.appendChild(img);
       cell.appendChild(label);
@@ -623,19 +670,10 @@
       cell.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         applyDomJellyBounce(cell);
-        if (!isUnlocked) {
-          if (Types && appState.stars >= 3) {
-            dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: item.id, costStars: 3 }, { silent: true });
-            if (Audio) Audio.playFanfare();
-            saveStickerBookPersistence();
-            renderStickerBookGrid();
-            spawnStickerInSandboxAndWorld(item);
-            showBilingualToast(item.nameEn.toUpperCase(), item.nameKo + ' 해금!');
-          } else {
-            if (Audio) Audio.playPop();
-            showBilingualToast('Collect 3 stars!', '놀이에서 별을 모아 스티커를 열어봐요!');
-          }
-          return;
+        if (!isUnlocked && Types) {
+          dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: item.id }, { silent: true });
+          if (Audio) Audio.playFanfare();
+          renderStickerBookGrid();
         }
         spawnStickerInSandboxAndWorld(item);
         if (Audio) {
@@ -706,11 +744,15 @@
                       });
                     }
                     prepareHudThumbnails(carsImg, toysImg);
+                    restoreStickerBookPersistence();
+                    syncHudFromState();
                     scene.scene.start('PlayWorldScene');
                   };
                   toysImg.src = bundle.PNG_TEXTURES.toys_spritesheet_clean.dataUri;
                 } else {
                   prepareHudThumbnails(carsImg, null);
+                  restoreStickerBookPersistence();
+                  syncHudFromState();
                   scene.scene.start('PlayWorldScene');
                 }
               };
@@ -758,6 +800,7 @@
         scene.carOverlayContainer = scene.add.container(0, 0).setDepth(42);
         scene.foregroundFxContainer = scene.add.container(0, 0).setDepth(52);
         scene.placedWorldStickersContainer = scene.add.container(0, 0).setDepth(68);
+        restoreStickerBookPersistence();
 
         // Grounded Lupa & Mossi Containers with Soft Contact Shadows
         scene.lupaContainer = scene.add.container(LUPA_HOME_POS.x, LUPA_HOME_POS.y).setDepth(24);
@@ -849,6 +892,7 @@
         scene.passengerSprite = scene.add.image(6, -26, 'mossi_clean').setDisplaySize(60, 60).setVisible(false);
         scene.vroomy = scene.add.sprite(0, 0, 'cars_sheet', 0).setDisplaySize(138, 138);
         scene.vroomyDecalBadge = scene.add.sprite(-28, 14, 'cars_sheet', 15).setDisplaySize(28, 28).setVisible(false);
+        scene.vroomyDecalsGroup = scene.add.container(0, 0);
 
         scene.vroomyContainer.add([
           scene.vroomyShadow,
@@ -856,7 +900,8 @@
           scene.nitroFlameInner,
           scene.passengerSprite,
           scene.vroomy,
-          scene.vroomyDecalBadge
+          scene.vroomyDecalBadge,
+          scene.vroomyDecalsGroup
         ]);
 
         scene.vroomy.setInteractive({ useHandCursor: true });
@@ -964,12 +1009,12 @@
         if (mode === 'art_carwash') {
           var cw = appState ? appState.carwash : null;
           if (cw && cw.mudLevel > 0) {
-            return { type: 'drag', fromX: 130, fromY: 466, toX: 480, toY: 292 };
+            return { type: 'drag', fromX: 180, fromY: 466, toX: 480, toY: 292 };
           }
           if (cw && cw.foamLevel > 0) {
-            return { type: 'drag', fromX: 228, fromY: 466, toX: 480, toY: 292 };
+            return { type: 'drag', fromX: 280, fromY: 466, toX: 480, toY: 292 };
           }
-          return { type: 'drag', fromX: 332, fromY: 466, toX: 480, toY: 292 };
+          return { type: 'drag', fromX: 380, fromY: 466, toX: 480, toY: 292 };
         }
         if (mode === 'math_fuel') {
           var fx = this.fuelHintFrom ? this.fuelHintFrom.x : 360;
@@ -1296,28 +1341,39 @@
         }
       },
 
-      spawnInteractiveWorldSticker: function (item) {
+      spawnInteractiveWorldSticker: function (item, presetX, presetY, skipSave) {
         var scene = this;
         var Audio = getAudio();
         if (!scene.placedWorldStickersContainer) return;
 
-        var sx = Phaser.Math.Between(180, 780);
-        var sy = Phaser.Math.Between(155, 340);
+        // Limit max world stickers to 24 so screen never freezes
+        if (scene.placedWorldStickersContainer.list && scene.placedWorldStickersContainer.list.length >= 24) {
+          var oldest = scene.placedWorldStickersContainer.list[0];
+          if (oldest) oldest.destroy();
+        }
+
+        var sx = typeof presetX === 'number' ? presetX : Phaser.Math.Between(180, 780);
+        var sy = typeof presetY === 'number' ? presetY : Phaser.Math.Between(145, 340);
 
         var holder = scene.add.container(sx, sy);
+        holder._stickerId = item.id;
         var shadow = scene.add.ellipse(0, 34, 64, 16, 0x0f172a, 0.22);
         var spr = item.singleKey
-          ? scene.add.image(0, 0, item.singleKey).setDisplaySize(80, 80)
-          : scene.add.sprite(0, 0, 'cars_sheet', item.frameIdx || 0).setDisplaySize(80, 80);
+          ? scene.add.image(0, 0, item.singleKey).setDisplaySize(84, 84)
+          : scene.add.sprite(0, 0, 'cars_sheet', item.frameIdx || 0).setDisplaySize(84, 84);
 
         holder.add([shadow, spr]);
-        holder.setSize(92, 92);
+        holder.setSize(96, 96);
         holder.setInteractive({ draggable: true, useHandCursor: true });
         scene.input.setDraggable(holder);
 
+        var lastWorldTap = 0;
+        var dragMoved = 0;
+
         holder.on('pointerdown', function (pointer, lx, ly, event) {
           if (event && event.stopPropagation) event.stopPropagation();
-          scene.playSquashStretch(spr, 80, 80);
+          dragMoved = 0;
+          scene.playSquashStretch(spr, 84, 84);
           if (Audio) {
             Audio.playPop();
             Audio.speakSimpleWord(item.nameEn, item.nameKo);
@@ -1326,10 +1382,69 @@
         });
 
         holder.on('drag', function (pointer, dragX, dragY) {
-          holder.setPosition(dragX, dragY);
+          dragMoved += Math.hypot(dragX - holder.x, dragY - holder.y);
+          holder.setPosition(
+            Phaser.Math.Clamp(dragX, 46, 914),
+            Phaser.Math.Clamp(dragY, 46, 494)
+          );
+        });
+
+        holder.on('dragend', function () {
+          saveStickerBookPersistence();
+        });
+
+        holder.on('pointerup', function () {
+          if (dragMoved < 10) {
+            var now = Date.now();
+            if (now - lastWorldTap < 320) {
+              scene.spawnStarburst(holder.x, holder.y, 5);
+              holder.destroy();
+              saveStickerBookPersistence();
+              return;
+            }
+            lastWorldTap = now;
+          }
         });
 
         scene.placedWorldStickersContainer.add(holder);
+        if (!skipSave) saveStickerBookPersistence();
+      },
+
+      syncVroomyDecals: function (carDisplaySize) {
+        if (!this.vroomyDecalsGroup) return;
+        this.vroomyDecalsGroup.removeAll(true);
+        if (this.vroomyDecalBadge) this.vroomyDecalBadge.setVisible(false);
+        if (!appState || !appState.carwash || !Array.isArray(appState.carwash.decals) || appState.carwash.decals.length === 0) {
+          return;
+        }
+        var sz = carDisplaySize || (this.vroomy ? this.vroomy.displayWidth : 138) || 138;
+        var ratio = sz / 232;
+        var decalFrameMap = {
+          star_booster: 15,
+          trophy: 7,
+          circle_wheel: 12,
+          apple: 9,
+          strawberry: 11,
+          banana: 10
+        };
+        var decalSlots = [
+          { x: -38, y: 18 },
+          { x: 6, y: 20 },
+          { x: 46, y: 16 },
+          { x: -16, y: -4 },
+          { x: 26, y: -2 },
+          { x: -54, y: 4 }
+        ];
+        var decals = appState.carwash.decals;
+        for (var i = 0; i < decals.length && i < decalSlots.length; i++) {
+          var dId = decals[i];
+          var frameIdx = typeof decalFrameMap[dId] === 'number' ? decalFrameMap[dId] : 15;
+          var pos = decalSlots[i];
+          var badgeSz = Math.round(38 * ratio);
+          var spr = this.add.sprite(Math.round(pos.x * ratio), Math.round(pos.y * ratio), 'cars_sheet', frameIdx)
+            .setDisplaySize(badgeSz, badgeSz);
+          this.vroomyDecalsGroup.add(spr);
+        }
       },
 
       syncVroomyVariantSprite: function (targetSize) {
@@ -1344,9 +1459,15 @@
         };
         var idx = frameIdxMap[appState.selectedCarVariant] || 0;
 
-        // Apply Eye-Preserving HSV Body Paint across ALL modes when custom-painted!
+        // Apply Eye-Preserving HSV Body Paint across ALL modes (including green, purple, orange, red, yellow, blue!)
         var paintCol = appState.carwash ? appState.carwash.paintColor : 'red';
-        var hasCustomPaint = appState.carwash && appState.carwash.appliedPrimaries && appState.carwash.appliedPrimaries.length > 0;
+        var hasCustomPaint = Boolean(
+          appState.carwash && (
+            appState.carwash.hasCustomPaint === true ||
+            (appState.carwash.appliedPrimaries && appState.carwash.appliedPrimaries.length > 0) ||
+            (paintCol && paintCol !== 'red')
+          )
+        );
         if (paintCol === 'rainbow' || appState.selectedCarVariant === 'rainbow_racer') {
           this.vroomy.setTexture('cars_sheet', 4);
         } else if (hasCustomPaint && paintCol) {
@@ -1362,12 +1483,7 @@
 
         this.vroomy.clearTint();
         this.vroomy.setDisplaySize(sz, sz);
-        if (this.vroomyDecalBadge) {
-          var decalSz = sz > 200 ? 42 : 28;
-          var decalX = sz > 200 ? -44 : -26;
-          var decalY = sz > 200 ? 20 : 12;
-          this.vroomyDecalBadge.setPosition(decalX, decalY).setDisplaySize(decalSz, decalSz);
-        }
+        this.syncVroomyDecals(sz);
         this.playSquashStretch(this.vroomy, sz, sz);
       },
 
@@ -1648,7 +1764,7 @@
         scene.vroomy.clearTint();
         scene.vroomy.setAlpha(1).setAngle(0).setFlipX(true);
         scene.vroomyContainer.setVisible(true).setScale(1);
-        scene.vroomyDecalBadge.setVisible(Boolean(appState && appState.carwash && appState.carwash.decals && appState.carwash.decals.length > 0));
+        scene.syncVroomyDecals(modeId === 'art_carwash' ? 232 : (modeId === 'math_fuel' ? 176 : 138));
         scene.nitroFlameOuter.setVisible(false);
         scene.nitroFlameInner.setVisible(false);
         scene.jumpOffsetY = 0;
@@ -1897,12 +2013,12 @@
             f.sprite.setAlpha(foamRatio * 0.92);
             f.sprite.setDisplaySize(f.baseSz * (0.5 + foamRatio * 0.55), f.baseSz * (0.5 + foamRatio * 0.55));
           });
-          scene.vroomyDecalBadge.setVisible(Boolean(appState.carwash.decals && appState.carwash.decals.length > 0));
+          scene.syncVroomyDecals(232);
         };
         scene.syncCarWashOverlays();
 
-        // 3. Glossy Tactile Toy Dock Tray at Bottom (Sponge + Hose + 5 Solid Paint Balloons + Star Stamp)
-        var dockTray = drawRoundedCard(scene, 480, 466, 816, 96, 44, 0xffffff, 0.94, 0xbae6fd, 3.5);
+        // 3. Glossy Tactile Toy Dock Tray at Bottom (Sponge + Hose + 5 Solid Paint Balloons, Centered!)
+        var dockTray = drawRoundedCard(scene, 480, 466, 720, 96, 44, 0xffffff, 0.94, 0xbae6fd, 3.5);
         scene.modeContainer.add(dockTray);
 
         var scrubStepAt = function (wx, wy) {
@@ -2019,7 +2135,7 @@
         });
 
         // Tool 1: Giant Soapy Sponge (Rub over Vroomy OR tap!)
-        var spongeHome = { x: 130, y: 466 };
+        var spongeHome = { x: 180, y: 466 };
         var spongePod = scene.add.circle(spongeHome.x, spongeHome.y, 38, 0xfce7f3, 1).setStrokeStyle(3, 0xf472b6, 1);
         var spongeTool = scene.add.sprite(spongeHome.x, spongeHome.y, 'cars_sheet', 5).setDisplaySize(80, 80).setDepth(58);
         scene.modeContainer.add(spongePod);
@@ -2068,7 +2184,7 @@
         });
 
         // Tool 2: Water Spray Hose Nozzle (Drag or Tap to Rinse Foam & Mud & Paint!)
-        var hoseHome = { x: 228, y: 466 };
+        var hoseHome = { x: 280, y: 466 };
         var hosePod = scene.add.circle(hoseHome.x, hoseHome.y, 38, 0xe0f2fe, 1).setStrokeStyle(3, 0x0ea5e9, 1);
         var hoseTool = scene.textures.exists('toys_sheet')
           ? scene.add.sprite(hoseHome.x, hoseHome.y, 'toys_sheet', 1).setDisplaySize(78, 78).setDepth(58)
@@ -2099,11 +2215,11 @@
 
         // Tools 3..7: 5 Solid-Color Glossy Paint Balloons (Red, Yellow, Blue, Green, Purple)
         var balloonDefs = [
-          { color: 'red', toyFrame: 2, tintHex: null, x: 332, bg: 0xffe4e6, border: 0xf43f5e },
-          { color: 'yellow', toyFrame: 3, tintHex: null, x: 430, bg: 0xfef9c3, border: 0xeab308 },
-          { color: 'blue', toyFrame: 4, tintHex: null, x: 528, bg: 0xdbeafe, border: 0x3b82f6 },
-          { color: 'green', toyFrame: 4, tintHex: 0x22c55e, x: 626, bg: 0xdcfce7, border: 0x22c55e },
-          { color: 'purple', toyFrame: 4, tintHex: 0xa855f7, x: 724, bg: 0xf3e8ff, border: 0xa855f7 }
+          { color: 'red', toyFrame: 2, tintHex: null, x: 380, bg: 0xffe4e6, border: 0xf43f5e },
+          { color: 'yellow', toyFrame: 3, tintHex: null, x: 480, bg: 0xfef9c3, border: 0xeab308 },
+          { color: 'blue', toyFrame: 4, tintHex: null, x: 580, bg: 0xdbeafe, border: 0x3b82f6 },
+          { color: 'green', toyFrame: 4, tintHex: 0x22c55e, x: 680, bg: 0xdcfce7, border: 0x22c55e },
+          { color: 'purple', toyFrame: 4, tintHex: 0xa855f7, x: 780, bg: 0xf3e8ff, border: 0xa855f7 }
         ];
         balloonDefs.forEach(function (bd) {
           var pod = scene.add.circle(bd.x, 466, 37, bd.bg, 1).setStrokeStyle(3, bd.border, 1);
@@ -2147,26 +2263,6 @@
               });
             }
           });
-        });
-
-        // Tool 8: Star Decal Stamp (`x = 826`)
-        var starHome = { x: 826, y: 466 };
-        var starPod = scene.add.circle(starHome.x, starHome.y, 37, 0xfef3c7, 1).setStrokeStyle(3, 0xf59e0b, 1);
-        var starTool = scene.add.sprite(starHome.x, starHome.y, 'cars_sheet', 15).setDisplaySize(72, 72).setDepth(58);
-        scene.modeContainer.add(starPod);
-        scene.foregroundFxContainer.add(starTool);
-
-        starTool.setInteractive({ useHandCursor: true });
-        starTool.on('pointerdown', function (pointer, lx, ly, event) {
-          if (event && event.stopPropagation) event.stopPropagation();
-          scene.playSquashStretch(starTool, 72, 72);
-          if (Audio) Audio.playFanfare();
-          if (Types && Types.ACTIONS.ADD_CAR_DECAL) {
-            dispatchAction({ type: Types.ACTIONS.ADD_CAR_DECAL, decalId: 'star_booster' });
-          }
-          scene.vroomyDecalBadge.setVisible(true);
-          scene.playSquashStretch(scene.vroomyDecalBadge, 48, 48);
-          scene.spawnStarburst(carX + 10, carY + 12, 7);
         });
       },
 
@@ -3276,13 +3372,25 @@
       })(carBtns[j]);
     }
 
-    // Star Reward Pill
+    // Star Reward Pill — pops a surprise sticker right onto the screen & sandbox!
     var starPill = document.getElementById('star-pill-btn');
     if (starPill) {
       starPill.addEventListener('pointerdown', function () {
         applyDomJellyBounce(starPill);
         if (Audio) Audio.playFanfare();
-        if (Types) dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER });
+        if (Types) {
+          dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER });
+          var unlockedId = appState && appState.lastEvent && appState.lastEvent.extra && appState.lastEvent.extra.stickerId;
+          var foundMeta = STICKER_META[Math.floor(Math.random() * STICKER_META.length)];
+          if (unlockedId) {
+            for (var m = 0; m < STICKER_META.length; m++) {
+              if (STICKER_META[m].id === unlockedId) { foundMeta = STICKER_META[m]; break; }
+            }
+          }
+          if (foundMeta) {
+            spawnStickerInSandboxAndWorld(foundMeta);
+          }
+        }
         if (activeScene && activeScene.spawnConfettiShower) {
           activeScene.spawnConfettiShower();
         }

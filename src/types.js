@@ -318,6 +318,7 @@
         mudLevel: 100,
         foamLevel: 0,
         isClean: false,
+        hasCustomPaint: false,
         appliedPrimaries: [],
         paintColor: 'red',
         decals: [],
