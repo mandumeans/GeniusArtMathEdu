@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="부릉이 GAME" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/lupa_clean.png" />
+  <link rel="apple-touch-icon" href="assets/lupa_clean.png" />
   <title>GeniusArtMathEdu (G.A.M.E.) — STEAM Playlearning [Age 3 · Level A+]</title>
   <link rel="stylesheet" href="style.css" />
   <script src="vendor/phaser.min.js"></script>
@@ -31,6 +38,19 @@
           <span class="focus-dot"></span>
           <span>몰입 활성도 <strong id="focus-gauge-val">100%</strong></span>
         </span>
+        <span id="wakelock-status-chip" class="wakelock-chip" title="아이패드/태블릿 화면 자동 꺼짐 방지 상태">
+          <span id="wakelock-dot" class="wakelock-dot"></span>
+          <span id="wakelock-label">화면 켜짐 보호 대기</span>
+        </span>
+        <button id="fullscreen-toggle-btn" class="parent-util-btn" type="button" aria-label="전체화면 전환" title="브라우저 주소창/탭 바 숨기기 (전체화면)">
+          <svg id="fs-enter-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <svg id="fs-exit-svg" class="hidden-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+          </svg>
+          <span id="fullscreen-btn-label">전체화면</span>
+        </button>
         <button id="parental-gate-btn" class="parent-gate-btn" type="button" aria-label="학부모 영재 발달 리포트 (3초 길게 누르기)">
           <span class="hold-ring-wrap">
             <svg class="hold-ring-svg" width="22" height="22" viewBox="0 0 24 24">
@@ -174,6 +194,21 @@
             <input id="player-name-input" type="text" maxlength="10" placeholder="예: 지우, 서준, 하준" />
             <button id="save-player-name-btn" type="button" class="save-name-btn">저장 및 인사 듣기</button>
           </div>
+        </div>
+
+        <!-- iPad / Tablet Toddler Safe-Lock Quick Guide & Controls -->
+        <div class="parent-ipad-lock-box">
+          <div class="parent-ipad-lock-head">
+            <div>
+              <strong>아이패드·태블릿 화면 이탈 &amp; 꺼짐 방지 보호 센터</strong>
+              <span id="report-protection-status" class="protection-badge">화면 자동 꺼짐 방지(Wake Lock) &amp; 스와이프 이탈 차단 작동 중</span>
+            </div>
+            <button id="report-fullscreen-btn" type="button" class="save-name-btn fullscreen-action-btn">전체화면 모드 켜기</button>
+          </div>
+          <ul class="parent-ipad-tips">
+            <li><strong>1단계 (주소창 없애기)</strong>: Safari 상단 공유 버튼 ➔ <strong>[홈 화면에 추가]</strong> 아이콘으로 실행하면 주소창·탭 바·뒤로가기가 100% 사라진 전용 전체화면 앱으로 작동합니다.</li>
+            <li><strong>2단계 (홈 스와이프·전원 버튼 완전 잠금)</strong>: 아이패드 <strong>설정 ➔ 손쉬운 사용 ➔ 사용 시간 제한(Guided Access)</strong>을 켜 둔 뒤, 게임 화면에서 <strong>전원 버튼 3번 연속 클릭</strong> ➔ [시작]을 누르면 다른 앱 이탈과 화면 꺼짐이 완벽히 차단됩니다.</li>
+          </ul>
         </div>
 
         <!-- Summary KPI Cards -->

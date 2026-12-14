@@ -3573,6 +3573,250 @@
         if (e.key === 'Enter') saveChildName();
       });
     }
+
+    initToddlerDeviceShield();
+  }
+
+  // =========================================================================
+  // IPAD / TABLET TODDLER SAFE-LOCK SHIELD
+  // 1. Screen Wake Lock API (auto-request & visibility re-acquire)
+  // 2. Fullscreen Lock Toggle (Standard + WebKit Safari iPad API)
+  // 3. Edge Back/Forward Swipe, Pinch-Zoom, Pull-to-Refresh & Callout Guards
+  // =========================================================================
+  function initToddlerDeviceShield() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (window.__GAME_DEVICE_SHIELD_READY__) return;
+    window.__GAME_DEVICE_SHIELD_READY__ = true;
+
+    var Audio = getAudio();
+    var wakeLockSentinel = null;
+    var wakeLockChip = document.getElementById('wakelock-status-chip');
+    var wakeLockLabel = document.getElementById('wakelock-label');
+    var reportStatusEl = document.getElementById('report-protection-status');
+    var fsBtn = document.getElementById('fullscreen-toggle-btn');
+    var fsBtnLabel = document.getElementById('fullscreen-btn-label');
+    var fsEnterSvg = document.getElementById('fs-enter-svg');
+    var fsExitSvg = document.getElementById('fs-exit-svg');
+    var reportFsBtn = document.getElementById('report-fullscreen-btn');
+
+    function isStandaloneApp() {
+      var mq = window.matchMedia ? window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)') : null;
+      return Boolean((mq && mq.matches) || (window.navigator && window.navigator.standalone === true));
+    }
+
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function syncProtectionUi() {
+      var locked = Boolean(wakeLockSentinel && !wakeLockSentinel.released);
+      var standalone = isStandaloneApp();
+      var inFs = Boolean(getFullscreenElement()) || standalone;
+
+      if (wakeLockChip && wakeLockLabel) {
+        if (locked) {
+          wakeLockChip.classList.add('active');
+          wakeLockLabel.textContent = '화면 꺼짐 방지 ON';
+        } else {
+          wakeLockChip.classList.remove('active');
+          wakeLockLabel.textContent = '터치 시 꺼짐 방지 ON';
+        }
+      }
+
+      if (fsBtn) {
+        fsBtn.classList.toggle('active', inFs);
+        if (standalone) {
+          if (fsBtnLabel) fsBtnLabel.textContent = '앱 전체화면';
+        } else {
+          if (fsBtnLabel) fsBtnLabel.textContent = inFs ? '전체화면 중' : '전체화면';
+        }
+      }
+      if (fsEnterSvg && fsExitSvg) {
+        fsEnterSvg.classList.toggle('hidden-svg', inFs);
+        fsExitSvg.classList.toggle('hidden-svg', !inFs);
+      }
+      if (reportFsBtn) {
+        if (standalone) {
+          reportFsBtn.textContent = '홈화면 전용앱 실행 중';
+        } else {
+          reportFsBtn.textContent = inFs ? '전체화면 해제' : '전체화면 모드 켜기';
+        }
+      }
+      if (reportStatusEl) {
+        var parts = [];
+        parts.push(locked ? '화면 꺼짐 방지(Wake Lock): 활성' : '화면 꺼짐 방지: 대기(터치 시 활성)');
+        parts.push(inFs ? '전체화면: 활성' : '스와이프·줌 이탈 차단: 활성');
+        reportStatusEl.textContent = parts.join(' · ');
+      }
+    }
+
+    function requestScreenWakeLock() {
+      if (typeof navigator === 'undefined' || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+        syncProtectionUi();
+        return;
+      }
+      if (document.visibilityState && document.visibilityState !== 'visible') {
+        return;
+      }
+      if (wakeLockSentinel && !wakeLockSentinel.released) {
+        syncProtectionUi();
+        return;
+      }
+      try {
+        var p = navigator.wakeLock.request('screen');
+        if (p && typeof p.then === 'function') {
+          p.then(function (sentinel) {
+            wakeLockSentinel = sentinel;
+            if (sentinel && typeof sentinel.addEventListener === 'function') {
+              sentinel.addEventListener('release', function () {
+                syncProtectionUi();
+              });
+            }
+            syncProtectionUi();
+          }).catch(function () {
+            syncProtectionUi();
+          });
+        }
+      } catch (err) {
+        syncProtectionUi();
+      }
+    }
+
+    function toggleAppFullscreen() {
+      if (isStandaloneApp()) {
+        showBilingualToast('FULLSCREEN APP!', '이미 홈 화면 전체화면 앱으로 안전하게 실행 중이에요!');
+        return;
+      }
+      var rootEl = document.documentElement || document.body;
+      var currentFs = getFullscreenElement();
+      if (!currentFs) {
+        var req = rootEl && (rootEl.requestFullscreen || rootEl.webkitRequestFullscreen);
+        if (typeof req === 'function') {
+          try {
+            var res = req.call(rootEl, { navigationUI: 'hide' });
+            if (res && typeof res.then === 'function') {
+              res.then(function () {
+                if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === 'function') {
+                  window.screen.orientation.lock('landscape').catch(function () {});
+                }
+                syncProtectionUi();
+              }).catch(function () {
+                showBilingualToast('ADD TO HOME SCREEN', '아이패드 Safari는 공유 버튼 ➔ [홈 화면에 추가]로 완전 전체화면을 켤 수 있어요!');
+              });
+            }
+          } catch (e) {
+            showBilingualToast('ADD TO HOME SCREEN', '아이패드 Safari는 공유 버튼 ➔ [홈 화면에 추가]로 완전 전체화면을 켤 수 있어요!');
+          }
+        } else {
+          showBilingualToast('ADD TO HOME SCREEN', '아이패드 Safari 공유 버튼 ➔ [홈 화면에 추가]로 주소창 없는 앱으로 실행하세요!');
+        }
+      } else {
+        var exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (typeof exitFn === 'function') {
+          try {
+            var exRes = exitFn.call(document);
+            if (exRes && typeof exRes.catch === 'function') exRes.catch(function () {});
+          } catch (e) {}
+        }
+      }
+    }
+
+    if (fsBtn) {
+      fsBtn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        applyDomJellyBounce(fsBtn);
+        if (Audio) Audio.playPop();
+        requestScreenWakeLock();
+        toggleAppFullscreen();
+      });
+    }
+    if (reportFsBtn) {
+      reportFsBtn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        applyDomJellyBounce(reportFsBtn);
+        if (Audio) Audio.playPop();
+        requestScreenWakeLock();
+        toggleAppFullscreen();
+      });
+    }
+
+    document.addEventListener('fullscreenchange', syncProtectionUi);
+    document.addEventListener('webkitfullscreenchange', syncProtectionUi);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        requestScreenWakeLock();
+      }
+      syncProtectionUi();
+    });
+
+    // Re-acquire Wake Lock automatically on any toddler touch or click
+    document.addEventListener('pointerdown', function () {
+      requestScreenWakeLock();
+    }, { passive: true });
+
+    // Helper: allow native scrolling/editing ONLY inside parent/sticker modal scrollable areas or text input
+    function isScrollableOrEditableTarget(target) {
+      if (!target || typeof target.closest !== 'function') return false;
+      return Boolean(
+        target.closest('#player-name-input, .sticker-collection-grid, .parent-report-card, .toddler-mode-dock')
+      );
+    }
+
+    // 1) Block iOS/iPadOS Safari left/right edge history swipe & multi-finger pinch zoom
+    document.addEventListener('touchstart', function (e) {
+      requestScreenWakeLock();
+      if (!e.touches) return;
+      if (e.touches.length > 1) {
+        // Block 2+ finger browser pinch-zoom while letting Phaser handle canvas touches
+        if (!isScrollableOrEditableTarget(e.target)) {
+          e.preventDefault();
+        }
+        return;
+      }
+      var touch = e.touches[0];
+      var vw = window.innerWidth || 1024;
+      // Block Safari edge-swipe back/forward navigation near the left/right 26px bezel
+      if (touch && (touch.clientX <= 26 || touch.clientX >= vw - 26)) {
+        if (!isScrollableOrEditableTarget(e.target)) {
+          e.preventDefault();
+        }
+      }
+    }, { passive: false });
+
+    // 2) Block pull-to-refresh & rubber-band page bounce outside modal scroll containers
+    document.addEventListener('touchmove', function (e) {
+      if (!isScrollableOrEditableTarget(e.target)) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // 3) Block iOS Safari WebKit gesture pinch-zoom & double-tap zoom & long-press context menu
+    var blockGesture = function (e) {
+      e.preventDefault();
+    };
+    document.addEventListener('gesturestart', blockGesture, { passive: false });
+    document.addEventListener('gesturechange', blockGesture, { passive: false });
+    document.addEventListener('gestureend', blockGesture, { passive: false });
+    document.addEventListener('contextmenu', function (e) {
+      if (!e.target || e.target.id !== 'player-name-input') {
+        e.preventDefault();
+      }
+    });
+
+    // 4) History Back-Button Trap: absorb accidental browser back swipe without leaving the game
+    if (window.history && typeof window.history.pushState === 'function' && window.location && window.location.protocol !== 'file:') {
+      try {
+        window.history.pushState({ gameSafeGuard: true }, '', window.location.href);
+        window.addEventListener('popstate', function () {
+          try {
+            window.history.pushState({ gameSafeGuard: true }, '', window.location.href);
+          } catch (err) {}
+        });
+      } catch (err) {}
+    }
+
+    requestScreenWakeLock();
+    syncProtectionUi();
   }
 
   function initApp() {
