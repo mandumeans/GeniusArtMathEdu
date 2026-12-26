@@ -1,0 +1,5 @@
+# Snowman Harness / Agent Orchestration (local only)
+.agents/
+AGENTS.md
+GEMINI.md
+run-harness.cmd
