@@ -3722,8 +3722,7 @@
     }
 
     if (fsBtn) {
-      fsBtn.addEventListener('pointerdown', function (e) {
-        e.preventDefault();
+      fsBtn.addEventListener('click', function () {
         applyDomJellyBounce(fsBtn);
         if (Audio) Audio.playPop();
         requestScreenWakeLock();
@@ -3731,8 +3730,7 @@
       });
     }
     if (reportFsBtn) {
-      reportFsBtn.addEventListener('pointerdown', function (e) {
-        e.preventDefault();
+      reportFsBtn.addEventListener('click', function () {
         applyDomJellyBounce(reportFsBtn);
         if (Audio) Audio.playPop();
         requestScreenWakeLock();
@@ -3757,8 +3755,9 @@
     // Helper: allow native scrolling/editing ONLY inside parent/sticker modal scrollable areas or text input
     function isScrollableOrEditableTarget(target) {
       if (!target || typeof target.closest !== 'function') return false;
+      if (target.closest('.sticker-sandbox-stage')) return false;
       return Boolean(
-        target.closest('#player-name-input, .sticker-collection-grid, .parent-report-card, .toddler-mode-dock')
+        target.closest('#player-name-input, .sticker-grid, .toy-modal-card, .parent-report-card, .toddler-mode-dock')
       );
     }
 

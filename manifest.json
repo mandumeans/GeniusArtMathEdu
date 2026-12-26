@@ -1,0 +1,26 @@
+{
+  "name": "GeniusArtMathEdu (G.A.M.E.) — 부릉이 놀이터",
+  "short_name": "부릉이 놀이터",
+  "description": "3세 유아 맞춤형 자동차×미술×수학 인터랙티브 Playlearning 게임",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#7dd3fc",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "assets/lupa_clean.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/mossi_clean.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
