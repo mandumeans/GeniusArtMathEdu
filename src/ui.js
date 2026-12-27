@@ -4056,6 +4056,19 @@
           var promptSpr = scene.add.sprite(480, 198, q.promptSheet, q.promptFrame).setDisplaySize(166, 166);
           scene.modeContainer.add([qBg, qTxt, cardBg, promptSpr]);
 
+          // On "Stop at Red Light", animate a car driving across the crosswalk so child visually sees why we stop!
+          if (q.id === 'traffic_red') {
+            var passCar = scene.add.sprite(355, 208, 'cars_sheet', 0).setDisplaySize(96, 96).setFlipX(true);
+            scene.modeContainer.add(passCar);
+            scene.tweens.add({
+              targets: passCar,
+              x: 605,
+              duration: 1450,
+              repeat: -1,
+              ease: 'Linear'
+            });
+          }
+
           if (Audio) Audio.speakBilingual('', q.voiceQ);
 
           var shuffled = q.choices.slice().sort(function () { return Math.random() - 0.5; });
