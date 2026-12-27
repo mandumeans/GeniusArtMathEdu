@@ -1948,25 +1948,31 @@
           { x: 625, y: 426, coverFrame: 6 }
         ];
 
+        if (typeof scene.safariLevel !== 'number') scene.safariLevel = 1;
+
         function startSafariRound() {
           scene.modeContainer.removeAll(true);
+          var lv = scene.safariLevel;
+          // Progressive hiding spots: Lv.1 => 3 spots, Lv.2 => 4 spots, Lv.3+ => 5 spots!
+          var spotCount = Math.min(2 + lv, SPOTS.length);
+          var activeSpots = SPOTS.slice(0, spotCount);
           var shuffled = ANIMALS.slice().sort(function () { return Math.random() - 0.5; });
-          var spotAnimals = SPOTS.map(function (_, idx) { return shuffled[idx]; });
+          var spotAnimals = activeSpots.map(function (_, idx) { return shuffled[idx]; });
           var targetOrder = spotAnimals.slice().sort(function () { return Math.random() - 0.5; });
           var currentTargetIdx = 0;
           var isChecking = false;
 
           // Top Clue Card: Shows WHICH animal the child must find (Memory & Deduction!)
           var clueWrap = scene.add.container(480, 96);
-          var clueBg = scene.add.rectangle(0, 0, 290, 92, 0xffffff, 0.94).setStrokeStyle(5, 0xf59e0b, 1);
-          var clueIcon = scene.add.sprite(-76, 0, 'new_modes_sheet', targetOrder[0].frame).setDisplaySize(76, 76);
-          var clueText = scene.add.text(32, -12, targetOrder[0].label, {
+          var clueBg = scene.add.rectangle(0, 0, 310, 92, 0xffffff, 0.94).setStrokeStyle(5, 0xf59e0b, 1);
+          var clueIcon = scene.add.sprite(-82, 0, 'new_modes_sheet', targetOrder[0].frame).setDisplaySize(76, 76);
+          var clueText = scene.add.text(32, -12, 'Lv.' + lv + ' ' + targetOrder[0].label, {
             fontFamily: FONT_STACK,
-            fontSize: '24px',
+            fontSize: '22px',
             fontStyle: 'bold',
             color: '#0f172a'
           }).setOrigin(0.5);
-          var clueSub = scene.add.text(32, 18, '어디 숨었을까? (1/5)', {
+          var clueSub = scene.add.text(32, 18, '어디 숨었을까? (1/' + spotCount + ')', {
             fontFamily: FONT_STACK,
             fontSize: '15px',
             fontStyle: 'bold',
@@ -1979,7 +1985,7 @@
             if (currentTargetIdx >= targetOrder.length) return;
             var t = targetOrder[currentTargetIdx];
             clueIcon.setFrame(t.frame);
-            clueText.setText(t.label);
+            clueText.setText('Lv.' + lv + ' ' + t.label);
             clueSub.setText('어디 숨었을까? (' + (currentTargetIdx + 1) + '/' + targetOrder.length + ')');
             scene.tweens.add({
               targets: clueWrap,
@@ -1992,7 +1998,7 @@
             if (Audio) Audio.speakByKey(t.voice);
           }
 
-          SPOTS.forEach(function (spot, idx) {
+          activeSpots.forEach(function (spot, idx) {
             var animal = spotAnimals[idx];
             var wrap = scene.add.container(spot.x, spot.y);
             var shadow = scene.add.ellipse(0, 56, 128, 28, 0x0f172a, 0.22);
@@ -2066,6 +2072,7 @@
                     clueSub.setText('기억력 천재! 최고!');
                     if (Audio) Audio.cheerPlayerWithReason('우와! 기억해서 동물 친구들을 모두 찾았어요!');
                     scene.spawnConfettiShower();
+                    scene.safariLevel = Math.min((scene.safariLevel || 1) + 1, 3);
                     scene.time.delayedCall(2600, function () {
                       if (appState && appState.mode === 'peekaboo_safari') startSafariRound();
                     });
@@ -3071,46 +3078,103 @@
       },
 
       // =========================================================================
-      // REUSABLE RAINBOW-INK FINGER TRACING BOARD (한글·알파벳·숫자 따라 그리기)
+      // REUSABLE RAINBOW-INK FINGER TRACING BOARD WITH REAL PIXEL-MASK ACCURACY %
       // =========================================================================
       openTraceBoard: function (charText, accentHex, onClose) {
         var scene = this;
         var Audio = getAudio();
         var overlay = scene.add.container(0, 0).setDepth(95);
         var dim = scene.add.rectangle(480, 270, 960, 540, 0x0f172a, 0.55).setInteractive();
-        var padBg = scene.add.rectangle(480, 276, 460, 380, 0xffffff, 0.98).setStrokeStyle(6, accentHex || 0x38bdf8, 1);
-        var titleTxt = scene.add.text(480, 114, '손가락으로 "' + charText + '" 따라 그려봐!', {
+        var padBg = scene.add.rectangle(480, 276, 480, 392, 0xffffff, 0.98).setStrokeStyle(6, accentHex || 0x38bdf8, 1);
+        var titleTxt = scene.add.text(480, 108, '손가락으로 "' + charText + '" 따라 그려봐!', {
           fontFamily: FONT_STACK, fontSize: '20px', fontStyle: 'bold', color: '#0f172a'
         }).setOrigin(0.5);
+        var accBadge = scene.add.text(480, 138, '글자 적합도: 0% (60% 이상 달성!)', {
+          fontFamily: FONT_STACK, fontSize: '15px', fontStyle: 'bold', color: '#64748b'
+        }).setOrigin(0.5);
         var ghostChar = scene.add.text(480, 276, charText, {
-          fontFamily: FONT_STACK, fontSize: '230px', fontStyle: 'bold', color: '#cbd5e1'
-        }).setOrigin(0.5).setAlpha(0.55);
+          fontFamily: FONT_STACK, fontSize: '220px', fontStyle: 'bold', color: '#cbd5e1'
+        }).setOrigin(0.5).setAlpha(0.58);
 
         var inkGfx = scene.add.graphics();
-        var drawZone = scene.add.rectangle(480, 276, 430, 290, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+        var zoneX = 480;
+        var zoneY = 276;
+        var zoneW = 430;
+        var zoneH = 260;
+        var drawZone = scene.add.rectangle(zoneX, zoneY, zoneW, zoneH, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+
+        // Build Offscreen Pixel-Mask (160x96) of the target character for REAL coordinate/overlap scoring!
+        var mW = 160;
+        var mH = 96;
+        var maskCanvas = document.createElement('canvas');
+        maskCanvas.width = mW;
+        maskCanvas.height = mH;
+        var maskCtx = maskCanvas.getContext('2d');
+        maskCtx.clearRect(0, 0, mW, mH);
+        maskCtx.fillStyle = '#000000';
+        maskCtx.textAlign = 'center';
+        maskCtx.textBaseline = 'middle';
+        maskCtx.font = 'bold 80px Pretendard, "Malgun Gothic", sans-serif';
+        maskCtx.fillText(charText, mW / 2, mH / 2 + 4);
+        var targetData = maskCtx.getImageData(0, 0, mW, mH).data;
+        var targetPixelCount = 0;
+        for (var ti = 3; ti < targetData.length; ti += 4) {
+          if (targetData[ti] > 60) targetPixelCount += 1;
+        }
+
+        var userCanvas = document.createElement('canvas');
+        userCanvas.width = mW;
+        userCanvas.height = mH;
+        var userCtx = userCanvas.getContext('2d');
+        userCtx.lineCap = 'round';
+        userCtx.lineJoin = 'round';
+        userCtx.strokeStyle = '#000000';
+        userCtx.fillStyle = '#000000';
+        userCtx.lineWidth = 14; // Generous toddler-friendly tolerance around the character strokes
 
         var isDrawing = false;
         var lastX = 0;
         var lastY = 0;
         var strokeCount = 0;
-        var minX = 9999;
-        var maxX = -9999;
-        var minY = 9999;
-        var maxY = -9999;
+        var currentScorePct = 0;
         var rainbow = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7, 0xec4899];
 
-        function isTraceComplete() {
-          var spanX = maxX - minX;
-          var spanY = maxY - minY;
-          return strokeCount >= 18 && (spanX >= 45 || spanY >= 45);
+        function toMaskX(px) { return ((px - (zoneX - zoneW / 2)) / zoneW) * mW; }
+        function toMaskY(py) { return ((py - (zoneY - zoneH / 2)) / zoneH) * mH; }
+
+        function computeTraceAccuracy() {
+          if (targetPixelCount === 0) return 0;
+          var uData = userCtx.getImageData(0, 0, mW, mH).data;
+          var hitTarget = 0;
+          var userPixels = 0;
+          var onTargetUserPixels = 0;
+          for (var i = 3; i < targetData.length; i += 4) {
+            var isT = targetData[i] > 60;
+            var isU = uData[i] > 60;
+            if (isU) {
+              userPixels += 1;
+              if (isT) {
+                hitTarget += 1;
+                onTargetUserPixels += 1;
+              }
+            }
+          }
+          if (userPixels === 0) return 0;
+          var coverage = hitTarget / targetPixelCount; // 0..1
+          var precision = onTargetUserPixels / userPixels; // 0..1 (prevents scribbling over the whole screen)
+          var raw = (coverage * 0.72 + Math.min(1, precision * 1.65) * 0.28) * 100;
+          return Math.max(0, Math.min(100, Math.round(raw)));
         }
 
-        function updateDoneBtnState() {
-          if (!doneBg || !doneBg.active) return;
-          if (isTraceComplete()) {
-            doneBg.setFillStyle(0x22c55e, 1).setAlpha(1);
-          } else {
-            doneBg.setFillStyle(0x94a3b8, 1).setAlpha(0.75);
+        function updateScoreUi() {
+          currentScorePct = computeTraceAccuracy();
+          var passed = currentScorePct >= 60;
+          if (accBadge && accBadge.active) {
+            accBadge.setText('글자 적합도: ' + currentScorePct + '% ' + (passed ? '✓ 통과!' : '(60% 이상 달성!)'));
+            accBadge.setColor(passed ? '#16a34a' : '#d97706');
+          }
+          if (doneBg && doneBg.active) {
+            doneBg.setFillStyle(passed ? 0x22c55e : 0x94a3b8, passed ? 1 : 0.75);
           }
         }
 
@@ -3118,12 +3182,12 @@
           isDrawing = true;
           lastX = pointer.x;
           lastY = pointer.y;
-          if (lastX < minX) minX = lastX;
-          if (lastX > maxX) maxX = lastX;
-          if (lastY < minY) minY = lastY;
-          if (lastY > maxY) maxY = lastY;
           inkGfx.fillStyle(rainbow[strokeCount % rainbow.length], 1);
           inkGfx.fillCircle(lastX, lastY, 13);
+          userCtx.beginPath();
+          userCtx.arc(toMaskX(lastX), toMaskY(lastY), 7, 0, Math.PI * 2);
+          userCtx.fill();
+          updateScoreUi();
         });
         drawZone.on('pointermove', function (pointer) {
           if (!isDrawing || !pointer.isDown) return;
@@ -3137,43 +3201,51 @@
           inkGfx.strokePath();
           inkGfx.fillStyle(col, 1);
           inkGfx.fillCircle(pointer.x, pointer.y, 13);
+
+          userCtx.beginPath();
+          userCtx.moveTo(toMaskX(lastX), toMaskY(lastY));
+          userCtx.lineTo(toMaskX(pointer.x), toMaskY(pointer.y));
+          userCtx.stroke();
+
           lastX = pointer.x;
           lastY = pointer.y;
-          if (lastX < minX) minX = lastX;
-          if (lastX > maxX) maxX = lastX;
-          if (lastY < minY) minY = lastY;
-          if (lastY > maxY) maxY = lastY;
           strokeCount += 1;
-          updateDoneBtnState();
+          if (strokeCount % 3 === 0) updateScoreUi();
         });
-        var stopDraw = function () { isDrawing = false; };
+        var stopDraw = function () {
+          if (isDrawing) {
+            isDrawing = false;
+            updateScoreUi();
+          }
+        };
         scene.input.on('pointerup', stopDraw);
 
         // Clear Button
-        var clearBg = scene.add.rectangle(365, 434, 136, 46, 0x64748b, 1).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
-        var clearTxt = scene.add.text(365, 434, '다시 쓰기', {
+        var clearBg = scene.add.rectangle(365, 438, 136, 46, 0x64748b, 1).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
+        var clearTxt = scene.add.text(365, 438, '다시 쓰기', {
           fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#ffffff'
         }).setOrigin(0.5);
         clearBg.on('pointerdown', function (p, lx, ly, ev) {
           if (ev && ev.stopPropagation) ev.stopPropagation();
           inkGfx.clear();
+          userCtx.clearRect(0, 0, mW, mH);
           strokeCount = 0;
-          minX = 9999; maxX = -9999; minY = 9999; maxY = -9999;
-          updateDoneBtnState();
+          updateScoreUi();
           if (Audio) Audio.playPop();
         });
 
-        // Done Button (Strictly requires real tracing coverage!)
-        var doneBg = scene.add.rectangle(575, 434, 176, 46, 0x94a3b8, 0.75).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
-        var doneTxt = scene.add.text(575, 434, '다 그렸어요 ✓', {
+        // Done Button (Strictly requires >= 60% real pixel-mask accuracy!)
+        var doneBg = scene.add.rectangle(575, 438, 176, 46, 0x94a3b8, 0.75).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
+        var doneTxt = scene.add.text(575, 438, '다 그렸어요 ✓', {
           fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#ffffff'
         }).setOrigin(0.5);
         doneBg.on('pointerdown', function (p, lx, ly, ev) {
           if (ev && ev.stopPropagation) ev.stopPropagation();
-          if (!isTraceComplete()) {
+          updateScoreUi();
+          if (currentScorePct < 60) {
             if (Audio) {
               Audio.playPop();
-              Audio.speakBilingual('', '아직 덜 그렸어요! 선을 따라 조금 더 그려볼까?');
+              Audio.speakBilingual('', '적합도가 ' + currentScorePct + '퍼센트예요! 회색 글자 선을 따라 조금 더 채워볼까?');
             }
             scene.tweens.add({
               targets: [doneBg, doneTxt],
@@ -3191,7 +3263,7 @@
           scene.input.off('pointerup', stopDraw);
           if (Audio) {
             Audio.playFanfare();
-            Audio.speakBilingual('', charText + '! 정말 멋지게 그렸어요!', { priority: true });
+            Audio.speakBilingual('', charText + '! 적합도 ' + currentScorePct + '퍼센트! 정말 멋지게 썼어요!', { priority: true });
           }
           if (scene.spawnStarburst) scene.spawnStarburst(480, 270, 14);
           scene.spawnConfettiShower();
@@ -3199,7 +3271,7 @@
           if (onClose) onClose();
         });
 
-        overlay.add([dim, padBg, titleTxt, ghostChar, inkGfx, drawZone, clearBg, clearTxt, doneBg, doneTxt]);
+        overlay.add([dim, padBg, titleTxt, accBadge, ghostChar, inkGfx, drawZone, clearBg, clearTxt, doneBg, doneTxt]);
         scene.modeContainer.add(overlay);
       },
 
