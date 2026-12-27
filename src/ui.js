@@ -4881,21 +4881,73 @@
                   if (!scene.vroomyContainer) return;
                   if (Audio) Audio.playFanfare();
                   scene.spawnConfettiShower();
-                  scene.fuelGiftLevel = (scene.fuelGiftLevel || 1) >= 7 ? 1 : (scene.fuelGiftLevel || 1) + 1;
+                  var reachedMaxBox = (scene.fuelGiftLevel || 1) >= 7;
+                  scene.fuelGiftLevel = reachedMaxBox ? 1 : (scene.fuelGiftLevel || 1) + 1;
                   var nextLv = scene.fuelGiftLevel;
                   var nextGiftSize = 92 + (nextLv - 1) * 28;
                   scene.tweens.killTweensOf(giftBox);
-                  giftBox.setDisplaySize(nextGiftSize, nextGiftSize);
-                  giftBox.setY(goalY + 34 - nextGiftSize * 0.34);
-                  if (giftShadow && giftShadow.active) {
-                    giftShadow.setSize(Math.min(200, nextGiftSize * 0.9), 24);
+
+                  if (reachedMaxBox) {
+                    // Lv.7 MEGA GIFT BOX EXPLOSION ("빵!!") before resetting to Lv.1!
+                    if (Audio) {
+                      if (Audio.playTowerCrash) Audio.playTowerCrash();
+                      Audio.playFanfare();
+                      Audio.cheerPlayerWithReason('우와! 초대형 7단계 선물상자가 팡! 터졌어요! 최고야!');
+                    }
+                    if (scene.cameras && scene.cameras.main) {
+                      scene.cameras.main.shake(380, 0.018);
+                    }
+                    scene.spawnConfettiShower();
+                    scene.spawnConfettiShower();
+                    scene.spawnStarburst(goalX, goalY - 30, 22);
+                    // Burst 8 flying prizes out of the giant Lv.7 box!
+                    var prizeFrames = [7, 9, 10, 11, 15, 7, 9, 15];
+                    prizeFrames.forEach(function (pf, pIdx) {
+                      var ang = -Math.PI * 0.9 + (pIdx / (prizeFrames.length - 1)) * Math.PI * 0.8;
+                      var pr = scene.add.sprite(goalX, goalY - 30, 'cars_sheet', pf).setDisplaySize(64, 64).setDepth(78);
+                      scene.tweens.add({
+                        targets: pr,
+                        x: goalX + Math.cos(ang) * Phaser.Math.Between(120, 230),
+                        y: goalY - 30 + Math.sin(ang) * Phaser.Math.Between(120, 210),
+                        angle: Phaser.Math.Between(-240, 240),
+                        alpha: 0,
+                        duration: 900,
+                        ease: 'Cubic.easeOut',
+                        onComplete: function () { pr.destroy(); }
+                      });
+                    });
+                    // Pop box open, then reset cleanly to Lv.1!
+                    scene.tweens.add({
+                      targets: giftBox,
+                      scaleX: giftBox.scaleX * 1.45,
+                      scaleY: giftBox.scaleY * 1.45,
+                      alpha: 0,
+                      duration: 320,
+                      ease: 'Back.easeIn',
+                      onComplete: function () {
+                        if (!giftBox || !giftBox.active) return;
+                        giftBox.setAlpha(1).setDisplaySize(nextGiftSize, nextGiftSize);
+                        giftBox.setY(goalY + 34 - nextGiftSize * 0.34);
+                        if (giftShadow && giftShadow.active) giftShadow.setSize(Math.min(200, nextGiftSize * 0.9), 24);
+                        if (giftLvBadge && giftLvBadge.active) {
+                          giftLvBadge.setText('Lv.1 선물상자');
+                          giftLvBadge.setY(Math.max(48, goalY - nextGiftSize * 0.72));
+                        }
+                      }
+                    });
+                  } else {
+                    giftBox.setDisplaySize(nextGiftSize, nextGiftSize);
+                    giftBox.setY(goalY + 34 - nextGiftSize * 0.34);
+                    if (giftShadow && giftShadow.active) {
+                      giftShadow.setSize(Math.min(200, nextGiftSize * 0.9), 24);
+                    }
+                    if (giftLvBadge && giftLvBadge.active) {
+                      giftLvBadge.setText('Lv.' + nextLv + ' 선물상자');
+                      giftLvBadge.setY(Math.max(48, goalY - nextGiftSize * 0.72));
+                    }
+                    scene.spawnStarburst(goalX, goalY - 24, 14);
+                    scene.playSquashStretch(giftBox, nextGiftSize, nextGiftSize);
                   }
-                  if (giftLvBadge && giftLvBadge.active) {
-                    giftLvBadge.setText('Lv.' + nextLv + ' 선물상자');
-                    giftLvBadge.setY(Math.max(48, goalY - nextGiftSize * 0.72));
-                  }
-                  scene.spawnStarburst(goalX, goalY - 24, 14);
-                  scene.playSquashStretch(giftBox, nextGiftSize, nextGiftSize);
                   var rewardTrophy = scene.add.sprite(goalX, goalY - 20, 'cars_sheet', 7).setDisplaySize(66, 66).setDepth(75);
                   scene.tweens.add({
                     targets: rewardTrophy,
