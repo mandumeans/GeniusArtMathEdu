@@ -762,6 +762,7 @@
                     if (bundle.bg_kitchen_cafe) extraList.push({ key: 'bg_kitchen_cafe', uri: bundle.bg_kitchen_cafe, sheet: false });
                     if (bundle.new_modes_sheet_clean) extraList.push({ key: 'new_modes_sheet', uri: bundle.new_modes_sheet_clean, sheet: true });
                     if (bundle.good_habits_sheet_clean) extraList.push({ key: 'good_habits_sheet', uri: bundle.good_habits_sheet_clean, sheet: true });
+                    if (bundle.house_fire_clean) extraList.push({ key: 'house_fire_clean', uri: bundle.house_fire_clean, sheet: false });
 
                     function finishBoot() {
                       restoreStickerBookPersistence();
@@ -4056,30 +4057,14 @@
           var cardBg = scene.add.rectangle(480, 198, 340, 200, 0xffffff, 0.96).setStrokeStyle(6, 0x22c55e, 1);
           scene.modeContainer.add([qBg, qTxt, cardBg]);
 
-          if (q.id === 'fire_emergency') {
-            // Draw a cute cartoon house with animated flickering fire flames!
-            var houseG = scene.add.graphics();
-            houseG.fillStyle(0xfef3c7, 1); houseG.fillRoundedRect(422, 174, 116, 92, 8);
-            houseG.lineStyle(4, 0x78350f, 1); houseG.strokeRoundedRect(422, 174, 116, 92, 8);
-            houseG.fillStyle(0xdc2626, 1); houseG.fillTriangle(410, 178, 480, 122, 550, 178);
-            houseG.strokeTriangle(410, 178, 480, 122, 550, 178);
-            houseG.fillStyle(0x92400e, 1); houseG.fillRoundedRect(464, 218, 32, 48, 5);
-            houseG.fillStyle(0x38bdf8, 1); houseG.fillRoundedRect(436, 190, 24, 24, 4); houseG.fillRoundedRect(500, 190, 24, 24, 4);
-            scene.modeContainer.add(houseG);
-
-            var flameWrap = scene.add.container(480, 148);
-            var fOuter = scene.add.triangle(0, 0, -24, 24, 0, -26, 24, 24, 0xf97316, 0.95);
-            var fInner = scene.add.triangle(0, 6, -13, 18, 0, -14, 13, 18, 0xfacc15, 0.98);
-            var fLeft = scene.add.triangle(-28, 18, -14, 16, 0, -14, 14, 16, 0xef4444, 0.92);
-            var fRight = scene.add.triangle(28, 18, -14, 16, 0, -14, 14, 16, 0xef4444, 0.92);
-            flameWrap.add([fLeft, fRight, fOuter, fInner]);
-            scene.modeContainer.add(flameWrap);
+          if (q.id === 'fire_emergency' && scene.textures.exists('house_fire_clean')) {
+            var fireHouseSpr = scene.add.image(480, 198, 'house_fire_clean').setDisplaySize(184, 184);
+            scene.modeContainer.add(fireHouseSpr);
             scene.tweens.add({
-              targets: flameWrap,
-              scaleX: 1.12,
-              scaleY: 1.22,
-              y: 142,
-              duration: 240,
+              targets: fireHouseSpr,
+              scaleX: fireHouseSpr.scaleX * 1.04,
+              scaleY: fireHouseSpr.scaleY * 1.04,
+              duration: 420,
               yoyo: true,
               repeat: -1,
               ease: 'Sine.easeInOut'
