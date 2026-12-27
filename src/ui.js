@@ -4634,8 +4634,20 @@
                   if (Audio) Audio.playFanfare();
                   scene.spawnConfettiShower();
                   scene.fuelGiftLevel = (scene.fuelGiftLevel || 1) >= 7 ? 1 : (scene.fuelGiftLevel || 1) + 1;
+                  var nextLv = scene.fuelGiftLevel;
+                  var nextGiftSize = 92 + (nextLv - 1) * 28;
+                  scene.tweens.killTweensOf(giftBox);
+                  giftBox.setDisplaySize(nextGiftSize, nextGiftSize);
+                  giftBox.setY(goalY + 34 - nextGiftSize * 0.34);
+                  if (giftShadow && giftShadow.active) {
+                    giftShadow.setSize(Math.min(200, nextGiftSize * 0.9), 24);
+                  }
+                  if (giftLvBadge && giftLvBadge.active) {
+                    giftLvBadge.setText('Lv.' + nextLv + ' 선물상자');
+                    giftLvBadge.setY(Math.max(48, goalY - nextGiftSize * 0.72));
+                  }
                   scene.spawnStarburst(goalX, goalY - 24, 14);
-                  scene.playSquashStretch(giftBox, 118, 118);
+                  scene.playSquashStretch(giftBox, nextGiftSize, nextGiftSize);
                   var rewardTrophy = scene.add.sprite(goalX, goalY - 20, 'cars_sheet', 7).setDisplaySize(66, 66).setDepth(75);
                   scene.tweens.add({
                     targets: rewardTrophy,
