@@ -5848,6 +5848,11 @@
     function openMainMenu() {
       if (menuOverlay) menuOverlay.classList.remove('hidden');
       if (homeBtn) homeBtn.classList.add('hidden');
+      if (Audio && Audio.stopBgm) Audio.stopBgm();
+      if (activeScene && activeScene.stopXyloAutoPlay) activeScene.stopXyloAutoPlay();
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
       syncMenuCounts();
     }
 
