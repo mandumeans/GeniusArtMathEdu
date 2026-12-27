@@ -369,5 +369,12 @@
   <script src="src/engine.js"></script>
   <script src="src/audio.js"></script>
   <script src="src/ui.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
