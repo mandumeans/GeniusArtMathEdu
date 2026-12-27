@@ -5879,6 +5879,11 @@
       if (activeScene && activeScene.renderActiveMode) {
         activeScene.renderActiveMode(modeId);
       }
+      if (typeof window !== 'undefined') {
+        window.setTimeout(function () {
+          try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+        }, 60);
+      }
     }
 
     for (var i = 0; i < menuCards.length; i++) {
