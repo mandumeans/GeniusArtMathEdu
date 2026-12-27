@@ -2687,10 +2687,11 @@
 
         scene.setCharacterAnchors(88, 488, 872, 488);
 
-        var BASKETS = [
-          { color: 'red', label: '빨강 바구니', hex: 0xef4444, x: 240, y: 428 },
-          { color: 'yellow', label: '노랑 바구니', hex: 0xfacc15, x: 480, y: 428 },
-          { color: 'green', label: '초록 바구니', hex: 0x22c55e, x: 720, y: 428 }
+        var ALL_BASKETS = [
+          { color: 'red', label: '빨강 바구니', hex: 0xef4444 },
+          { color: 'yellow', label: '노랑 바구니', hex: 0xfacc15 },
+          { color: 'green', label: '초록 바구니', hex: 0x22c55e },
+          { color: 'pink', label: '핑크 바구니', hex: 0xec4899 }
         ];
 
         var ITEMS = [
@@ -2703,30 +2704,52 @@
           { color: 'yellow', sheet: 'new_modes_sheet', frame: 15, voice: 'color_yellow' },
           { color: 'green', sheet: 'new_modes_sheet', frame: 3, voice: 'color_green' },
           { color: 'green', sheet: 'new_modes_sheet', frame: 6, voice: 'color_green' },
-          { color: 'green', sheet: 'new_modes_sheet', frame: 11, voice: 'color_green' }
+          { color: 'green', sheet: 'new_modes_sheet', frame: 11, voice: 'color_green' },
+          { color: 'pink', sheet: 'new_modes_sheet', frame: 2, voice: 'color_red' },
+          { color: 'pink', sheet: 'new_modes_sheet', frame: 9, voice: 'color_red' },
+          { color: 'pink', sheet: 'new_modes_sheet', frame: 13, voice: 'color_red' }
         ];
+        if (typeof scene.colorSortLevel !== 'number') scene.colorSortLevel = 1;
 
         function startSortRound() {
           scene.modeContainer.removeAll(true);
-          var headerBg = scene.add.rectangle(480, 62, 360, 46, 0x0f172a, 0.84).setStrokeStyle(3, 0xfbbf24, 1);
-          var headerTxt = scene.add.text(480, 62, '같은 색깔 바구니에 쏙 넣어봐!', {
+          var lv = scene.colorSortLevel;
+          // Progressive baskets: Lv.1 => 2 colors, Lv.2 => 3 colors, Lv.3+ => 4 colors!
+          var basketCount = Math.min(1 + lv, 4);
+          var activeColors = [];
+          var BASKETS = [];
+          var bGap = basketCount === 4 ? 196 : (basketCount === 3 ? 240 : 280);
+          var bStartX = 480 - ((basketCount - 1) * bGap) / 2;
+          var bW = basketCount === 4 ? 164 : 176;
+          for (var bi = 0; bi < basketCount; bi++) {
+            var base = ALL_BASKETS[bi];
+            activeColors.push(base.color);
+            BASKETS.push({ color: base.color, label: base.label, hex: base.hex, x: bStartX + bi * bGap, y: 428 });
+          }
+
+          var headerBg = scene.add.rectangle(480, 62, 380, 46, 0x0f172a, 0.84).setStrokeStyle(3, 0xfbbf24, 1);
+          var headerTxt = scene.add.text(480, 62, 'Lv.' + lv + ' 같은 색깔 바구니(' + basketCount + '색)에 쏙!', {
             fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#fef08a'
           }).setOrigin(0.5);
           scene.modeContainer.add([headerBg, headerTxt]);
 
           BASKETS.forEach(function (b) {
-            var box = scene.add.rectangle(b.x, b.y, 176, 112, b.hex, 0.92).setStrokeStyle(5, 0xffffff, 1);
+            var box = scene.add.rectangle(b.x, b.y, bW, 112, b.hex, 0.92).setStrokeStyle(5, 0xffffff, 1);
             var lbl = scene.add.text(b.x, b.y + 32, b.label, {
-              fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#ffffff', stroke: '#0f172a', strokeThickness: 4
+              fontFamily: FONT_STACK, fontSize: '17px', fontStyle: 'bold', color: '#ffffff', stroke: '#0f172a', strokeThickness: 4
             }).setOrigin(0.5);
             scene.modeContainer.add([box, lbl]);
           });
 
-          var roundItems = ITEMS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5);
+          var eligible = ITEMS.filter(function (it) { return activeColors.indexOf(it.color) !== -1; });
+          var itemCount = Math.min(3 + lv, 6);
+          var roundItems = eligible.slice().sort(function () { return Math.random() - 0.5; }).slice(0, itemCount);
           var sortedCount = 0;
+          var iGap = itemCount >= 6 ? 128 : 140;
+          var iStartX = 480 - ((roundItems.length - 1) * iGap) / 2;
 
           roundItems.forEach(function (it, idx) {
-            var homeX = 200 + idx * 140;
+            var homeX = iStartX + idx * iGap;
             var homeY = 216;
             var itemWrap = scene.add.container(homeX, homeY);
             var itemHalo = scene.add.circle(0, 0, 56, 0xffffff, 0.94).setStrokeStyle(4, 0x0f172a, 0.22);
@@ -2777,6 +2800,7 @@
                   }
                   if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
                   scene.spawnConfettiShower();
+                  scene.colorSortLevel = Math.min((scene.colorSortLevel || 1) + 1, 3);
                   scene.time.delayedCall(2000, function () {
                     if (appState && appState.mode === 'color_sort') startSortRound();
                   });
