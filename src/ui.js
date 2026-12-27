@@ -26,7 +26,14 @@
     art_carwash: 'bg_carwash',
     math_fuel: 'bg_fuel',
     math_bridge: 'bg_bridge',
-    art_xylophone: 'bg_phonics'
+    art_xylophone: 'bg_phonics',
+    peekaboo_safari: 'bg_peekaboo_safari',
+    kitchen_treats: 'bg_kitchen_cafe',
+    car_assembly: 'bg_carwash',
+    picture_puzzle: 'bg_peekaboo_safari',
+    color_sort: 'bg_fuel',
+    size_order: 'bg_bridge',
+    memory_cards: 'bg_kitchen_cafe'
   };
 
   // Target Hues & RGB Accents for Eye-Preserving HSV Body Recoloring
@@ -744,9 +751,59 @@
                       });
                     }
                     prepareHudThumbnails(carsImg, toysImg);
-                    restoreStickerBookPersistence();
-                    syncHudFromState();
-                    scene.scene.start('PlayWorldScene');
+                    // Load New Modes HD Assets (Peek-a-Boo Safari & Color Kitchen)
+                    var extraCount = 0;
+                    var extraList = [];
+                    if (bundle.bg_peekaboo_safari) extraList.push({ key: 'bg_peekaboo_safari', uri: bundle.bg_peekaboo_safari, sheet: false });
+                    if (bundle.bg_kitchen_cafe) extraList.push({ key: 'bg_kitchen_cafe', uri: bundle.bg_kitchen_cafe, sheet: false });
+                    if (bundle.new_modes_sheet_clean) extraList.push({ key: 'new_modes_sheet', uri: bundle.new_modes_sheet_clean, sheet: true });
+
+                    function finishBoot() {
+                      restoreStickerBookPersistence();
+                      syncHudFromState();
+                      scene.scene.start('PlayWorldScene');
+                    }
+
+                    if (extraList.length === 0) {
+                      finishBoot();
+                    } else {
+                      extraList.forEach(function (item) {
+                        var exImg = new Image();
+                        exImg.onload = function () {
+                          if (!scene.textures.exists(item.key)) {
+                            if (item.sheet) {
+                              scene.textures.addSpriteSheet(item.key, exImg, { frameWidth: 256, frameHeight: 256 });
+                              // Hydrate dock buttons with [data-new-frame]
+                              try {
+                                var newSlots = document.querySelectorAll('.mode-icon-slot[data-new-frame]');
+                                for (var n = 0; n < newSlots.length; n++) {
+                                  var fIdx = parseInt(newSlots[n].getAttribute('data-new-frame'), 10);
+                                  if (!isNaN(fIdx)) {
+                                    var c = document.createElement('canvas');
+                                    c.width = 96;
+                                    c.height = 96;
+                                    var g = c.getContext('2d');
+                                    var sx = (fIdx % 4) * 256;
+                                    var sy = Math.floor(fIdx / 4) * 256;
+                                    g.drawImage(exImg, sx, sy, 256, 256, 0, 0, 96, 96);
+                                    newSlots[n].innerHTML = '<img src="' + c.toDataURL('image/png') + '" alt="" />';
+                                  }
+                                }
+                              } catch (e) {}
+                            } else {
+                              scene.textures.addImage(item.key, exImg);
+                            }
+                          }
+                          extraCount += 1;
+                          if (extraCount === extraList.length) finishBoot();
+                        };
+                        exImg.onerror = function () {
+                          extraCount += 1;
+                          if (extraCount === extraList.length) finishBoot();
+                        };
+                        exImg.src = item.uri;
+                      });
+                    }
                   };
                   toysImg.src = bundle.PNG_TEXTURES.toys_spritesheet_clean.dataUri;
                 } else {
@@ -1341,7 +1398,11 @@
         }
       },
 
-      spawnInteractiveWorldSticker: function (item, presetX, presetY, skipSave) {
+      spawnInteractiveWorldSticker: function () {
+        // Stickers stay inside the Sticker Book modal or on Vroomy's car body — never cluttering the game screen!
+        return;
+      },
+      _legacySpawnInteractiveWorldSticker: function (item, presetX, presetY, skipSave) {
         var scene = this;
         var Audio = getAudio();
         if (!scene.placedWorldStickersContainer) return;
@@ -1748,6 +1809,8 @@
       // =========================================================================
       renderActiveMode: function (modeId) {
         var scene = this;
+        var Audio = getAudio();
+        if (Audio && Audio.setBgmMode) Audio.setBgmMode(modeId);
         scene.stageBackdropContainer.removeAll(true);
         scene.roadFxContainer.removeAll(true);
         scene.modeContainer.removeAll(true);
@@ -1797,12 +1860,1007 @@
           } else if (modeId === 'art_xylophone') {
             scene.syncVroomyVariantSprite(118);
             scene.buildXylophoneMode();
+          } else if (modeId === 'peekaboo_safari') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildPeekabooSafariMode();
+          } else if (modeId === 'kitchen_treats') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildKitchenTreatsMode();
+          } else if (modeId === 'car_assembly') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildCarAssemblyMode();
+          } else if (modeId === 'picture_puzzle') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildPicturePuzzleMode();
+          } else if (modeId === 'color_sort') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildColorSortMode();
+          } else if (modeId === 'size_order') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildSizeOrderMode();
+          } else if (modeId === 'memory_cards') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildMemoryCardsMode();
           }
         }
 
         // Show hand tutorial guide ONLY when truly needed (after 4.8s of idle hesitation, NOT immediately on mode switch)
         scene.lastInputTime = scene.time.now;
         scene.hideFingerHint();
+      },
+
+      // =========================================================================
+      // MODE 6: PEEK-A-BOO SAFARI (타겟 추리 & 기억력 숨바꼭질 — Logic & Memory)
+      // =========================================================================
+      buildPeekabooSafariMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(108, 488, 852, 488);
+
+        var ANIMALS = [
+          { frame: 0, voice: 'peek_lion', label: '아기 사자' },
+          { frame: 1, voice: 'peek_elephant', label: '아기 코끼리' },
+          { frame: 2, voice: 'peek_bunny', label: '핑크 토끼' },
+          { frame: 3, voice: 'peek_dino', label: '아기 공룡' },
+          { frame: 4, voice: 'peek_duck', label: '노란 오리' },
+          { frame: 5, voice: 'peek_panda', label: '아기 판다' }
+        ];
+
+        var SPOTS = [
+          { x: 210, y: 292, coverFrame: 6 },
+          { x: 480, y: 266, coverFrame: 7 },
+          { x: 750, y: 292, coverFrame: 6 },
+          { x: 335, y: 426, coverFrame: 7 },
+          { x: 625, y: 426, coverFrame: 6 }
+        ];
+
+        function startSafariRound() {
+          scene.modeContainer.removeAll(true);
+          var shuffled = ANIMALS.slice().sort(function () { return Math.random() - 0.5; });
+          var spotAnimals = SPOTS.map(function (_, idx) { return shuffled[idx]; });
+          var targetOrder = spotAnimals.slice().sort(function () { return Math.random() - 0.5; });
+          var currentTargetIdx = 0;
+          var isChecking = false;
+
+          // Top Clue Card: Shows WHICH animal the child must find (Memory & Deduction!)
+          var clueWrap = scene.add.container(480, 96);
+          var clueBg = scene.add.rectangle(0, 0, 290, 92, 0xffffff, 0.94).setStrokeStyle(5, 0xf59e0b, 1);
+          var clueIcon = scene.add.sprite(-76, 0, 'new_modes_sheet', targetOrder[0].frame).setDisplaySize(76, 76);
+          var clueText = scene.add.text(32, -12, targetOrder[0].label, {
+            fontFamily: FONT_STACK,
+            fontSize: '24px',
+            fontStyle: 'bold',
+            color: '#0f172a'
+          }).setOrigin(0.5);
+          var clueSub = scene.add.text(32, 18, '어디 숨었을까? (1/5)', {
+            fontFamily: FONT_STACK,
+            fontSize: '15px',
+            fontStyle: 'bold',
+            color: '#d97706'
+          }).setOrigin(0.5);
+          clueWrap.add([clueBg, clueIcon, clueText, clueSub]);
+          scene.modeContainer.add(clueWrap);
+
+          function updateClueCard() {
+            if (currentTargetIdx >= targetOrder.length) return;
+            var t = targetOrder[currentTargetIdx];
+            clueIcon.setFrame(t.frame);
+            clueText.setText(t.label);
+            clueSub.setText('어디 숨었을까? (' + (currentTargetIdx + 1) + '/' + targetOrder.length + ')');
+            scene.tweens.add({
+              targets: clueWrap,
+              scaleX: 1.08,
+              scaleY: 1.08,
+              duration: 180,
+              yoyo: true,
+              ease: 'Back.easeOut'
+            });
+            if (Audio) Audio.speakByKey(t.voice);
+          }
+
+          SPOTS.forEach(function (spot, idx) {
+            var animal = spotAnimals[idx];
+            var wrap = scene.add.container(spot.x, spot.y);
+            var shadow = scene.add.ellipse(0, 56, 128, 28, 0x0f172a, 0.22);
+            var animalSpr = scene.add.sprite(0, 8, 'new_modes_sheet', animal.frame)
+              .setDisplaySize(134, 134)
+              .setScale(0.2)
+              .setAlpha(0);
+            var coverSpr = scene.add.sprite(0, 0, 'new_modes_sheet', spot.coverFrame)
+              .setDisplaySize(160, 160);
+
+            wrap.add([shadow, animalSpr, coverSpr]);
+            scene.modeContainer.add(wrap);
+
+            var solved = false;
+            coverSpr.setInteractive({ useHandCursor: true });
+            coverSpr.on('pointerdown', function (pointer, lx, ly, event) {
+              if (event && event.stopPropagation) event.stopPropagation();
+              if (solved || isChecking || currentTargetIdx >= targetOrder.length) return;
+              isChecking = true;
+              scene.lastInputTime = scene.time.now;
+
+              var target = targetOrder[currentTargetIdx];
+              var isMatch = (animal.frame === target.frame);
+
+              // Peek open!
+              scene.tweens.add({
+                targets: coverSpr,
+                y: -36,
+                alpha: 0.18,
+                duration: 220,
+                ease: 'Back.easeOut'
+              });
+              scene.tweens.add({
+                targets: animalSpr,
+                alpha: 1,
+                scale: 0.56,
+                y: -12,
+                duration: 280,
+                ease: 'Back.easeOut'
+              });
+
+              if (isMatch) {
+                // CORRECT DEDUCTION / MEMORY MATCH!
+                solved = true;
+                currentTargetIdx += 1;
+                if (Audio) {
+                  Audio.playFanfare();
+                  Audio.speakByKey(animal.voice);
+                }
+                if (Types) {
+                  dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: idx % 2 === 0 ? 'lupa' : 'mossi' });
+                }
+                if (scene.spawnStarburst) scene.spawnStarburst(spot.x, spot.y - 20, 12);
+                coverSpr.setVisible(false);
+
+                scene.tweens.add({
+                  targets: animalSpr,
+                  y: -26,
+                  angle: { from: -6, to: 6 },
+                  duration: 420,
+                  yoyo: true,
+                  repeat: -1,
+                  ease: 'Sine.easeInOut'
+                });
+
+                scene.time.delayedCall(520, function () {
+                  isChecking = false;
+                  if (currentTargetIdx >= targetOrder.length) {
+                    if (appState && appState.mode !== 'peekaboo_safari') return;
+                    clueText.setText('모두 찾았어요!');
+                    clueSub.setText('기억력 천재! 최고!');
+                    if (Audio) Audio.cheerPlayerWithReason('우와! 기억해서 동물 친구들을 모두 찾았어요!');
+                    scene.spawnConfettiShower();
+                    scene.time.delayedCall(2600, function () {
+                      if (appState && appState.mode === 'peekaboo_safari') startSafariRound();
+                    });
+                  } else {
+                    updateClueCard();
+                  }
+                });
+              } else {
+                // DIFFERENT ANIMAL: Let child memorize its spot, then hide back!
+                if (Audio) {
+                  Audio.playPop();
+                  Audio.speakByKey(animal.voice);
+                }
+                scene.time.delayedCall(1050, function () {
+                  scene.tweens.add({
+                    targets: animalSpr,
+                    alpha: 0,
+                    scale: 0.2,
+                    y: 8,
+                    duration: 240
+                  });
+                  scene.tweens.add({
+                    targets: coverSpr,
+                    y: 0,
+                    alpha: 1,
+                    duration: 260,
+                    ease: 'Bounce.easeOut',
+                    onComplete: function () {
+                      isChecking = false;
+                    }
+                  });
+                });
+              }
+            });
+          });
+        }
+
+        startSafariRound();
+      },
+
+      // =========================================================================
+      // MODE 7: VROOMY'S COLOR KITCHEN (주문서 보고 순서대로 조립하는 카페 — Logic Assembly)
+      // =========================================================================
+      buildKitchenTreatsMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(220, 274, 740, 274);
+        scene.vroomyContainer.setVisible(false);
+
+        var SCOOPS = [
+          { frame: 9, voice: 'treat_strawberry', name: '딸기' },
+          { frame: 10, voice: 'treat_banana', name: '바나나' },
+          { frame: 11, voice: 'treat_mint', name: '민트' },
+          { frame: 12, voice: 'treat_blueberry', name: '블루베리' },
+          { frame: 13, voice: 'treat_donut', name: '도넛' }
+        ];
+        var TOPPINGS = [
+          { frame: 14, voice: 'treat_cherry', name: '체리' },
+          { frame: 15, voice: 'treat_cookie', name: '별 쿠키' }
+        ];
+        var ALL_TREATS = SCOOPS.concat(TOPPINGS);
+
+        var stackContainer = scene.add.container(480, 360);
+        var coneSpr = scene.add.sprite(0, 32, 'new_modes_sheet', 8).setDisplaySize(126, 126);
+        stackContainer.add(coneSpr);
+        scene.modeContainer.add(stackContainer);
+
+        // Order Recipe Card (Top Center — Logical Sequence Assembly!)
+        var orderWrap = scene.add.container(480, 86);
+        var orderBg = scene.add.rectangle(0, 0, 360, 86, 0xffffff, 0.95).setStrokeStyle(5, 0xf472b6, 1);
+        var orderTitle = scene.add.text(-162, 0, '주문서', {
+          fontFamily: FONT_STACK,
+          fontSize: '18px',
+          fontStyle: 'bold',
+          color: '#db2777'
+        }).setOrigin(0, 0.5);
+        orderWrap.add([orderBg, orderTitle]);
+        scene.modeContainer.add(orderWrap);
+
+        var orderSlotNodes = [];
+        var currentOrder = [];
+        var currentStep = 0;
+        var stackedItems = [];
+        var isFeeding = false;
+        var completedOrders = 0;
+
+        function generateNewOrder() {
+          // Clear previous order UI & cone stack
+          for (var i = 0; i < orderSlotNodes.length; i++) {
+            if (orderSlotNodes[i] && orderSlotNodes[i].active) orderSlotNodes[i].destroy();
+          }
+          orderSlotNodes = [];
+          for (var j = 0; j < stackedItems.length; j++) {
+            if (stackedItems[j] && stackedItems[j].active) stackedItems[j].destroy();
+          }
+          stackedItems = [];
+          currentStep = 0;
+          isFeeding = false;
+          stackContainer.setPosition(480, 360).setScale(1).setAlpha(1);
+
+          // Progressive difficulty: 2 items -> 3 items (2 scoops + 1 topping)
+          var scoopCount = completedOrders === 0 ? 1 : 2;
+          currentOrder = [];
+          for (var s = 0; s < scoopCount; s++) {
+            currentOrder.push(SCOOPS[Phaser.Math.Between(0, SCOOPS.length - 1)]);
+          }
+          currentOrder.push(TOPPINGS[Phaser.Math.Between(0, TOPPINGS.length - 1)]);
+
+          var startX = -50;
+          var gap = 82;
+          currentOrder.forEach(function (item, idx) {
+            var ring = scene.add.circle(startX + idx * gap, 0, 32, 0xfdf2f8, 1)
+              .setStrokeStyle(4, idx === 0 ? 0xf59e0b : 0xfbcfe8, 1);
+            var icon = scene.add.sprite(startX + idx * gap, 0, 'new_modes_sheet', item.frame)
+              .setDisplaySize(54, 54)
+              .setAlpha(idx === 0 ? 1 : 0.45);
+            orderWrap.add([ring, icon]);
+            orderSlotNodes.push(ring, icon);
+          });
+        }
+
+        function highlightOrderStep() {
+          for (var i = 0; i < currentOrder.length; i++) {
+            var ring = orderSlotNodes[i * 2];
+            var icon = orderSlotNodes[i * 2 + 1];
+            if (!ring || !icon) continue;
+            if (i < currentStep) {
+              ring.setStrokeStyle(4, 0x22c55e, 1).setFillStyle(0xdcfce7, 1);
+              icon.setAlpha(1);
+            } else if (i === currentStep) {
+              ring.setStrokeStyle(5, 0xf59e0b, 1).setFillStyle(0xfef9c3, 1);
+              icon.setAlpha(1);
+            } else {
+              ring.setStrokeStyle(3, 0xfbcfe8, 1).setFillStyle(0xfdf2f8, 1);
+              icon.setAlpha(0.45);
+            }
+          }
+        }
+
+        function feedCompletedOrder() {
+          isFeeding = true;
+          completedOrders += 1;
+          var targets = [
+            { x: 220, y: 230, id: 'lupa' },
+            { x: 740, y: 230, id: 'mossi' }
+          ];
+          var pick = targets[completedOrders % targets.length];
+          if (Audio) {
+            Audio.playGiggle();
+            Audio.speakByKey('treat_yummy');
+          }
+          scene.tweens.add({
+            targets: stackContainer,
+            x: pick.x,
+            y: pick.y,
+            scale: 0.45,
+            duration: 440,
+            ease: 'Back.easeIn',
+            onComplete: function () {
+              if (Audio) Audio.playFanfare();
+              if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: pick.id });
+              if (scene.spawnStarburst) scene.spawnStarburst(pick.x, pick.y - 10, 14);
+              scene.spawnConfettiShower();
+              scene.tweens.add({
+                targets: stackContainer,
+                alpha: 0,
+                duration: 240,
+                onComplete: function () {
+                  generateNewOrder();
+                }
+              });
+            }
+          });
+        }
+
+        // Bottom Tray of 7 HD Ingredients
+        var trayStartX = 156;
+        var trayGapX = 108;
+        ALL_TREATS.forEach(function (treat, idx) {
+          var tx = trayStartX + idx * trayGapX;
+          var ty = 468;
+          var btn = scene.add.sprite(tx, ty, 'new_modes_sheet', treat.frame)
+            .setDisplaySize(98, 98)
+            .setInteractive({ useHandCursor: true });
+          scene.modeContainer.add(btn);
+
+          btn.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            if (isFeeding || currentStep >= currentOrder.length) return;
+            scene.lastInputTime = scene.time.now;
+
+            var expected = currentOrder[currentStep];
+            if (treat.frame !== expected.frame) {
+              // Gentle No-Fail Logical Hint: Wobble button & pulse the target order slot!
+              if (Audio) Audio.playPop();
+              scene.tweens.add({
+                targets: btn,
+                angle: { from: -12, to: 12 },
+                duration: 90,
+                yoyo: true,
+                repeat: 1,
+                onComplete: function () { btn.setAngle(0); }
+              });
+              var expectedIcon = orderSlotNodes[currentStep * 2 + 1];
+              if (expectedIcon) {
+                scene.tweens.add({
+                  targets: expectedIcon,
+                  scaleX: 0.32,
+                  scaleY: 0.32,
+                  duration: 160,
+                  yoyo: true,
+                  ease: 'Back.easeOut'
+                });
+              }
+              return;
+            }
+
+            // EXACT MATCH FOR CURRENT ORDER STEP!
+            if (Audio) {
+              Audio.playPop();
+              Audio.speakByKey(treat.voice);
+            }
+            var targetOffsetY = -12 - currentStep * 38;
+            var isTop = (currentStep === currentOrder.length - 1);
+            var scoop = scene.add.sprite(0, targetOffsetY - 60, 'new_modes_sheet', treat.frame)
+              .setDisplaySize(isTop ? 78 : 102, isTop ? 78 : 102);
+            stackContainer.add(scoop);
+            stackedItems.push(scoop);
+
+            scene.tweens.add({
+              targets: scoop,
+              y: targetOffsetY,
+              duration: 280,
+              ease: 'Bounce.easeOut'
+            });
+            if (scene.spawnStarburst) scene.spawnStarburst(480, 360 + targetOffsetY, 8);
+
+            currentStep += 1;
+            highlightOrderStep();
+
+            if (currentStep >= currentOrder.length) {
+              scene.time.delayedCall(480, function () {
+                if (appState && appState.mode === 'kitchen_treats' && !isFeeding) {
+                  feedCompletedOrder();
+                }
+              });
+            }
+          });
+        });
+
+        generateNewOrder();
+      },
+
+      // =========================================================================
+      // MODE 8: CAR ASSEMBLY WORKSHOP (자동차 부품 드래그 조립 — Spatial Assembly)
+      // =========================================================================
+      buildCarAssemblyMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(96, 488, 864, 488);
+
+        var VEHICLES = [
+          { name: '소방차', bodyFrame: 1, topFrame: 15, voice: 'fire_truck' },
+          { name: '경찰차', bodyFrame: 2, topFrame: 15, voice: 'police_car' },
+          { name: '덤프트럭', bodyFrame: 3, topFrame: 14, voice: 'dump_truck' },
+          { name: '빨간 부릉이', bodyFrame: 0, topFrame: 15, voice: 'red_car' }
+        ];
+        var roundIdx = 0;
+
+        function startAssemblyRound() {
+          scene.modeContainer.removeAll(true);
+          var veh = VEHICLES[roundIdx % VEHICLES.length];
+          roundIdx += 1;
+
+          // Header banner
+          var headerBg = scene.add.rectangle(480, 66, 360, 48, 0x0f172a, 0.85).setStrokeStyle(3, 0x38bdf8, 1);
+          var headerTxt = scene.add.text(480, 66, veh.name + ' 부품을 제자리에 조립해봐!', {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#e0f2fe'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([headerBg, headerTxt]);
+
+          // Blueprint ghost silhouette in center
+          var blueprint = scene.add.sprite(480, 232, 'cars_sheet', veh.bodyFrame)
+            .setDisplaySize(230, 230)
+            .setTint(0x1e293b)
+            .setAlpha(0.26);
+          scene.modeContainer.add(blueprint);
+
+          var PARTS = [
+            { id: 'body', sheet: 'cars_sheet', frame: veh.bodyFrame, size: 196, targetX: 480, targetY: 224, trayX: 220, trayY: 446 },
+            { id: 'wheelL', sheet: 'cars_sheet', frame: 12, size: 84, targetX: 416, targetY: 294, trayX: 392, trayY: 446 },
+            { id: 'wheelR', sheet: 'cars_sheet', frame: 12, size: 84, targetX: 544, targetY: 294, trayX: 564, trayY: 446 },
+            { id: 'top', sheet: 'cars_sheet', frame: veh.topFrame, size: 78, targetX: 480, targetY: 142, trayX: 736, trayY: 446 }
+          ];
+
+          var placedCount = 0;
+          var assembledGroup = [];
+
+          PARTS.forEach(function (part) {
+            // Target dashed slot ring
+            var slotRing = scene.add.circle(part.targetX, part.targetY, part.id === 'body' ? 58 : 34, 0x38bdf8, 0.16)
+              .setStrokeStyle(4, 0x38bdf8, 0.9);
+            scene.modeContainer.add(slotRing);
+
+            var spr = scene.add.sprite(part.trayX, part.trayY, part.sheet, part.frame)
+              .setDisplaySize(part.id === 'body' ? 120 : part.size, part.id === 'body' ? 120 : part.size)
+              .setInteractive({ draggable: true, useHandCursor: true });
+            scene.input.setDraggable(spr);
+            scene.modeContainer.add(spr);
+
+            var snapped = false;
+            spr.on('drag', function (pointer, dragX, dragY) {
+              if (snapped) return;
+              spr.setPosition(dragX, dragY).setDepth(60);
+            });
+            spr.on('dragend', function () {
+              if (snapped) return;
+              var dist = Phaser.Math.Distance.Between(spr.x, spr.y, part.targetX, part.targetY);
+              if (dist <= 95) {
+                snapped = true;
+                placedCount += 1;
+                spr.disableInteractive();
+                spr.setDisplaySize(part.size, part.size);
+                scene.tweens.add({
+                  targets: spr,
+                  x: part.targetX,
+                  y: part.targetY,
+                  duration: 180,
+                  ease: 'Back.easeOut'
+                });
+                slotRing.setStrokeStyle(4, 0x22c55e, 1).setFillStyle(0x22c55e, 0.12);
+                assembledGroup.push(spr);
+                if (Audio) {
+                  Audio.playMagneticSnap();
+                  Audio.speakByKey('logic_snap');
+                }
+                if (scene.spawnStarburst) scene.spawnStarburst(part.targetX, part.targetY, 10);
+
+                if (placedCount >= PARTS.length) {
+                  blueprint.setVisible(false);
+                  if (Audio) {
+                    Audio.playVroom();
+                    Audio.playFanfare();
+                    Audio.speakByKey(veh.voice);
+                  }
+                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' });
+                  scene.spawnConfettiShower();
+                  // Drive assembled car off to the right!
+                  scene.time.delayedCall(650, function () {
+                    scene.tweens.add({
+                      targets: assembledGroup,
+                      x: '+=520',
+                      duration: 850,
+                      ease: 'Cubic.easeIn',
+                      onComplete: function () {
+                        if (appState && appState.mode === 'car_assembly') startAssemblyRound();
+                      }
+                    });
+                  });
+                }
+              } else {
+                // Return gently to tray
+                scene.tweens.add({
+                  targets: spr,
+                  x: part.trayX,
+                  y: part.trayY,
+                  duration: 240,
+                  ease: 'Back.easeOut'
+                });
+              }
+            });
+          });
+        }
+
+        startAssemblyRound();
+      },
+
+      // =========================================================================
+      // MODE 9: 4-PIECE PICTURE PUZZLE (2x2 그림 퍼즐 — Spatial Jigsaw Logic)
+      // =========================================================================
+      buildPicturePuzzleMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(92, 488, 868, 488);
+
+        var PUZZLES = [
+          { key: 'lupa_clean', label: '핑크 루파 퍼즐' },
+          { key: 'mossi_clean', label: '강아지 모시 퍼즐' }
+        ];
+        var puzzleIdx = 0;
+
+        function startPuzzleRound() {
+          scene.modeContainer.removeAll(true);
+          var puz = PUZZLES[puzzleIdx % PUZZLES.length];
+          puzzleIdx += 1;
+
+          var headerBg = scene.add.rectangle(480, 58, 340, 44, 0x0f172a, 0.84).setStrokeStyle(3, 0xa855f7, 1);
+          var headerTxt = scene.add.text(480, 58, puz.label + ' 4조각을 맞춰봐!', {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#f3e8ff'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([headerBg, headerTxt]);
+
+          var boardX = 480;
+          var boardY = 238;
+          var cell = 112;
+
+          // Board background & faint guide
+          var boardBg = scene.add.rectangle(boardX, boardY, cell * 2 + 12, cell * 2 + 12, 0xffffff, 0.92).setStrokeStyle(5, 0xa855f7, 1);
+          var guideImg = scene.add.image(boardX, boardY, puz.key).setDisplaySize(cell * 2, cell * 2).setAlpha(0.18);
+          scene.modeContainer.add([boardBg, guideImg]);
+
+          var tex = scene.textures.get(puz.key).getSourceImage();
+          var halfW = Math.floor(tex.width / 2);
+          var halfH = Math.floor(tex.height / 2);
+
+          var trayPositions = [
+            { x: 210, y: 444 },
+            { x: 390, y: 444 },
+            { x: 570, y: 444 },
+            { x: 750, y: 444 }
+          ].sort(function () { return Math.random() - 0.5; });
+
+          var solvedCount = 0;
+          for (var q = 0; q < 4; q++) {
+            (function (quadIdx) {
+              var col = quadIdx % 2;
+              var row = Math.floor(quadIdx / 2);
+              var targetX = boardX - cell / 2 + col * cell;
+              var targetY = boardY - cell / 2 + row * cell;
+
+              var slotBorder = scene.add.rectangle(targetX, targetY, cell, cell, 0xf3e8ff, 0.15).setStrokeStyle(2, 0xc084fc, 0.8);
+              scene.modeContainer.add(slotBorder);
+
+              var pieceKey = 'puz_' + puz.key + '_' + quadIdx;
+              if (!scene.textures.exists(pieceKey)) {
+                var cTex = scene.textures.createCanvas(pieceKey, halfW, halfH);
+                cTex.getContext().drawImage(tex, col * halfW, row * halfH, halfW, halfH, 0, 0, halfW, halfH);
+                cTex.refresh();
+              }
+
+              var home = trayPositions[quadIdx];
+              var piece = scene.add.image(home.x, home.y, pieceKey)
+                .setDisplaySize(cell - 8, cell - 8)
+                .setInteractive({ draggable: true, useHandCursor: true });
+              scene.input.setDraggable(piece);
+              scene.modeContainer.add(piece);
+
+              var snapped = false;
+              piece.on('drag', function (p, dx, dy) {
+                if (snapped) return;
+                piece.setPosition(dx, dy).setDepth(60);
+              });
+              piece.on('dragend', function () {
+                if (snapped) return;
+                var dist = Phaser.Math.Distance.Between(piece.x, piece.y, targetX, targetY);
+                if (dist <= 85) {
+                  snapped = true;
+                  solvedCount += 1;
+                  piece.disableInteractive();
+                  piece.setDisplaySize(cell, cell);
+                  scene.tweens.add({ targets: piece, x: targetX, y: targetY, duration: 180, ease: 'Back.easeOut' });
+                  if (Audio) {
+                    Audio.playMagneticSnap();
+                    Audio.speakByKey('logic_snap');
+                  }
+                  if (scene.spawnStarburst) scene.spawnStarburst(targetX, targetY, 8);
+
+                  if (solvedCount >= 4) {
+                    if (Audio) {
+                      Audio.playFanfare();
+                      Audio.cheerPlayerWithReason('우와! 4조각 그림 퍼즐을 완벽하게 맞췄어요!');
+                    }
+                    if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: puz.key === 'lupa_clean' ? 'lupa' : 'mossi' });
+                    scene.spawnConfettiShower();
+                    scene.time.delayedCall(2200, function () {
+                      if (appState && appState.mode === 'picture_puzzle') startPuzzleRound();
+                    });
+                  }
+                } else {
+                  scene.tweens.add({ targets: piece, x: home.x, y: home.y, duration: 220, ease: 'Back.easeOut' });
+                }
+              });
+            })(q);
+          }
+        }
+
+        startPuzzleRound();
+      },
+
+      // =========================================================================
+      // MODE 10: COLOR SORTING BASKETS (색깔 분류 바구니 — Montessori Classification)
+      // =========================================================================
+      buildColorSortMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(88, 488, 872, 488);
+
+        var BASKETS = [
+          { color: 'red', label: '빨강 바구니', hex: 0xef4444, x: 240, y: 428 },
+          { color: 'yellow', label: '노랑 바구니', hex: 0xfacc15, x: 480, y: 428 },
+          { color: 'blue', label: '파랑 바구니', hex: 0x3b82f6, x: 720, y: 428 }
+        ];
+
+        var ITEMS = [
+          { color: 'red', sheet: 'cars_sheet', frame: 1, voice: 'color_red' },
+          { color: 'red', sheet: 'cars_sheet', frame: 9, voice: 'color_red' },
+          { color: 'red', sheet: 'new_modes_sheet', frame: 14, voice: 'color_red' },
+          { color: 'yellow', sheet: 'cars_sheet', frame: 10, voice: 'color_yellow' },
+          { color: 'yellow', sheet: 'new_modes_sheet', frame: 4, voice: 'color_yellow' },
+          { color: 'yellow', sheet: 'new_modes_sheet', frame: 15, voice: 'color_yellow' },
+          { color: 'blue', sheet: 'cars_sheet', frame: 2, voice: 'color_blue' },
+          { color: 'blue', sheet: 'new_modes_sheet', frame: 1, voice: 'color_blue' },
+          { color: 'blue', sheet: 'new_modes_sheet', frame: 12, voice: 'color_blue' }
+        ];
+
+        function startSortRound() {
+          scene.modeContainer.removeAll(true);
+          var headerBg = scene.add.rectangle(480, 62, 360, 46, 0x0f172a, 0.84).setStrokeStyle(3, 0xfbbf24, 1);
+          var headerTxt = scene.add.text(480, 62, '같은 색깔 바구니에 쏙 넣어봐!', {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#fef08a'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([headerBg, headerTxt]);
+
+          BASKETS.forEach(function (b) {
+            var box = scene.add.rectangle(b.x, b.y, 176, 112, b.hex, 0.92).setStrokeStyle(5, 0xffffff, 1);
+            var lbl = scene.add.text(b.x, b.y + 32, b.label, {
+              fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#ffffff', stroke: '#0f172a', strokeThickness: 4
+            }).setOrigin(0.5);
+            scene.modeContainer.add([box, lbl]);
+          });
+
+          var roundItems = ITEMS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5);
+          var sortedCount = 0;
+
+          roundItems.forEach(function (it, idx) {
+            var homeX = 200 + idx * 140;
+            var homeY = 216;
+            var spr = scene.add.sprite(homeX, homeY, it.sheet, it.frame)
+              .setDisplaySize(108, 108)
+              .setInteractive({ draggable: true, useHandCursor: true });
+            scene.input.setDraggable(spr);
+            scene.modeContainer.add(spr);
+
+            var done = false;
+            spr.on('drag', function (p, dx, dy) {
+              if (done) return;
+              spr.setPosition(dx, dy).setDepth(60);
+            });
+            spr.on('dragend', function () {
+              if (done) return;
+              var matchedBasket = null;
+              for (var k = 0; k < BASKETS.length; k++) {
+                if (Phaser.Math.Distance.Between(spr.x, spr.y, BASKETS[k].x, BASKETS[k].y) <= 105) {
+                  matchedBasket = BASKETS[k];
+                  break;
+                }
+              }
+              if (matchedBasket && matchedBasket.color === it.color) {
+                done = true;
+                sortedCount += 1;
+                spr.disableInteractive();
+                if (Audio) {
+                  Audio.playMagneticSnap();
+                  Audio.speakByKey('logic_sort');
+                }
+                if (scene.spawnStarburst) scene.spawnStarburst(matchedBasket.x, matchedBasket.y - 20, 10);
+                scene.tweens.add({
+                  targets: spr,
+                  x: matchedBasket.x,
+                  y: matchedBasket.y - 16,
+                  scale: 0.35,
+                  alpha: 0,
+                  duration: 260,
+                  onComplete: function () { spr.destroy(); }
+                });
+                if (sortedCount >= roundItems.length) {
+                  if (Audio) {
+                    Audio.playFanfare();
+                    Audio.cheerPlayerWithReason('우와! 색깔 분류를 완벽하게 해냈어요!');
+                  }
+                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' });
+                  scene.spawnConfettiShower();
+                  scene.time.delayedCall(2000, function () {
+                    if (appState && appState.mode === 'color_sort') startSortRound();
+                  });
+                }
+              } else {
+                if (Audio) Audio.playPop();
+                scene.tweens.add({ targets: spr, x: homeX, y: homeY, duration: 240, ease: 'Back.easeOut' });
+              }
+            });
+          });
+        }
+
+        startSortRound();
+      },
+
+      // =========================================================================
+      // MODE 11: SIZE SERIATION (작은것 → 중간 → 큰것 줄세우기 — Math Seriation)
+      // =========================================================================
+      buildSizeOrderMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(88, 488, 872, 488);
+
+        var SUBJECTS = [
+          { sheet: 'new_modes_sheet', frame: 1, name: '코끼리' },
+          { sheet: 'new_modes_sheet', frame: 3, name: '공룡' },
+          { sheet: 'cars_sheet', frame: 0, name: '부릉이' },
+          { sheet: 'new_modes_sheet', frame: 5, name: '판다' }
+        ];
+        var sIdx = 0;
+
+        function startSizeRound() {
+          scene.modeContainer.removeAll(true);
+          var subj = SUBJECTS[sIdx % SUBJECTS.length];
+          sIdx += 1;
+
+          var headerBg = scene.add.rectangle(480, 62, 390, 46, 0x0f172a, 0.84).setStrokeStyle(3, 0x22c55e, 1);
+          var headerTxt = scene.add.text(480, 62, subj.name + '를 작은 순서대로 줄세워봐!', {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#dcfce7'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([headerBg, headerTxt]);
+
+          var SLOTS = [
+            { rank: 0, label: '1. 작아요', x: 260, y: 274, size: 74, pedH: 40 },
+            { rank: 1, label: '2. 중간이에요', x: 480, y: 254, size: 112, pedH: 60 },
+            { rank: 2, label: '3. 커요!', x: 700, y: 230, size: 152, pedH: 84 }
+          ];
+
+          SLOTS.forEach(function (sl) {
+            var ped = scene.add.rectangle(sl.x, 338 - sl.pedH / 2, 146, sl.pedH, 0x10b981, 0.88).setStrokeStyle(4, 0xffffff, 1);
+            var lbl = scene.add.text(sl.x, 338 - sl.pedH / 2, sl.label, {
+              fontFamily: FONT_STACK, fontSize: '16px', fontStyle: 'bold', color: '#ffffff'
+            }).setOrigin(0.5);
+            scene.modeContainer.add([ped, lbl]);
+          });
+
+          var shuffledOrder = [0, 1, 2].sort(function () { return Math.random() - 0.5; });
+          var placed = 0;
+
+          shuffledOrder.forEach(function (rank, posIdx) {
+            var slot = SLOTS[rank];
+            var homeX = 260 + posIdx * 220;
+            var homeY = 446;
+            var spr = scene.add.sprite(homeX, homeY, subj.sheet, subj.frame)
+              .setDisplaySize(slot.size, slot.size)
+              .setInteractive({ draggable: true, useHandCursor: true });
+            scene.input.setDraggable(spr);
+            scene.modeContainer.add(spr);
+
+            var done = false;
+            spr.on('drag', function (p, dx, dy) {
+              if (done) return;
+              spr.setPosition(dx, dy).setDepth(60);
+            });
+            spr.on('dragend', function () {
+              if (done) return;
+              var dist = Phaser.Math.Distance.Between(spr.x, spr.y, slot.x, slot.y);
+              if (dist <= 95) {
+                done = true;
+                placed += 1;
+                spr.disableInteractive();
+                scene.tweens.add({ targets: spr, x: slot.x, y: slot.y, duration: 180, ease: 'Back.easeOut' });
+                if (Audio) {
+                  Audio.playMagneticSnap();
+                  Audio.speakByKey('logic_size');
+                }
+                if (scene.spawnStarburst) scene.spawnStarburst(slot.x, slot.y, 10);
+                if (placed >= 3) {
+                  if (Audio) {
+                    Audio.playFanfare();
+                    Audio.cheerPlayerWithReason('우와! 작은 것부터 큰 순서대로 딱 맞췄어요!');
+                  }
+                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' });
+                  scene.spawnConfettiShower();
+                  scene.time.delayedCall(2200, function () {
+                    if (appState && appState.mode === 'size_order') startSizeRound();
+                  });
+                }
+              } else {
+                if (Audio) Audio.playPop();
+                scene.tweens.add({ targets: spr, x: homeX, y: homeY, duration: 220, ease: 'Back.easeOut' });
+              }
+            });
+          });
+        }
+
+        startSizeRound();
+      },
+
+      // =========================================================================
+      // MODE 12: MEMORY PAIR FLIP CARDS (짝꿍 카드 뒤집기 — Working Memory)
+      // =========================================================================
+      buildMemoryCardsMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(88, 488, 872, 488);
+
+        var POOL = [
+          { frame: 0, voice: 'peek_lion' },
+          { frame: 1, voice: 'peek_elephant' },
+          { frame: 2, voice: 'peek_bunny' },
+          { frame: 3, voice: 'peek_dino' },
+          { frame: 4, voice: 'peek_duck' },
+          { frame: 5, voice: 'peek_panda' }
+        ];
+
+        function startMemoryRound() {
+          scene.modeContainer.removeAll(true);
+          var headerBg = scene.add.rectangle(480, 62, 360, 46, 0x0f172a, 0.84).setStrokeStyle(3, 0xf472b6, 1);
+          var headerTxt = scene.add.text(480, 62, '똑같은 짝꿍 카드 2장을 찾아봐!', {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#fce7f3'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([headerBg, headerTxt]);
+
+          var chosen = POOL.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+          var deck = chosen.concat(chosen).sort(function () { return Math.random() - 0.5; });
+
+          var openCards = [];
+          var lockBoard = false;
+          var matchedPairs = 0;
+
+          deck.forEach(function (cardData, idx) {
+            var col = idx % 3;
+            var row = Math.floor(idx / 3);
+            var cx = 290 + col * 190;
+            var cy = 200 + row * 176;
+
+            var cardWrap = scene.add.container(cx, cy);
+            var backBg = scene.add.rectangle(0, 0, 148, 148, 0xec4899, 1).setStrokeStyle(5, 0xffffff, 1);
+            var backMark = scene.add.text(0, 0, '?', {
+              fontFamily: FONT_STACK, fontSize: '58px', fontStyle: 'bold', color: '#ffffff'
+            }).setOrigin(0.5);
+            var frontBg = scene.add.rectangle(0, 0, 148, 148, 0xffffff, 1).setStrokeStyle(5, 0xfbbf24, 1).setVisible(false);
+            var frontSpr = scene.add.sprite(0, 0, 'new_modes_sheet', cardData.frame).setDisplaySize(116, 116).setVisible(false);
+
+            cardWrap.add([backBg, backMark, frontBg, frontSpr]);
+            scene.modeContainer.add(cardWrap);
+
+            var cardObj = {
+              data: cardData,
+              wrap: cardWrap,
+              backBg: backBg,
+              backMark: backMark,
+              frontBg: frontBg,
+              frontSpr: frontSpr,
+              isOpen: false,
+              isMatched: false
+            };
+
+            backBg.setInteractive({ useHandCursor: true });
+            backBg.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (lockBoard || cardObj.isOpen || cardObj.isMatched) return;
+
+              cardObj.isOpen = true;
+              backBg.setVisible(false);
+              backMark.setVisible(false);
+              frontBg.setVisible(true);
+              frontSpr.setVisible(true);
+              if (Audio) Audio.playPop();
+
+              openCards.push(cardObj);
+              if (openCards.length === 2) {
+                lockBoard = true;
+                var c1 = openCards[0];
+                var c2 = openCards[1];
+                if (c1.data.frame === c2.data.frame) {
+                  c1.isMatched = true;
+                  c2.isMatched = true;
+                  matchedPairs += 1;
+                  c1.frontBg.setStrokeStyle(5, 0x22c55e, 1);
+                  c2.frontBg.setStrokeStyle(5, 0x22c55e, 1);
+                  if (Audio) {
+                    Audio.playMagneticSnap();
+                    Audio.speakByKey('logic_pair');
+                  }
+                  if (scene.spawnStarburst) {
+                    scene.spawnStarburst(c1.wrap.x, c1.wrap.y, 10);
+                    scene.spawnStarburst(c2.wrap.x, c2.wrap.y, 10);
+                  }
+                  openCards = [];
+                  lockBoard = false;
+
+                  if (matchedPairs >= 3) {
+                    if (Audio) {
+                      Audio.playFanfare();
+                      Audio.cheerPlayerWithReason('우와! 모든 짝꿍 카드를 다 찾았어요!');
+                    }
+                    if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' });
+                    scene.spawnConfettiShower();
+                    scene.time.delayedCall(2200, function () {
+                      if (appState && appState.mode === 'memory_cards') startMemoryRound();
+                    });
+                  }
+                } else {
+                  scene.time.delayedCall(900, function () {
+                    [c1, c2].forEach(function (c) {
+                      c.isOpen = false;
+                      c.frontBg.setVisible(false);
+                      c.frontSpr.setVisible(false);
+                      c.backBg.setVisible(true);
+                      c.backMark.setVisible(true);
+                    });
+                    openCards = [];
+                    lockBoard = false;
+                  });
+                }
+              }
+            });
+          });
+        }
+
+        startMemoryRound();
       },
 
       // =========================================================================
@@ -1814,6 +2872,48 @@
         var Types = getTypes();
 
         scene.setCharacterAnchors(LUPA_HOME_POS.x, LUPA_HOME_POS.y, MOSSI_HOME_POS.x, MOSSI_HOME_POS.y);
+
+        // Town Drive Mission Progress HUD (Clear Goal & Turbo Victory Lap!)
+        var missionWrap = scene.add.container(480, 62);
+        var missionBg = scene.add.rectangle(0, 0, 310, 46, 0x0f172a, 0.82).setStrokeStyle(3, 0xfbbf24, 1);
+        var missionTxt = scene.add.text(0, 0, '미션: 도로 보물 모으기 (0 / 6)', {
+          fontFamily: FONT_STACK,
+          fontSize: '18px',
+          fontStyle: 'bold',
+          color: '#fef08a'
+        }).setOrigin(0.5);
+        missionWrap.add([missionBg, missionTxt]);
+        scene.modeContainer.add(missionWrap);
+
+        var lastCollected = -1;
+        scene.time.addEvent({
+          delay: 350,
+          loop: true,
+          callback: function () {
+            if (!appState || appState.mode !== 'town_hub' || !scene.townCollectibles || !missionTxt || !missionTxt.active) return;
+            var collected = 0;
+            for (var c = 0; c < scene.townCollectibles.length; c++) {
+              if (!scene.townCollectibles[c].active) collected += 1;
+            }
+            if (collected !== lastCollected) {
+              lastCollected = collected;
+              missionTxt.setText('미션: 도로 보물 모으기 (' + collected + ' / ' + scene.townCollectibles.length + ')');
+              if (collected >= scene.townCollectibles.length && scene.townCollectibles.length > 0) {
+                missionTxt.setText('터보 완주 성공! 새 보물 출발!');
+                if (Audio) {
+                  Audio.playBoosterZoom();
+                  Audio.cheerPlayerWithReason('우와! 도로 보물을 모두 모았어요! 터보 출발!');
+                }
+                scene.spawnConfettiShower();
+                scene.time.delayedCall(2200, function () {
+                  if (appState && appState.mode === 'town_hub') {
+                    scene.renderActiveMode('town_hub');
+                  }
+                });
+              }
+            }
+          }
+        });
 
         // Animated Portal Badges on Car Wash Arch & Fruit Fuel Stand
         var washPortal = scene.add.container(168, 178);

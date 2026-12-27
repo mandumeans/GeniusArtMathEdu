@@ -16,7 +16,14 @@
     ART_CARWASH: 'art_carwash',
     MATH_FUEL: 'math_fuel',
     MATH_BRIDGE: 'math_bridge',
-    ART_XYLOPHONE: 'art_xylophone'
+    ART_XYLOPHONE: 'art_xylophone',
+    PEEKABOO_SAFARI: 'peekaboo_safari',
+    KITCHEN_TREATS: 'kitchen_treats',
+    CAR_ASSEMBLY: 'car_assembly',
+    PICTURE_PUZZLE: 'picture_puzzle',
+    COLOR_SORT: 'color_sort',
+    SIZE_ORDER: 'size_order',
+    MEMORY_CARDS: 'memory_cards'
   });
 
   var MODE_LIST = Object.freeze([
@@ -24,7 +31,14 @@
     MODES.ART_CARWASH,
     MODES.MATH_FUEL,
     MODES.MATH_BRIDGE,
-    MODES.ART_XYLOPHONE
+    MODES.ART_XYLOPHONE,
+    MODES.PEEKABOO_SAFARI,
+    MODES.KITCHEN_TREATS,
+    MODES.CAR_ASSEMBLY,
+    MODES.PICTURE_PUZZLE,
+    MODES.COLOR_SORT,
+    MODES.SIZE_ORDER,
+    MODES.MEMORY_CARDS
   ]);
 
   var CHARACTER_IDS = Object.freeze(['lupa', 'mossi', 'vroomy']);

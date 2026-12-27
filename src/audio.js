@@ -64,7 +64,30 @@
     phonics_W: { en: 'W! Wheel!', ko: '더블유! 데구르르 바퀴!' },
     phonics_X: { en: 'X! Xylophone!', ko: '엑스! 딩동댕 실로폰!' },
     phonics_Y: { en: 'Y! Yellow Duck!', ko: '와이! 꽥꽥 노란 오리!' },
-    phonics_Z: { en: 'Z! Zoom!', ko: '지! 슈웅 터보 출발!' }
+    phonics_Z: { en: 'Z! Zoom!', ko: '지! 슈웅 터보 출발!' },
+    sun_hello: { en: 'Sun! Bright Sun!', ko: '반짝반짝 해님 안녕!' },
+    cloud_bubbles: { en: 'Cloud! Pop Bubbles!', ko: '몽글몽글 구름 비눗방울!' },
+    traffic_go: { en: 'Green Light! Go!', ko: '초록불! 출발 부릉부릉!' },
+    traffic_stop: { en: 'Red Light! Stop!', ko: '빨간불! 잠깐 멈춰요!' },
+    tree_fruit: { en: 'Tree! Yummy Apple!', ko: '나무에서 사과가 뚝뚝!' },
+    peek_lion: { en: 'Peek-a-boo! Baby Lion!', ko: '까꿍! 아기 사자 어흥!' },
+    peek_elephant: { en: 'Peek-a-boo! Elephant!', ko: '까꿍! 코끼리 뿌우!' },
+    peek_bunny: { en: 'Peek-a-boo! Pink Bunny!', ko: '까꿍! 깡충깡충 토끼!' },
+    peek_dino: { en: 'Peek-a-boo! Dinosaur!', ko: '까꿍! 귀여운 아기 공룡!' },
+    peek_duck: { en: 'Peek-a-boo! Yellow Duck!', ko: '까꿍! 꽥꽥 아기 오리!' },
+    peek_panda: { en: 'Peek-a-boo! Panda!', ko: '까꿍! 동글동글 판다!' },
+    treat_strawberry: { en: 'Strawberry Ice Cream!', ko: '달콤한 딸기 아이스크림!' },
+    treat_banana: { en: 'Banana Ice Cream!', ko: '노란 바나나 아이스크림!' },
+    treat_mint: { en: 'Mint Ice Cream!', ko: '시원한 민트 아이스크림!' },
+    treat_blueberry: { en: 'Blueberry Ice Cream!', ko: '상큼한 블루베리 아이스크림!' },
+    treat_donut: { en: 'Pink Donut!', ko: '동글동글 핑크 도넛!' },
+    treat_cherry: { en: 'Cherry on top!', ko: '반짝 체리 쏙!' },
+    treat_cookie: { en: 'Star Cookie!', ko: '바삭바삭 별 쿠키!' },
+    treat_yummy: { en: 'Yummy! Delicious!', ko: '냠냠! 정말 맛있어!' },
+    logic_snap: { en: 'Great fit!', ko: '딱 맞았어요! 최고!' },
+    logic_sort: { en: 'Nice sorting!', ko: '색깔을 딱 맞췄어요!' },
+    logic_size: { en: 'Perfect order!', ko: '크기 순서가 딱 맞아요!' },
+    logic_pair: { en: 'You found a pair!', ko: '짝꿍을 찾았어요!' }
   };
 
   var ctx = null;
@@ -72,6 +95,7 @@
   var muted = false;
   var bgmTimer = null;
   var bgmStep = 0;
+  var currentBgmMode = 'town_hub';
   var speechDuckUntil = 0;
   var lastSpeakTimestamp = 0;
   var playerName = '';
@@ -336,31 +360,113 @@
     playFanfare();
   }
 
+  function playSunChime() {
+    var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    for (var i = 0; i < notes.length; i++) {
+      playWarmMarimba(notes[i], i * 0.06, 0.16, 0.24);
+    }
+  }
+
+  function playCloudRain() {
+    var drops = [880, 987.77, 783.99, 1174.66, 1046.5];
+    for (var i = 0; i < drops.length; i++) {
+      playTone(drops[i], 'sine', 0.09, i * 0.055, 0.12, drops[i] * 1.18);
+    }
+  }
+
+  function playTrafficDing(isGreen) {
+    if (isGreen) {
+      playWarmMarimba(659.25, 0, 0.2, 0.16);
+      playWarmMarimba(880.0, 0.11, 0.22, 0.26);
+    } else {
+      playWarmMarimba(493.88, 0, 0.18, 0.18);
+      playWarmMarimba(392.0, 0.12, 0.18, 0.24);
+    }
+  }
+
+  function playFruitPluck() {
+    playTone(340, 'triangle', 0.12, 0, 0.18, 620);
+    playWarmMarimba(659.25, 0.07, 0.16, 0.18);
+  }
+
+  var BGM_PATTERNS = {
+    town_hub: [
+      { mel: 523.25, bass: 130.81 }, { mel: 659.25, bass: 0 },
+      { mel: 783.99, bass: 196.00 }, { mel: 659.25, bass: 0 },
+      { mel: 698.46, bass: 174.61 }, { mel: 587.33, bass: 0 },
+      { mel: 659.25, bass: 196.00 }, { mel: 523.25, bass: 0 },
+      { mel: 587.33, bass: 146.83 }, { mel: 698.46, bass: 0 },
+      { mel: 659.25, bass: 164.81 }, { mel: 523.25, bass: 0 },
+      { mel: 587.33, bass: 196.00 }, { mel: 493.88, bass: 0 },
+      { mel: 523.25, bass: 130.81 }, { mel: 0, bass: 0 }
+    ],
+    art_carwash: [
+      { mel: 587.33, bass: 146.83 }, { mel: 739.99, bass: 0 },
+      { mel: 880.00, bass: 220.00 }, { mel: 739.99, bass: 0 },
+      { mel: 783.99, bass: 196.00 }, { mel: 659.25, bass: 0 },
+      { mel: 739.99, bass: 146.83 }, { mel: 587.33, bass: 0 },
+      { mel: 659.25, bass: 164.81 }, { mel: 783.99, bass: 0 },
+      { mel: 880.00, bass: 220.00 }, { mel: 659.25, bass: 0 },
+      { mel: 739.99, bass: 146.83 }, { mel: 659.25, bass: 0 },
+      { mel: 587.33, bass: 146.83 }, { mel: 0, bass: 0 }
+    ],
+    math_fuel: [
+      { mel: 523.25, bass: 130.81 }, { mel: 587.33, bass: 0 },
+      { mel: 659.25, bass: 164.81 }, { mel: 783.99, bass: 0 },
+      { mel: 880.00, bass: 174.61 }, { mel: 783.99, bass: 0 },
+      { mel: 659.25, bass: 130.81 }, { mel: 523.25, bass: 0 },
+      { mel: 698.46, bass: 174.61 }, { mel: 659.25, bass: 0 },
+      { mel: 587.33, bass: 146.83 }, { mel: 659.25, bass: 0 },
+      { mel: 783.99, bass: 196.00 }, { mel: 659.25, bass: 0 },
+      { mel: 523.25, bass: 130.81 }, { mel: 0, bass: 0 }
+    ],
+    math_bridge: [
+      { mel: 392.00, bass: 130.81 }, { mel: 523.25, bass: 0 },
+      { mel: 659.25, bass: 196.00 }, { mel: 523.25, bass: 0 },
+      { mel: 587.33, bass: 146.83 }, { mel: 698.46, bass: 0 },
+      { mel: 783.99, bass: 196.00 }, { mel: 659.25, bass: 0 },
+      { mel: 523.25, bass: 130.81 }, { mel: 659.25, bass: 0 },
+      { mel: 783.99, bass: 196.00 }, { mel: 880.00, bass: 0 },
+      { mel: 783.99, bass: 196.00 }, { mel: 587.33, bass: 0 },
+      { mel: 523.25, bass: 130.81 }, { mel: 0, bass: 0 }
+    ],
+    art_xylophone: [
+      { mel: 0, bass: 130.81 }, { mel: 0, bass: 0 },
+      { mel: 0, bass: 196.00 }, { mel: 0, bass: 0 },
+      { mel: 0, bass: 174.61 }, { mel: 0, bass: 0 },
+      { mel: 0, bass: 196.00 }, { mel: 0, bass: 0 }
+    ],
+    peekaboo_safari: [
+      { mel: 659.25, bass: 164.81 }, { mel: 783.99, bass: 0 },
+      { mel: 880.00, bass: 220.00 }, { mel: 783.99, bass: 0 },
+      { mel: 659.25, bass: 130.81 }, { mel: 523.25, bass: 0 },
+      { mel: 587.33, bass: 196.00 }, { mel: 659.25, bass: 0 }
+    ],
+    kitchen_treats: [
+      { mel: 523.25, bass: 174.61 }, { mel: 659.25, bass: 0 },
+      { mel: 698.46, bass: 174.61 }, { mel: 880.00, bass: 0 },
+      { mel: 783.99, bass: 196.00 }, { mel: 659.25, bass: 0 },
+      { mel: 587.33, bass: 146.83 }, { mel: 523.25, bass: 0 }
+    ]
+  };
+
+  function setBgmMode(modeId) {
+    if (modeId && BGM_PATTERNS[modeId]) {
+      currentBgmMode = modeId;
+    }
+  }
+
   // Soft Acoustic Music-Box & Pizzicato Bass Loop (Auto-ducks during TTS speech!)
-  function startHappyBgm() {
+  function startHappyBgm(modeId) {
+    if (modeId && BGM_PATTERNS[modeId]) {
+      currentBgmMode = modeId;
+    }
     if (bgmTimer || muted || typeof window === 'undefined') return;
-    var chordProg = [
-      { mel: 523.25, bass: 130.81 },
-      { mel: 659.25, bass: 0 },
-      { mel: 783.99, bass: 196.00 },
-      { mel: 659.25, bass: 0 },
-      { mel: 698.46, bass: 174.61 },
-      { mel: 587.33, bass: 0 },
-      { mel: 659.25, bass: 196.00 },
-      { mel: 523.25, bass: 0 },
-      { mel: 587.33, bass: 146.83 },
-      { mel: 698.46, bass: 0 },
-      { mel: 659.25, bass: 164.81 },
-      { mel: 523.25, bass: 0 },
-      { mel: 587.33, bass: 196.00 },
-      { mel: 493.88, bass: 0 },
-      { mel: 523.25, bass: 130.81 },
-      { mel: 0, bass: 0 }
-    ];
     bgmTimer = window.setInterval(function () {
       if (muted) return;
       var nowMs = Date.now();
       var isDucked = nowMs < speechDuckUntil;
+      var chordProg = BGM_PATTERNS[currentBgmMode] || BGM_PATTERNS.town_hub;
       var step = chordProg[bgmStep % chordProg.length];
       bgmStep += 1;
       var melGain = isDucked ? 0.008 : 0.026;
@@ -371,7 +477,7 @@
       if (step.bass > 0) {
         playTone(step.bass, 'triangle', 0.24, 0, bassGain);
       }
-    }, 360);
+    }, 340);
   }
 
   function stopBgm() {
@@ -520,6 +626,11 @@
     playPhonicsChant: playPhonicsChant,
     playFanfare: playFanfare,
     playBoosterZoom: playBoosterZoom,
+    playSunChime: playSunChime,
+    playCloudRain: playCloudRain,
+    playTrafficDing: playTrafficDing,
+    playFruitPluck: playFruitPluck,
+    setBgmMode: setBgmMode,
     startHappyBgm: startHappyBgm,
     stopBgm: stopBgm,
     toggleMute: toggleMute,
