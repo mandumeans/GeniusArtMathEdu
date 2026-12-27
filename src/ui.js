@@ -2386,9 +2386,9 @@
           var veh = VEHICLES[roundIdx % VEHICLES.length];
           roundIdx += 1;
 
-          // Header banner
-          var headerBg = scene.add.rectangle(480, 66, 360, 48, 0x0f172a, 0.85).setStrokeStyle(3, 0x38bdf8, 1);
-          var headerTxt = scene.add.text(480, 66, veh.name + ' 부품을 제자리에 조립해봐!', {
+          var headerBg = scene.add.rectangle(480, 66, 400, 48, 0x0f172a, 0.85).setStrokeStyle(3, 0x38bdf8, 1);
+          var isFourWheels = (roundIdx > 2);
+          var headerTxt = scene.add.text(480, 66, 'Lv.' + roundIdx + ' ' + veh.name + ' (' + (isFourWheels ? '바퀴 4개 풀조립!' : '부품 조립!') + ')', {
             fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#e0f2fe'
           }).setOrigin(0.5);
           scene.modeContainer.add([headerBg, headerTxt]);
@@ -2400,12 +2400,21 @@
             .setAlpha(0.26);
           scene.modeContainer.add(blueprint);
 
-          var PARTS = [
-            { id: 'body', sheet: 'cars_sheet', frame: veh.bodyFrame, size: 196, targetX: 480, targetY: 224, trayX: 220, trayY: 446 },
-            { id: 'wheelL', sheet: 'cars_sheet', frame: 12, size: 84, targetX: 416, targetY: 294, trayX: 392, trayY: 446 },
-            { id: 'wheelR', sheet: 'cars_sheet', frame: 12, size: 84, targetX: 544, targetY: 294, trayX: 564, trayY: 446 },
-            { id: 'top', sheet: 'cars_sheet', frame: veh.topFrame, size: 78, targetX: 480, targetY: 142, trayX: 736, trayY: 446 }
-          ];
+          var PARTS = isFourWheels
+            ? [
+                { id: 'body', sheet: 'cars_sheet', frame: veh.bodyFrame, size: 196, targetX: 480, targetY: 224, trayX: 160, trayY: 448 },
+                { id: 'wheelFL', sheet: 'cars_sheet', frame: 12, size: 74, targetX: 404, targetY: 288, trayX: 288, trayY: 448 },
+                { id: 'wheelFR', sheet: 'cars_sheet', frame: 12, size: 74, targetX: 448, targetY: 304, trayX: 416, trayY: 448 },
+                { id: 'wheelRL', sheet: 'cars_sheet', frame: 12, size: 74, targetX: 516, targetY: 288, trayX: 544, trayY: 448 },
+                { id: 'wheelRR', sheet: 'cars_sheet', frame: 12, size: 74, targetX: 560, targetY: 304, trayX: 672, trayY: 448 },
+                { id: 'top', sheet: 'cars_sheet', frame: veh.topFrame, size: 76, targetX: 480, targetY: 142, trayX: 800, trayY: 448 }
+              ]
+            : [
+                { id: 'body', sheet: 'cars_sheet', frame: veh.bodyFrame, size: 196, targetX: 480, targetY: 224, trayX: 220, trayY: 446 },
+                { id: 'wheelL', sheet: 'cars_sheet', frame: 12, size: 84, targetX: 416, targetY: 294, trayX: 392, trayY: 446 },
+                { id: 'wheelR', sheet: 'cars_sheet', frame: 12, size: 84, targetX: 544, targetY: 294, trayX: 564, trayY: 446 },
+                { id: 'top', sheet: 'cars_sheet', frame: veh.topFrame, size: 78, targetX: 480, targetY: 142, trayX: 736, trayY: 446 }
+              ];
 
           var placedCount = 0;
           var assembledGroup = [];
