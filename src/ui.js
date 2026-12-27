@@ -778,23 +778,25 @@
                           if (!scene.textures.exists(item.key)) {
                             if (item.sheet) {
                               scene.textures.addSpriteSheet(item.key, exImg, { frameWidth: 256, frameHeight: 256 });
-                              // Hydrate dock buttons with [data-new-frame]
-                              try {
-                                var newSlots = document.querySelectorAll('.mode-icon-slot[data-new-frame]');
-                                for (var n = 0; n < newSlots.length; n++) {
-                                  var fIdx = parseInt(newSlots[n].getAttribute('data-new-frame'), 10);
-                                  if (!isNaN(fIdx)) {
-                                    var c = document.createElement('canvas');
-                                    c.width = 96;
-                                    c.height = 96;
-                                    var g = c.getContext('2d');
-                                    var sx = (fIdx % 4) * 256;
-                                    var sy = Math.floor(fIdx / 4) * 256;
-                                    g.drawImage(exImg, sx, sy, 256, 256, 0, 0, 96, 96);
-                                    newSlots[n].innerHTML = '<img src="' + c.toDataURL('image/png') + '" alt="" />';
+                              // Hydrate dock buttons with [data-new-frame] ONLY from new_modes_sheet!
+                              if (item.key === 'new_modes_sheet') {
+                                try {
+                                  var newSlots = document.querySelectorAll('.mode-icon-slot[data-new-frame]');
+                                  for (var n = 0; n < newSlots.length; n++) {
+                                    var fIdx = parseInt(newSlots[n].getAttribute('data-new-frame'), 10);
+                                    if (!isNaN(fIdx)) {
+                                      var c = document.createElement('canvas');
+                                      c.width = 96;
+                                      c.height = 96;
+                                      var g = c.getContext('2d');
+                                      var sx = (fIdx % 4) * 256;
+                                      var sy = Math.floor(fIdx / 4) * 256;
+                                      g.drawImage(exImg, sx, sy, 256, 256, 0, 0, 96, 96);
+                                      newSlots[n].innerHTML = '<img src="' + c.toDataURL('image/png') + '" alt="" />';
+                                    }
                                   }
-                                }
-                              } catch (e) {}
+                                } catch (e) {}
+                              }
                             } else {
                               scene.textures.addImage(item.key, exImg);
                             }
