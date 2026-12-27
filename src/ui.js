@@ -1051,7 +1051,8 @@
       update: function (time, delta) {
         var isIdleBusy = Boolean(this.isFuelLaunching || this.isSmashingTower || this.isXyloAutoPlaying || this.isBoardingAnim);
         var isModalOpen = Boolean(appState && (appState.stickerBookOpen || appState.parentalReportOpen));
-        if (isIdleBusy || isModalOpen) {
+        var isNewLogicMode = Boolean(appState && ['peekaboo_safari', 'kitchen_treats', 'car_assembly', 'picture_puzzle', 'color_sort', 'size_order', 'memory_cards', 'hangul_play', 'alphabet_play', 'number_play', 'good_habits'].indexOf(appState.mode) !== -1);
+        if (isIdleBusy || isModalOpen || isNewLogicMode) {
           this.lastInputTime = time;
           if (this.guideHandVisible) {
             this.hideFingerHint();
