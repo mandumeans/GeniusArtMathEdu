@@ -2570,7 +2570,14 @@
           trayPositions.sort(function () { return Math.random() - 0.5; });
 
           var solvedCount = 0;
-          var snapDist = gridN === 4 ? 58 : 75;
+          var snapDist = gridN === 4 ? 62 : 78;
+          var slotBorders = [];
+          var hoverHighlight = scene.add.rectangle(boardX, boardY, cell, cell, 0xfef08a, 0.22)
+            .setStrokeStyle(6, 0xf59e0b, 1)
+            .setDepth(55)
+            .setVisible(false);
+          scene.modeContainer.add(hoverHighlight);
+
           for (var q = 0; q < totalPieces; q++) {
             (function (quadIdx) {
               var col = quadIdx % gridN;
@@ -2580,6 +2587,7 @@
 
               var slotBorder = scene.add.rectangle(targetX, targetY, cell, cell, 0xf3e8ff, 0.14).setStrokeStyle(2, 0xc084fc, 0.78);
               scene.modeContainer.add(slotBorder);
+              slotBorders.push({ x: targetX, y: targetY, border: slotBorder });
 
               var pieceKey = 'puz_' + puz.key + '_' + (puz.frame || 0) + '_' + gridN + '_' + quadIdx;
               if (!scene.textures.exists(pieceKey)) {
@@ -2599,15 +2607,29 @@
               piece.on('drag', function (p, dx, dy) {
                 if (snapped) return;
                 piece.setPosition(dx, dy).setDepth(60);
+                // Show bold golden highlight on the nearest board cell!
+                var nearest = null;
+                var minD = 9999;
+                for (var s = 0; s < slotBorders.length; s++) {
+                  var d = Phaser.Math.Distance.Between(dx, dy, slotBorders[s].x, slotBorders[s].y);
+                  if (d < minD) { minD = d; nearest = slotBorders[s]; }
+                }
+                if (nearest && minD <= cell * 0.85) {
+                  hoverHighlight.setPosition(nearest.x, nearest.y).setVisible(true);
+                } else {
+                  hoverHighlight.setVisible(false);
+                }
               });
               piece.on('dragend', function () {
                 if (snapped) return;
+                hoverHighlight.setVisible(false);
                 var dist = Phaser.Math.Distance.Between(piece.x, piece.y, targetX, targetY);
                 if (dist <= snapDist) {
                   snapped = true;
                   solvedCount += 1;
                   piece.disableInteractive();
-                  piece.setDisplaySize(cell, cell);
+                  piece.setDisplaySize(cell, cell).setDepth(40);
+                  slotBorder.setStrokeStyle(3, 0x22c55e, 1);
                   scene.tweens.add({ targets: piece, x: targetX, y: targetY, duration: 150, ease: 'Back.easeOut' });
                   if (Audio) {
                     Audio.playMagneticSnap();
@@ -2628,7 +2650,10 @@
                     });
                   }
                 } else {
-                  scene.tweens.add({ targets: piece, x: home.x, y: home.y, duration: 200, ease: 'Back.easeOut' });
+                  // Keep piece placed right where dropped (clamped inside screen) so child can nudge it easily without re-dragging from the far tray!
+                  var clampedX = Phaser.Math.Clamp(piece.x, 70, 890);
+                  var clampedY = Phaser.Math.Clamp(piece.y, 110, 480);
+                  piece.setPosition(clampedX, clampedY).setDepth(50);
                 }
               });
             })(q);
