@@ -4089,14 +4089,35 @@
             scene.modeContainer.add(promptSpr);
           }
 
-          // On "Stop at Red Light", rotate road 90° so it runs horizontally and drive side-view car cleanly along the road!
+          // On "Stop at Red Light", draw a clean flat horizontal road + crosswalk and drive upright car along it!
           if (q.id === 'traffic_red') {
-            if (typeof promptSpr !== 'undefined' && promptSpr) promptSpr.setAngle(90);
-            var passCar = scene.add.sprite(365, 198, 'cars_sheet', 0).setDisplaySize(86, 86).setFlipX(true);
+            if (typeof promptSpr !== 'undefined' && promptSpr) promptSpr.setVisible(false);
+            var roadG = scene.add.graphics();
+            // Top & bottom light-grey sidewalks
+            roadG.fillStyle(0xe2e8f0, 1);
+            roadG.fillRect(326, 136, 308, 22);
+            roadG.fillRect(326, 238, 308, 22);
+            // Flat horizontal dark asphalt road
+            roadG.fillStyle(0x475569, 1);
+            roadG.fillRect(326, 158, 308, 80);
+            // Yellow dashed lane line
+            roadG.fillStyle(0xfacc15, 1);
+            roadG.fillRect(344, 195, 34, 6);
+            roadG.fillRect(394, 195, 34, 6);
+            roadG.fillRect(532, 195, 34, 6);
+            roadG.fillRect(582, 195, 34, 6);
+            // Clean vertical white crosswalk stripes in center
+            roadG.fillStyle(0xffffff, 0.96);
+            for (var st = 0; st < 4; st++) {
+              roadG.fillRoundedRect(444, 164 + st * 18, 72, 11, 3);
+            }
+            scene.modeContainer.add(roadG);
+
+            var passCar = scene.add.sprite(360, 194, 'cars_sheet', 0).setDisplaySize(84, 84).setFlipX(true);
             scene.modeContainer.add(passCar);
             scene.tweens.add({
               targets: passCar,
-              x: 595,
+              x: 600,
               duration: 1400,
               repeat: -1,
               ease: 'Linear'
