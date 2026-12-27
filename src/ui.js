@@ -763,6 +763,10 @@
                     if (bundle.new_modes_sheet_clean) extraList.push({ key: 'new_modes_sheet', uri: bundle.new_modes_sheet_clean, sheet: true });
                     if (bundle.good_habits_sheet_clean) extraList.push({ key: 'good_habits_sheet', uri: bundle.good_habits_sheet_clean, sheet: true });
                     if (bundle.house_fire_clean) extraList.push({ key: 'house_fire_clean', uri: bundle.house_fire_clean, sheet: false });
+                    if (bundle.paper_sheet_clean) extraList.push({ key: 'paper_sheet_clean', uri: bundle.paper_sheet_clean, sheet: false });
+                    if (bundle.crosswalk_road_clean) extraList.push({ key: 'crosswalk_road_clean', uri: bundle.crosswalk_road_clean, sheet: false });
+                    if (bundle.train_car_clean) extraList.push({ key: 'train_car_clean', uri: bundle.train_car_clean, sheet: false });
+                    if (bundle.finish_arch_clean) extraList.push({ key: 'finish_arch_clean', uri: bundle.finish_arch_clean, sheet: false });
 
                     function finishBoot() {
                       restoreStickerBookPersistence();
@@ -2924,7 +2928,7 @@
           ];
 
           SLOTS.forEach(function (sl) {
-            var ped = scene.add.rectangle(sl.x, 344 - sl.pedH / 2, 152, sl.pedH, 0x10b981, 0.9).setStrokeStyle(4, 0xffffff, 1);
+            var ped = scene.add.rectangle(sl.x, 344 - sl.pedH / 2, 152, sl.pedH, 0xf59e0b, 0.96).setStrokeStyle(5, 0xffffff, 1);
             // Visual Size-Matched Silhouette Guide (Zero-Reading Intuitive UI for 3-Year-Olds!)
             var guideRing = scene.add.circle(sl.x, sl.y, sl.size * 0.54, 0xffffff, 0.25)
               .setStrokeStyle(4, 0xfef08a, 0.95);
@@ -3770,6 +3774,9 @@
           scene.modeContainer.add([headerBg, headerTxt]);
 
           var gapX = seq.length > 4 ? 118 : 148;
+          var carSize = seq.length > 4 ? 116 : 138;
+          var itemSize = seq.length > 4 ? 54 : 66;
+          var winSize = seq.length > 4 ? 50 : 60;
           var startX = 480 - ((seq.length - 1) * gapX) / 2;
           var blankX = 480;
           var blankBox = null;
@@ -3778,20 +3785,26 @@
           seq.forEach(function (tok, idx) {
             var cx = startX + idx * gapX;
             var cy = 224;
-            var carBox = scene.add.rectangle(cx, cy, 102, 102, tok ? 0xffffff : 0xfef9c3, 0.96)
-              .setStrokeStyle(5, tok ? 0x38bdf8 : 0xf59e0b, 1);
-            var wheel1 = scene.add.circle(cx - 28, cy + 56, 13, 0x1e293b, 1);
-            var wheel2 = scene.add.circle(cx + 28, cy + 56, 13, 0x1e293b, 1);
-            scene.modeContainer.add([carBox, wheel1, wheel2]);
+            var carImg = scene.add.image(cx, cy + 6, 'train_car_clean').setDisplaySize(carSize, carSize);
+            scene.modeContainer.add(carImg);
             if (tok) {
-              scene.modeContainer.add(scene.add.sprite(cx, cy, tok.sheet, tok.frame).setDisplaySize(78, 78));
+              scene.modeContainer.add(scene.add.sprite(cx, cy - 2, tok.sheet, tok.frame).setDisplaySize(itemSize, itemSize));
             } else {
               blankX = cx;
-              blankBox = carBox;
-              blankQ = scene.add.text(cx, cy, '?', {
-                fontFamily: FONT_STACK, fontSize: '52px', fontStyle: 'bold', color: '#d97706'
+              blankBox = scene.add.rectangle(cx, cy - 1, winSize, winSize, 0xfef08a, 0.52)
+                .setStrokeStyle(4, 0xf59e0b, 1);
+              scene.tweens.add({
+                targets: blankBox,
+                alpha: 0.22,
+                duration: 560,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut'
+              });
+              blankQ = scene.add.text(cx, cy - 2, '?', {
+                fontFamily: FONT_STACK, fontSize: seq.length > 4 ? '38px' : '46px', fontStyle: 'bold', color: '#d97706'
               }).setOrigin(0.5);
-              scene.modeContainer.add(blankQ);
+              scene.modeContainer.add([blankBox, blankQ]);
             }
           });
 
@@ -3814,9 +3827,12 @@
               if (solved) return;
               if (tok === answer) {
                 solved = true;
-                if (blankBox) blankBox.setFillStyle(0xdcfce7, 1).setStrokeStyle(5, 0x22c55e, 1);
+                if (blankBox) {
+                  scene.tweens.killTweensOf(blankBox);
+                  blankBox.setFillStyle(0xbbf7d0, 0.78).setStrokeStyle(4, 0x22c55e, 1).setAlpha(1);
+                }
                 if (blankQ) blankQ.setVisible(false);
-                scene.modeContainer.add(scene.add.sprite(blankX, 224, tok.sheet, tok.frame).setDisplaySize(78, 78));
+                scene.modeContainer.add(scene.add.sprite(blankX, 222, tok.sheet, tok.frame).setDisplaySize(itemSize, itemSize));
                 if (Audio) {
                   Audio.playFanfare();
                   Audio.speakBilingual('Great pattern!', '정답! 규칙을 완벽하게 찾았어요!', { priority: true });
@@ -4070,56 +4086,25 @@
               ease: 'Sine.easeInOut'
             });
           } else if (q.id === 'recycle_paper') {
-            // Pure folded paper & newspaper (no banana peel!) so recycling is 100% unambiguous!
-            var paperG = scene.add.graphics();
-            paperG.fillStyle(0xf8fafc, 1);
-            paperG.fillRoundedRect(430, 134, 100, 126, 8);
-            paperG.lineStyle(4, 0x64748b, 1);
-            paperG.strokeRoundedRect(430, 134, 100, 126, 8);
-            // Folded top-right corner
-            paperG.fillStyle(0xe2e8f0, 1);
-            paperG.fillTriangle(500, 134, 530, 164, 500, 164);
-            paperG.strokeTriangle(500, 134, 530, 164, 500, 164);
-            // Clean text lines on paper
-            paperG.fillStyle(0x94a3b8, 1);
-            paperG.fillRoundedRect(446, 178, 66, 8, 4);
-            paperG.fillRoundedRect(446, 198, 66, 8, 4);
-            paperG.fillRoundedRect(446, 218, 46, 8, 4);
-            scene.modeContainer.add(paperG);
+            // Pure HD illustrated paper & crumpled ball (unambiguous recycling icon!)
+            var paperImg = scene.add.image(480, 198, 'paper_sheet_clean').setDisplaySize(172, 172);
+            scene.modeContainer.add(paperImg);
           } else {
             var promptSpr = scene.add.sprite(480, 198, q.promptSheet, q.promptFrame).setDisplaySize(166, 166);
             scene.modeContainer.add(promptSpr);
           }
 
-          // On "Stop at Red Light", draw a clean flat horizontal road + crosswalk and drive upright car along it!
+          // On "Stop at Red Light", render HD horizontal crosswalk street and drive upright car smoothly across asphalt!
           if (q.id === 'traffic_red') {
             if (typeof promptSpr !== 'undefined' && promptSpr) promptSpr.setVisible(false);
-            var roadG = scene.add.graphics();
-            // Top & bottom light-grey sidewalks
-            roadG.fillStyle(0xe2e8f0, 1);
-            roadG.fillRect(326, 136, 308, 22);
-            roadG.fillRect(326, 238, 308, 22);
-            // Flat horizontal dark asphalt road
-            roadG.fillStyle(0x475569, 1);
-            roadG.fillRect(326, 158, 308, 80);
-            // Yellow dashed lane line
-            roadG.fillStyle(0xfacc15, 1);
-            roadG.fillRect(344, 195, 34, 6);
-            roadG.fillRect(394, 195, 34, 6);
-            roadG.fillRect(532, 195, 34, 6);
-            roadG.fillRect(582, 195, 34, 6);
-            // Clean vertical white crosswalk stripes in center
-            roadG.fillStyle(0xffffff, 0.96);
-            for (var st = 0; st < 4; st++) {
-              roadG.fillRoundedRect(444, 164 + st * 18, 72, 11, 3);
-            }
-            scene.modeContainer.add(roadG);
+            var roadImg = scene.add.image(480, 198, 'crosswalk_road_clean').setDisplaySize(316, 178);
+            scene.modeContainer.add(roadImg);
 
-            var passCar = scene.add.sprite(360, 194, 'cars_sheet', 0).setDisplaySize(84, 84).setFlipX(true);
+            var passCar = scene.add.sprite(364, 196, 'cars_sheet', 0).setDisplaySize(76, 76).setFlipX(true);
             scene.modeContainer.add(passCar);
             scene.tweens.add({
               targets: passCar,
-              x: 600,
+              x: 596,
               duration: 1400,
               repeat: -1,
               ease: 'Linear'
@@ -4698,17 +4683,10 @@
         var pump = scene.add.sprite(138, 326, 'cars_sheet', 8).setDisplaySize(134, 134);
         scene.modeContainer.add([pumpShadow, hoseGfx, pump]);
 
-        // Right Finish Line: Checkered Arch + Crown Gift Box (`toys_sheet` frame 14)
+        // Right Finish Line: HD Checkered Arch + Crown Gift Box (`toys_sheet` frame 14)
         var goalX = 825;
         var goalY = 338;
-        var archG = scene.add.graphics();
-        archG.fillStyle(0x334155, 1);
-        archG.fillRoundedRect(goalX - 56, goalY - 90, 12, 128, 5);
-        archG.fillRoundedRect(goalX + 44, goalY - 90, 12, 128, 5);
-        for (var ci = 0; ci < 8; ci++) {
-          archG.fillStyle(ci % 2 === 0 ? 0x0f172a : 0xffffff, 1);
-          archG.fillRect(goalX - 56 + ci * 14, goalY - 96, 14, 18);
-        }
+        var finishArch = scene.add.image(goalX, goalY - 12, 'finish_arch_clean').setDisplaySize(172, 158);
         if (!scene.fuelGiftLevel) scene.fuelGiftLevel = 1;
         var gLv = Math.min(scene.fuelGiftLevel, 7);
         var giftSize = 92 + (gLv - 1) * 28; // 92 -> 120 -> 148 -> 176 -> 204 -> 232 -> 260px HUGE GIFT BOX!
@@ -4729,7 +4707,7 @@
           repeat: -1,
           ease: 'Sine.easeInOut'
         });
-        scene.modeContainer.add([archG, giftShadow, giftBox, giftLvBadge]);
+        scene.modeContainer.add([finishArch, giftShadow, giftBox, giftLvBadge]);
 
         // Hungry Vroomy Thought Bubble & Sweat Drop (visible when energy < 100%)
         var hungryBubble = scene.add.container(carX + 32, carY - 82).setDepth(48);
@@ -5043,27 +5021,15 @@
         scene.vroomyContainer.setPosition(155, 172);
         scene.vroomyShadow.setPosition(0, 36).setSize(118, 22);
 
-        // Canyon Sparkling Blue River + White Foam Ripples + 3D Bridge Piers & Railings
-        var riverG = scene.add.graphics();
-        riverG.fillStyle(0x0284c7, 0.55);
-        riverG.fillRect(255, 255, 450, 130);
-        // Stone/Wood Bridge Piers & Safety Railings
-        riverG.fillStyle(0x78350f, 1);
-        riverG.fillRoundedRect(245, 206, 28, 180, 6);
-        riverG.fillRoundedRect(688, 206, 28, 180, 6);
-        riverG.fillStyle(0x92400e, 1);
-        riverG.fillRoundedRect(225, 198, 60, 16, 6);
-        riverG.fillRoundedRect(675, 198, 60, 16, 6);
-        scene.modeContainer.add(riverG);
-
-        for (var wi = 0; wi < 6; wi++) {
-          var wave = scene.add.ellipse(315 + wi * 65, 310 + (wi % 2) * 28, 46, 10, 0xe0f2fe, 0.72);
+        // Subtle sparkling white water ripples aligned over the real illustrated canyon river (x: 430..530, y: 385..495)
+        for (var wi = 0; wi < 5; wi++) {
+          var wave = scene.add.ellipse(442 + (wi % 3) * 34, 398 + wi * 22, 34, 7, 0xffffff, 0.68);
           scene.modeContainer.add(wave);
           scene.tweens.add({
             targets: wave,
-            x: wave.x + 28,
-            alpha: 0.25,
-            duration: 950 + wi * 110,
+            x: wave.x + 14,
+            alpha: 0.18,
+            duration: 920 + wi * 120,
             yoyo: true,
             repeat: -1,
             ease: 'Sine.easeInOut'

@@ -2,10 +2,10 @@
  * GeniusArtMathEdu (G.A.M.E.) — Commercial-Grade 5-MQS + Visual/DOM Integrity Audit
  * Verifies:
  *   [MQS-1] Zero-CORS & Zero-CDN 100% Offline Local Execution (vendor/phaser.min.js, no external @import)
- *   [MQS-2] HD 1024x1024 Sprite Sheets (256px frames), 5 Rich Backgrounds (>100KB each), True Alpha on Lupa & Mossi
- *   [MQS-3] 5 Tactile Playlearning Worlds, Eye-Preserving HSV Car Paint (no vroomy.setTint), Zero Programmer Vector Art
- *   [MQS-4] Strict 16:9 Canvas Aspect Ratio (no !important canvas stretch), 95px Magnetic Snap, Real DOM 3s Hold Parental Gate & Report
- *   [MQS-5] 14 Engine Unit Tests & 1,000-Episode (300,000-Step) Toddler Archetype Simulation
+ *   [MQS-2] ALL 18 Clean PNGs (7 BGs, 4 HD 1024x1024 Sprite Sheets, 2 Legacy Characters, 5 Standalone HD Objects) + Full Bundle Integrity
+ *   [MQS-3] ALL 16 Playlearning Modes (types, engine, html, ui, spec), Eye-Preserving HSV Paint & Anti-Slop Static Guards
+ *   [MQS-4] Strict 16:9 Canvas Aspect Ratio (no !important stretch), 95px Magnetic Snap, Real DOM 3s Hold Parental Gate & Report
+ *   [MQS-5] 16 Engine Unit Tests & 1,000-Episode Toddler Archetype Simulation
  */
 'use strict';
 
@@ -29,13 +29,26 @@ function readPngInfo(filePath) {
     sizeBytes: buf.length,
     width: buf.readUInt32BE(16),
     height: buf.readUInt32BE(20),
+    bitDepth: buf[24],
     colorType: buf[25]
   };
 }
 
-function checkPngCornersTransparent(filePath) {
+function paethPredictor(a, b, c) {
+  var p = a + b - c;
+  var pa = Math.abs(p - a);
+  var pb = Math.abs(p - b);
+  var pc = Math.abs(p - c);
+  if (pa <= pb && pa <= pc) return a;
+  if (pb <= pc) return b;
+  return c;
+}
+
+function checkPngCornersTransparent(filePath, expectedW, expectedH) {
   var info = readPngInfo(filePath);
-  if (info.colorType !== 6) return false;
+  if (info.colorType !== 6 || info.bitDepth !== 8) return false;
+  if (expectedW && info.width !== expectedW) return false;
+  if (expectedH && info.height !== expectedH) return false;
   var idatChunks = [];
   var offset = 8;
   while (offset < info.buf.length) {
@@ -47,8 +60,39 @@ function checkPngCornersTransparent(filePath) {
     offset += 12 + len;
   }
   var raw = zlib.inflateSync(Buffer.concat(idatChunks));
-  var topLeftAlpha = raw[4];
-  return topLeftAlpha === 0 && info.width === 256 && info.height === 256;
+  var bpp = 4;
+  var rowBytes = info.width * bpp;
+  var stride = 1 + rowBytes;
+  var recon = Buffer.alloc(info.height * rowBytes);
+
+  for (var y = 0; y < info.height; y++) {
+    var filter = raw[y * stride];
+    var srcStart = y * stride + 1;
+    var dstStart = y * rowBytes;
+    var prevStart = (y - 1) * rowBytes;
+    for (var x = 0; x < rowBytes; x++) {
+      var val = raw[srcStart + x];
+      var left = x >= bpp ? recon[dstStart + x - bpp] : 0;
+      var up = y > 0 ? recon[prevStart + x] : 0;
+      var upLeft = (y > 0 && x >= bpp) ? recon[prevStart + x - bpp] : 0;
+      if (filter === 0) recon[dstStart + x] = val;
+      else if (filter === 1) recon[dstStart + x] = (val + left) & 0xff;
+      else if (filter === 2) recon[dstStart + x] = (val + up) & 0xff;
+      else if (filter === 3) recon[dstStart + x] = (val + ((left + up) >> 1)) & 0xff;
+      else if (filter === 4) recon[dstStart + x] = (val + paethPredictor(left, up, upLeft)) & 0xff;
+      else return false;
+    }
+  }
+
+  function alphaAt(px, py) {
+    return recon[py * rowBytes + px * bpp + 3];
+  }
+  var w = info.width;
+  var h = info.height;
+  return alphaAt(0, 0) === 0 &&
+    alphaAt(w - 1, 0) === 0 &&
+    alphaAt(0, h - 1) === 0 &&
+    alphaAt(w - 1, h - 1) === 0;
 }
 
 function runMqsAudit() {
@@ -88,68 +132,162 @@ function runMqsAudit() {
   });
   console.log('  [PASS] MQS-1: Local Phaser bundle, Zero-CDN, and Zero-CORS script order verified.');
 
-  // [MQS-2] HD 1024x1024 Sprite Sheets & Rich Illustrated World Backgrounds
-  console.log('\n[MQS-2] Auditing HD 1024px Sprite Sheets, 5 World Backgrounds & SnowmanAssetBundle...');
+  // [MQS-2] ALL 18 Clean HD PNG Assets & SnowmanAssetBundle Integrity
+  console.log('\n[MQS-2] Auditing ALL 18 Clean HD PNGs (7 BGs, 4 Sheets, 2 Chars, 5 Objects) & SnowmanAssetBundle...');
   var bgFiles = [
-    'assets/playworld_bg.png',
-    'assets/bg_carwash.png',
-    'assets/bg_fuel.png',
-    'assets/bg_bridge.png',
-    'assets/bg_phonics.png'
+    'playworld_bg',
+    'bg_carwash',
+    'bg_fuel',
+    'bg_bridge',
+    'bg_phonics',
+    'bg_peekaboo_safari',
+    'bg_kitchen_cafe'
   ];
-  bgFiles.forEach(function (rel) {
+  bgFiles.forEach(function (name) {
+    var rel = 'assets/' + name + '.png';
     var info = readPngInfo(path.join(ROOT, rel));
     assert.strictEqual(info.width, 960, rel + ' width must be 960');
     assert.strictEqual(info.height, 540, rel + ' height must be 540');
     assert.ok(info.sizeBytes > 100000, rel + ' must be a rich illustrated background (>100KB), got ' + info.sizeBytes);
   });
 
-  var carsSheetInfo = readPngInfo(path.join(ROOT, 'assets/cars_spritesheet_clean.png'));
-  assert.strictEqual(carsSheetInfo.width, 1024, 'cars_spritesheet_clean.png must be 1024px HD');
-  assert.strictEqual(carsSheetInfo.height, 1024, 'cars_spritesheet_clean.png must be 1024px HD');
+  var sheetFiles = [
+    'cars_spritesheet_clean',
+    'toys_spritesheet_clean',
+    'new_modes_sheet_clean',
+    'good_habits_sheet_clean'
+  ];
+  sheetFiles.forEach(function (name) {
+    var rel = 'assets/' + name + '.png';
+    var info = readPngInfo(path.join(ROOT, rel));
+    assert.strictEqual(info.width, 1024, rel + ' must be 1024px HD');
+    assert.strictEqual(info.height, 1024, rel + ' must be 1024px HD');
+  });
 
-  var toysSheetInfo = readPngInfo(path.join(ROOT, 'assets/toys_spritesheet_clean.png'));
-  assert.strictEqual(toysSheetInfo.width, 1024, 'toys_spritesheet_clean.png must be 1024px HD');
-  assert.strictEqual(toysSheetInfo.height, 1024, 'toys_spritesheet_clean.png must be 1024px HD');
+  var transparentSprites = [
+    'lupa_clean',
+    'mossi_clean',
+    'house_fire_clean',
+    'paper_sheet_clean',
+    'train_car_clean',
+    'finish_arch_clean'
+  ];
+  transparentSprites.forEach(function (name) {
+    var rel = 'assets/' + name + '.png';
+    assert.ok(checkPngCornersTransparent(path.join(ROOT, rel), 256, 256), rel + ' must be 256x256 RGBA with all 4 corners transparent');
+  });
 
-  assert.ok(checkPngCornersTransparent(path.join(ROOT, 'assets/lupa_clean.png')), 'lupa_clean.png must be 256x256 RGBA transparent');
-  assert.ok(checkPngCornersTransparent(path.join(ROOT, 'assets/mossi_clean.png')), 'mossi_clean.png must be 256x256 RGBA transparent');
+  var crosswalkInfo = readPngInfo(path.join(ROOT, 'assets/crosswalk_road_clean.png'));
+  assert.strictEqual(crosswalkInfo.width, 480, 'crosswalk_road_clean.png width must be 480');
+  assert.strictEqual(crosswalkInfo.height, 270, 'crosswalk_road_clean.png height must be 270');
+  assert.ok(crosswalkInfo.sizeBytes > 50000, 'crosswalk_road_clean.png must be crisp illustrated PNG (>50KB)');
 
   var bundle = require(path.join(ROOT, 'src/assets-bundle.js'));
   assert.strictEqual(bundle.ATLAS_CONFIG.frameWidth, 256, 'ATLAS_CONFIG.frameWidth must be 256px HD');
-  [
-    'lupa_clean',
-    'mossi_clean',
-    'playworld_bg',
-    'bg_carwash',
-    'bg_fuel',
-    'bg_bridge',
-    'bg_phonics',
-    'cars_spritesheet_clean',
-    'toys_spritesheet_clean'
-  ].forEach(function (key) {
+  var all18Keys = bgFiles.concat(sheetFiles, transparentSprites, ['crosswalk_road_clean']);
+  assert.strictEqual(all18Keys.length, 18, 'Audit must cover exactly 18 clean PNG assets');
+  all18Keys.forEach(function (key) {
     var entry = bundle.PNG_TEXTURES[key];
-    assert.ok(entry && entry.dataUri.indexOf('data:image/png;base64,iVBOR') === 0, 'Bundle missing valid Data-URI for ' + key);
+    assert.ok(entry && entry.width > 0 && entry.height > 0, 'Bundle missing dimensions in PNG_TEXTURES for ' + key);
+    assert.ok(entry.dataUri.indexOf('data:image/png;base64,iVBOR') === 0, 'Bundle missing valid Data-URI for ' + key);
   });
-  console.log('  [PASS] MQS-2: All 9 HD PNG assets, 1024x1024 sprite sheets, and Base64 Data-URI bundle verified.');
+  var extendedAliases = [
+    'bg_peekaboo_safari',
+    'bg_kitchen_cafe',
+    'new_modes_sheet_clean',
+    'good_habits_sheet_clean',
+    'house_fire_clean',
+    'paper_sheet_clean',
+    'crosswalk_road_clean',
+    'train_car_clean',
+    'finish_arch_clean'
+  ];
+  extendedAliases.forEach(function (key) {
+    assert.strictEqual(typeof bundle[key], 'string', 'Bundle missing top-level alias string for ' + key);
+    assert.strictEqual(bundle[key], bundle.PNG_TEXTURES[key].dataUri, 'Top-level alias mismatch for ' + key);
+  });
+  console.log('  [PASS] MQS-2: All 18 HD PNGs, 4x 1024x1024 sheets, 6 RGBA transparent sprites, and Base64 bundle verified.');
 
-  // [MQS-3] 5 Core Playlearning Modes, Smart HSV Body Paint & Zero Programmer Shapes
-  console.log('\n[MQS-3] Auditing 5 Tactile Playlearning Modes & Visual Craft Guards...');
+  // [MQS-3] ALL 16 Playlearning Modes, Smart HSV Body Paint & Anti-Slop Static Guards
+  console.log('\n[MQS-3] Auditing ALL 16 Playlearning Modes, Visual Craft & Anti-Slop Guards...');
   var GameTypes = require(path.join(ROOT, 'src/types.js'));
   var GameEngine = require(path.join(ROOT, 'src/engine.js'));
-  var s = GameEngine.createInitialState();
+  var gameSpec = JSON.parse(fs.readFileSync(path.join(ROOT, 'game-spec.json'), 'utf8'));
+  var uiCode = fs.readFileSync(path.join(ROOT, 'src/ui.js'), 'utf8');
 
-  ['town_hub', 'art_carwash', 'math_fuel', 'math_bridge', 'art_xylophone'].forEach(function (m) {
+  assert.strictEqual(GameTypes.MODE_LIST.length, 16, 'MODE_LIST must contain all 16 modes');
+  var s = GameEngine.createInitialState();
+  GameTypes.MODE_LIST.forEach(function (m) {
     s = GameEngine.dispatch(s, { type: GameTypes.ACTIONS.SWITCH_MODE, mode: m });
-    assert.strictEqual(s.mode, m);
+    assert.strictEqual(s.mode, m, 'SWITCH_MODE failed for ' + m);
+    assert.ok(html.indexOf('data-mode="' + m + '"') !== -1, 'index.html missing menu card data-mode="' + m + '"');
+    assert.ok(gameSpec.modes.some(function (sm) { return sm.id === m; }), 'game-spec.json missing mode ' + m);
+    assert.ok(new RegExp('\\b' + m + '\\s*:').test(uiCode), 'src/ui.js MODE_BG_KEYS missing mapping for ' + m);
   });
 
-  var uiCode = fs.readFileSync(path.join(ROOT, 'src/ui.js'), 'utf8');
+  // Check MODE_BG_KEYS block specifically contains all 16 keys
+  var bgKeysMatch = uiCode.match(/var\s+MODE_BG_KEYS\s*=\s*\{([\s\S]*?)\};/);
+  assert.ok(bgKeysMatch, 'src/ui.js must define MODE_BG_KEYS');
+  GameTypes.MODE_LIST.forEach(function (m) {
+    assert.ok(new RegExp('\\b' + m + '\\s*:').test(bgKeysMatch[1]), 'MODE_BG_KEYS missing ' + m);
+  });
+
+  // Verify build dispatch switch handles all 16 modes
+  var buildFns = [
+    'buildTownHubMode', 'buildCarWashMode', 'buildFuelStationMode', 'buildShapeBridgeMode', 'buildXylophoneMode',
+    'buildPeekabooSafariMode', 'buildKitchenTreatsMode', 'buildCarAssemblyMode', 'buildPicturePuzzleMode',
+    'buildColorSortMode', 'buildSizeOrderMode', 'buildMemoryCardsMode', 'buildHangulPlayMode',
+    'buildAlphabetPlayMode', 'buildNumberPlayMode', 'buildGoodHabitsMode'
+  ];
+  buildFns.forEach(function (fn) {
+    assert.ok(uiCode.indexOf(fn + ': function') !== -1, 'src/ui.js missing builder ' + fn);
+  });
+
   assert.ok(uiCode.indexOf('getOrCreatePaintedCarTexture') !== -1, 'UI must use eye-preserving HSV car body recoloring');
   assert.ok(uiCode.indexOf('vroomy.setTint(') === -1, 'UI must NOT apply whole-sprite setTint on Vroomy');
   assert.ok(uiCode.indexOf('drawCustomPhonicsVectorArt') === -1, 'UI must NOT use geometric programmer vector art');
   assert.ok(uiCode.indexOf('CubicBezier') !== -1, 'Fuel station must render smooth curved Bezier fuel hose');
-  console.log('  [PASS] MQS-3: 5 tactile modes, eye-preserving HSV paint, and zero programmer-art verified.');
+
+  // Anti-Slop & Regression static guards on src/ui.js
+  var forbiddenSlop = [
+    'paperG.fillTriangle',
+    'roadG.fillRect',
+    'riverG.fillRect',
+    'archG.fillRect',
+    'wheel1 = scene.add.circle'
+  ];
+  forbiddenSlop.forEach(function (pat) {
+    assert.strictEqual(uiCode.indexOf(pat), -1, 'Anti-Slop violation: removed programmer art reappeared -> ' + pat);
+  });
+
+  var requiredStandaloneObjects = [
+    'house_fire_clean',
+    'paper_sheet_clean',
+    'crosswalk_road_clean',
+    'train_car_clean',
+    'finish_arch_clean'
+  ];
+  requiredStandaloneObjects.forEach(function (key) {
+    assert.ok(uiCode.indexOf("'" + key + "'") !== -1, 'src/ui.js must load and render standalone HD object ' + key);
+  });
+
+  // Verify [data-new-frame] hydration strictly scoped to new_modes_sheet
+  var hydrateGuardRe = /if\s*\(\s*item\.key\s*===\s*'new_modes_sheet'\s*\)\s*\{[\s\S]{0,600}data-new-frame/;
+  assert.ok(hydrateGuardRe.test(uiCode), '[data-new-frame] hydration MUST be strictly scoped to item.key === \'new_modes_sheet\'');
+
+  // Verify isNewLogicMode suppresses idle tutorial hand for all 11 extended modes
+  var extended11Modes = [
+    'peekaboo_safari', 'kitchen_treats', 'car_assembly', 'picture_puzzle',
+    'color_sort', 'size_order', 'memory_cards', 'hangul_play',
+    'alphabet_play', 'number_play', 'good_habits'
+  ];
+  var newLogicMatch = uiCode.match(/var\s+isNewLogicMode\s*=\s*Boolean\([^\n]+/);
+  assert.ok(newLogicMatch, 'src/ui.js must define isNewLogicMode');
+  extended11Modes.forEach(function (m) {
+    assert.ok(newLogicMatch[0].indexOf("'" + m + "'") !== -1, 'isNewLogicMode must suppress idle tutorial hand for ' + m);
+  });
+
+  console.log('  [PASS] MQS-3: All 16 modes, 5 standalone HD objects, HSV paint, hydration guard & anti-slop checks verified.');
 
   // [MQS-4] Responsive 16:9 Canvas Integrity, 3s Hold Parental Gate DOM & Acoustic Audio
   console.log('\n[MQS-4] Auditing 16:9 Viewport Integrity, 3s Parental Gate DOM & Audio...');

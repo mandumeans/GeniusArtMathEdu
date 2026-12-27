@@ -256,6 +256,15 @@ function runEngineTests() {
     assert.strictEqual(s.xylophone.lastSongCompleted, true);
   });
 
+  test('16. All 16 Playlearning modes exist in MODE_LIST and SWITCH_MODE transitions cleanly across all 16', function () {
+    assert.strictEqual(GameTypes.MODE_LIST.length, 16, 'GameTypes.MODE_LIST must contain exactly 16 modes');
+    var s = GameEngine.createInitialState();
+    GameTypes.MODE_LIST.forEach(function (modeId) {
+      s = GameEngine.dispatch(s, { type: ACTIONS.SWITCH_MODE, mode: modeId });
+      assert.strictEqual(s.mode, modeId, 'SWITCH_MODE failed for ' + modeId);
+    });
+  });
+
   console.log('=== ALL ' + passed + ' ENGINE UNIT TESTS PASSED ===');
 }
 

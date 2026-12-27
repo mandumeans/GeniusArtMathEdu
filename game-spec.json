@@ -5,7 +5,7 @@
     "subtitle": "루파·모시·부릉이의 부릉부릉 미술·수학 놀이터",
     "targetAge": "2-3",
     "benchmark": ["Lingokids", "Sago Mini Road Trip", "GoodAppMyEdu"],
-    "version": "1.0.0"
+    "version": "2.1.0"
   },
   "uxConfig": {
     "noFail": true,
@@ -16,7 +16,7 @@
     "giantHitboxMinPx": 108,
     "hitboxExpandMultiplier": 1.3,
     "magneticSnapRadiusPx": 95,
-    "idleFingerHintMs": 3000,
+    "idleFingerHintMs": 2500,
     "tapAndSwipeFallback": true,
     "multitouchEnabled": true,
     "uiPolicy": {
@@ -81,10 +81,24 @@
     "lupa_clean": "assets/lupa_clean.png",
     "mossi_clean": "assets/mossi_clean.png",
     "playworld_bg": "assets/playworld_bg.png",
+    "bg_carwash": "assets/bg_carwash.png",
+    "bg_fuel": "assets/bg_fuel.png",
+    "bg_bridge": "assets/bg_bridge.png",
+    "bg_phonics": "assets/bg_phonics.png",
+    "bg_peekaboo_safari": "assets/bg_peekaboo_safari.png",
+    "bg_kitchen_cafe": "assets/bg_kitchen_cafe.png",
     "cars_spritesheet_clean": "assets/cars_spritesheet_clean.png",
+    "toys_spritesheet_clean": "assets/toys_spritesheet_clean.png",
+    "new_modes_sheet_clean": "assets/new_modes_sheet_clean.png",
+    "good_habits_sheet_clean": "assets/good_habits_sheet_clean.png",
+    "house_fire_clean": "assets/house_fire_clean.png",
+    "paper_sheet_clean": "assets/paper_sheet_clean.png",
+    "crosswalk_road_clean": "assets/crosswalk_road_clean.png",
+    "train_car_clean": "assets/train_car_clean.png",
+    "finish_arch_clean": "assets/finish_arch_clean.png",
     "atlasConfig": {
-      "frameWidth": 96,
-      "frameHeight": 96,
+      "frameWidth": 256,
+      "frameHeight": 256,
       "columns": 4,
       "rows": 4
     }
@@ -222,6 +236,94 @@
       "iconFrame": "item_trophy",
       "noteCount": 8,
       "description": "8음계 무지개 아스팔트 건반을 터치하거나 글리산도로 훑으며 실로폰·경적 연주와 한/영 단어를 익히는 리듬 놀이"
+    },
+    {
+      "id": "peekaboo_safari",
+      "titleEn": "Peek-a-Boo Safari",
+      "titleKo": "까꿍 숨바꼭질",
+      "domain": "memory_deduction",
+      "iconFrame": "new_modes_3",
+      "description": "점진적 스팟(3→5곳)에서 타겟 동물 친구를 기억하고 찾아내는 추리·기억 놀이"
+    },
+    {
+      "id": "kitchen_treats",
+      "titleEn": "Vroomy's Color Kitchen",
+      "titleKo": "아이스크림 카페",
+      "domain": "logic_sequencing",
+      "iconFrame": "new_modes_9",
+      "description": "루파·모시 주문서를 보고 순서대로 스쿱과 토핑을 쌓아 대접하는 순서 논리 놀이"
+    },
+    {
+      "id": "car_assembly",
+      "titleEn": "Car Assembly Workshop",
+      "titleKo": "자동차 조립",
+      "domain": "spatial_assembly",
+      "iconFrame": "car_fire_truck",
+      "description": "바퀴 2개→4개 풀조립으로 단계가 높아지는 자석 스냅 자동차 조립 놀이"
+    },
+    {
+      "id": "picture_puzzle",
+      "titleEn": "Progressive Picture Puzzle",
+      "titleKo": "그림 퍼즐",
+      "domain": "spatial_puzzle",
+      "iconFrame": "new_modes_5",
+      "description": "4→9→16조각으로 자동 레벨업하며 슬롯 교체와 정답/오답 테두리를 지원하는 직소 퍼즐"
+    },
+    {
+      "id": "color_sort",
+      "titleEn": "Color Sorting Baskets",
+      "titleKo": "색깔 분류",
+      "domain": "classification",
+      "iconFrame": "fruit_apple",
+      "description": "2색→3색→4색 바구니로 점진 확장되는 몬테소리 색깔 분류 놀이"
+    },
+    {
+      "id": "size_order",
+      "titleEn": "Size Seriation & Pattern Train",
+      "titleKo": "크기·규칙 놀이",
+      "domain": "math_logic",
+      "iconFrame": "new_modes_1",
+      "description": "작음·중간·큼 줄세우기와 ABAB→AABB→ABCABC 패턴 기차 규칙 놀이"
+    },
+    {
+      "id": "memory_cards",
+      "titleEn": "Memory Pair Flip Cards",
+      "titleKo": "짝꿍 기억력",
+      "domain": "working_memory",
+      "iconFrame": "new_modes_0",
+      "description": "3쌍(6장)→6쌍(12장)으로 난이도가 상승하는 동물 짝꿍 카드 뒤집기"
+    },
+    {
+      "id": "hangul_play",
+      "titleEn": "Hangul Word & Tracing Play",
+      "titleKo": "한글 단어 놀이",
+      "domain": "literacy_ko",
+      "iconFrame": "new_modes_2",
+      "description": "초성·단어 맞추기와 픽셀 마스크 정확도(%) 기반 한글 따라 그리기"
+    },
+    {
+      "id": "alphabet_play",
+      "titleEn": "Alphabet ABC & Tracing Play",
+      "titleKo": "알파벳 ABC",
+      "domain": "literacy_en",
+      "iconFrame": "shape_star_booster",
+      "description": "대·소문자 짝꿍 맞추기와 픽셀 마스크 정확도(%) 기반 알파벳 따라 그리기"
+    },
+    {
+      "id": "number_play",
+      "titleEn": "123 Number & Addition Play",
+      "titleKo": "123 숫자 놀이",
+      "domain": "math_numeracy",
+      "iconFrame": "fruit_banana",
+      "description": "1~10 수 세기, 기초 덧셈, 픽셀 마스크 정확도(%) 기반 숫자 따라 그리기"
+    },
+    {
+      "id": "good_habits",
+      "titleEn": "Good Habits Picture Quiz",
+      "titleKo": "바른 생활 고르기",
+      "domain": "social_safety",
+      "iconFrame": "car_police",
+      "description": "교통안전·분리수거·위생·화재대피 12문항 HD 그림 퀴즈 및 예의 바른 어린이 상"
     }
   ],
   "colorMixing": {
