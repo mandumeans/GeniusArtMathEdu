@@ -3975,6 +3975,7 @@
             dispatchAction({ type: Types.ACTIONS.SCRUB_CAR_MUD, amount: 25 }, { silent: wasDirty && appState.carwash.mudLevel > 25 });
             if (wasDirty && appState.carwash.mudLevel === 0) {
               scene.playGroundedCharacterBounce(scene.lupa);
+              if (Audio) Audio.speakBilingual('Bubble time!', '거품이 가득해요! 이제 물뿌리기로 헹궈볼까?');
             }
           }
           scene.syncVroomyVariantSprite(232);
@@ -3983,10 +3984,7 @@
         };
 
         var rinseCarClean = function () {
-          if (Audio) {
-            if (Audio.playWaterSpray) Audio.playWaterSpray();
-            Audio.playFanfare();
-          }
+          if (Audio && Audio.playWaterSpray) Audio.playWaterSpray();
           // Water droplet shower streams across Vroomy!
           for (var i = 0; i < 14; i++) {
             (function (idx) {
@@ -4008,12 +4006,25 @@
               });
             })(i);
           }
-          if (Types) {
-            if (appState.carwash.mudLevel > 0) {
-              dispatchAction({ type: Types.ACTIONS.SCRUB_CAR_MUD, amount: 100 }, { silent: true });
-            }
-            if (Types.ACTIONS.RINSE_CAR_FOAM) {
-              dispatchAction({ type: Types.ACTIONS.RINSE_CAR_FOAM });
+
+          if (Types && appState && appState.carwash) {
+            if (appState.carwash.mudLevel > 50) {
+              // Step 1: Water washes away ONLY loose mud (down to 50%), stubborn mud remains!
+              appState.carwash.mudLevel = 50;
+              if (Audio) Audio.speakBilingual('', '진흙이 조금 지워졌어요! 이제 비누 거품을 칠해볼까?');
+            } else if (appState.carwash.mudLevel > 0) {
+              // Step 2: Water alone cannot remove remaining mud — must use soap bubbles!
+              if (Audio) Audio.speakBilingual('', '어? 물만으로는 안 지워져요! 비누 거품 스펀지로 문질러볼까?');
+            } else {
+              // Step 3: After soap scrubbing (mudLevel === 0), water rinses foam completely clean -> Paint Ready!
+              if (Types.ACTIONS.RINSE_CAR_FOAM) {
+                dispatchAction({ type: Types.ACTIONS.RINSE_CAR_FOAM });
+              }
+              if (Audio) {
+                Audio.playFanfare();
+                Audio.speakBilingual('So clean!', '반짝반짝 깨끗해졌어요! 이제 예쁘게 색칠해볼까?', { priority: true });
+              }
+              scene.spawnConfettiShower();
             }
           }
           scene.syncVroomyVariantSprite(232);
@@ -4023,6 +4034,18 @@
         };
 
         var splashPaintBalloon = function (colorKey, fromX, fromY) {
+          // Gate painting until Car Wash (Water -> Soap -> Rinse) is 100% finished!
+          if (appState && appState.carwash && (appState.carwash.mudLevel > 0 || appState.carwash.foamLevel > 0)) {
+            if (Audio) {
+              Audio.playPop();
+              var msg = appState.carwash.mudLevel > 0
+                ? '먼저 비누 거품으로 진흙을 씻고 물로 헹궈볼까?'
+                : '먼저 물뿌리기로 비누 거품을 깨끗이 헹궈볼까?';
+              Audio.speakBilingual('', msg);
+            }
+            scene.playSquashStretch(scene.vroomy, 232, 232);
+            return;
+          }
           if (Audio) Audio.playPaintSplash();
           var pSpec = PAINT_SPECS[colorKey] || PAINT_SPECS.red;
           for (var i = 0; i < 12; i++) {
