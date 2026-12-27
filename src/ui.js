@@ -4089,14 +4089,15 @@
             scene.modeContainer.add(promptSpr);
           }
 
-          // On "Stop at Red Light", animate a car driving VERTICALLY along the road (never across the sidewalk!)
+          // On "Stop at Red Light", rotate road 90° so it runs horizontally and drive side-view car cleanly along the road!
           if (q.id === 'traffic_red') {
-            var passCar = scene.add.sprite(480, 134, 'cars_sheet', 0).setDisplaySize(76, 76).setAngle(90);
+            if (typeof promptSpr !== 'undefined' && promptSpr) promptSpr.setAngle(90);
+            var passCar = scene.add.sprite(365, 198, 'cars_sheet', 0).setDisplaySize(86, 86).setFlipX(true);
             scene.modeContainer.add(passCar);
             scene.tweens.add({
               targets: passCar,
-              y: 262,
-              duration: 1350,
+              x: 595,
+              duration: 1400,
               repeat: -1,
               ease: 'Linear'
             });
