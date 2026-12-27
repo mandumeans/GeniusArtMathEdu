@@ -4084,6 +4084,23 @@
               repeat: -1,
               ease: 'Sine.easeInOut'
             });
+          } else if (q.id === 'recycle_paper') {
+            // Pure folded paper & newspaper (no banana peel!) so recycling is 100% unambiguous!
+            var paperG = scene.add.graphics();
+            paperG.fillStyle(0xf8fafc, 1);
+            paperG.fillRoundedRect(430, 134, 100, 126, 8);
+            paperG.lineStyle(4, 0x64748b, 1);
+            paperG.strokeRoundedRect(430, 134, 100, 126, 8);
+            // Folded top-right corner
+            paperG.fillStyle(0xe2e8f0, 1);
+            paperG.fillTriangle(500, 134, 530, 164, 500, 164);
+            paperG.strokeTriangle(500, 134, 530, 164, 500, 164);
+            // Clean text lines on paper
+            paperG.fillStyle(0x94a3b8, 1);
+            paperG.fillRoundedRect(446, 178, 66, 8, 4);
+            paperG.fillRoundedRect(446, 198, 66, 8, 4);
+            paperG.fillRoundedRect(446, 218, 46, 8, 4);
+            scene.modeContainer.add(paperG);
           } else {
             var promptSpr = scene.add.sprite(480, 198, q.promptSheet, q.promptFrame).setDisplaySize(166, 166);
             scene.modeContainer.add(promptSpr);
