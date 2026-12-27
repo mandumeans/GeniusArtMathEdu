@@ -3979,53 +3979,7 @@
           }
         });
 
-        // Animated Portal Badges on Car Wash Arch & Fruit Fuel Stand
-        var washPortal = scene.add.container(168, 178);
-        var washBubble = scene.textures.exists('toys_sheet')
-          ? scene.add.sprite(0, 0, 'toys_sheet', 15).setDisplaySize(64, 64)
-          : scene.add.circle(0, 0, 28, 0xffffff, 0.9);
-        var washIcon = scene.add.sprite(0, 0, 'cars_sheet', 5).setDisplaySize(42, 42);
-        washPortal.add([washBubble, washIcon]);
-
-        var fuelPortal = scene.add.container(832, 172);
-        var fuelBubble = scene.textures.exists('toys_sheet')
-          ? scene.add.sprite(0, 0, 'toys_sheet', 15).setDisplaySize(64, 64)
-          : scene.add.circle(0, 0, 28, 0xffffff, 0.9);
-        var fuelIcon = scene.add.sprite(0, 0, 'cars_sheet', 8).setDisplaySize(42, 42);
-        fuelPortal.add([fuelBubble, fuelIcon]);
-
-        scene.tweens.add({
-          targets: [washPortal, fuelPortal],
-          y: '-=8',
-          duration: 900,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut'
-        });
-
-        var washZone = scene.add.circle(168, 228, 82, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-        washZone.on('pointerdown', function (pointer, lx, ly, event) {
-          if (event && event.stopPropagation) event.stopPropagation();
-          scene.spawnBubbleBurst(168, 228, 8);
-          if (Audio) Audio.playBubbleScrub();
-          if (Types) {
-            dispatchAction({ type: Types.ACTIONS.SWITCH_MODE, mode: 'art_carwash' }, { silent: true });
-            scene.renderActiveMode('art_carwash');
-          }
-        });
-
-        var fuelZone = scene.add.circle(832, 228, 82, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-        fuelZone.on('pointerdown', function (pointer, lx, ly, event) {
-          if (event && event.stopPropagation) event.stopPropagation();
-          scene.spawnStarburst(832, 228, 6);
-          if (Audio) Audio.playFuelGlug(3);
-          if (Types) {
-            dispatchAction({ type: Types.ACTIONS.SWITCH_MODE, mode: 'math_fuel' }, { silent: true });
-            scene.renderActiveMode('math_fuel');
-          }
-        });
-
-        scene.modeContainer.add([washPortal, fuelPortal, washZone, fuelZone]);
+        // Pure Town Drive mode — no accidental portal jumps to other modes!
 
         // Iridescent Soap-Bubble Collectibles Floating Along the Oval Track
         scene.townCollectibles = [];
