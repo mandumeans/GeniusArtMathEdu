@@ -2718,13 +2718,14 @@
           { color: 'pink', sheet: 'new_modes_sheet', frame: 9, voice: 'color_red' },
           { color: 'pink', sheet: 'new_modes_sheet', frame: 13, voice: 'color_red' }
         ];
-        if (typeof scene.colorSortLevel !== 'number') scene.colorSortLevel = 1;
+        if (typeof scene.colorSortRound !== 'number') scene.colorSortRound = 0;
 
         function startSortRound() {
           scene.modeContainer.removeAll(true);
-          var lv = scene.colorSortLevel;
-          // Progressive baskets: Lv.1 => 2 colors, Lv.2 => 3 colors, Lv.3+ => 4 colors!
-          var basketCount = Math.min(1 + lv, 4);
+          var rNum = scene.colorSortRound;
+          // 2 rounds of 2 colors -> 2 rounds of 3 colors -> 4 colors!
+          var basketCount = rNum < 2 ? 2 : (rNum < 4 ? 3 : 4);
+          var lv = rNum + 1;
           var activeColors = [];
           var BASKETS = [];
           var bGap = basketCount === 4 ? 196 : (basketCount === 3 ? 240 : 280);
@@ -2809,7 +2810,7 @@
                   }
                   if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
                   scene.spawnConfettiShower();
-                  scene.colorSortLevel = Math.min((scene.colorSortLevel || 1) + 1, 3);
+                  scene.colorSortRound = (scene.colorSortRound || 0) + 1;
                   scene.time.delayedCall(2000, function () {
                     if (appState && appState.mode === 'color_sort') startSortRound();
                   });
