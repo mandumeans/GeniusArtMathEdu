@@ -3069,17 +3069,42 @@
         var lastX = 0;
         var lastY = 0;
         var strokeCount = 0;
+        var minX = 9999;
+        var maxX = -9999;
+        var minY = 9999;
+        var maxY = -9999;
         var rainbow = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7, 0xec4899];
+
+        function isTraceComplete() {
+          var spanX = maxX - minX;
+          var spanY = maxY - minY;
+          return strokeCount >= 18 && (spanX >= 45 || spanY >= 45);
+        }
+
+        function updateDoneBtnState() {
+          if (!doneBg || !doneBg.active) return;
+          if (isTraceComplete()) {
+            doneBg.setFillStyle(0x22c55e, 1).setAlpha(1);
+          } else {
+            doneBg.setFillStyle(0x94a3b8, 1).setAlpha(0.75);
+          }
+        }
 
         drawZone.on('pointerdown', function (pointer) {
           isDrawing = true;
           lastX = pointer.x;
           lastY = pointer.y;
+          if (lastX < minX) minX = lastX;
+          if (lastX > maxX) maxX = lastX;
+          if (lastY < minY) minY = lastY;
+          if (lastY > maxY) maxY = lastY;
           inkGfx.fillStyle(rainbow[strokeCount % rainbow.length], 1);
           inkGfx.fillCircle(lastX, lastY, 13);
         });
         drawZone.on('pointermove', function (pointer) {
           if (!isDrawing || !pointer.isDown) return;
+          var dist = Phaser.Math.Distance.Between(lastX, lastY, pointer.x, pointer.y);
+          if (dist < 4) return;
           var col = rainbow[Math.floor(strokeCount / 6) % rainbow.length];
           inkGfx.lineStyle(26, col, 1);
           inkGfx.beginPath();
@@ -3090,7 +3115,12 @@
           inkGfx.fillCircle(pointer.x, pointer.y, 13);
           lastX = pointer.x;
           lastY = pointer.y;
+          if (lastX < minX) minX = lastX;
+          if (lastX > maxX) maxX = lastX;
+          if (lastY < minY) minY = lastY;
+          if (lastY > maxY) maxY = lastY;
           strokeCount += 1;
+          updateDoneBtnState();
         });
         var stopDraw = function () { isDrawing = false; };
         scene.input.on('pointerup', stopDraw);
@@ -3104,16 +3134,36 @@
           if (ev && ev.stopPropagation) ev.stopPropagation();
           inkGfx.clear();
           strokeCount = 0;
+          minX = 9999; maxX = -9999; minY = 9999; maxY = -9999;
+          updateDoneBtnState();
           if (Audio) Audio.playPop();
         });
 
-        // Done Button
-        var doneBg = scene.add.rectangle(575, 434, 176, 46, 0x22c55e, 1).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
+        // Done Button (Strictly requires real tracing coverage!)
+        var doneBg = scene.add.rectangle(575, 434, 176, 46, 0x94a3b8, 0.75).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
         var doneTxt = scene.add.text(575, 434, '다 그렸어요 ✓', {
           fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#ffffff'
         }).setOrigin(0.5);
         doneBg.on('pointerdown', function (p, lx, ly, ev) {
           if (ev && ev.stopPropagation) ev.stopPropagation();
+          if (!isTraceComplete()) {
+            if (Audio) {
+              Audio.playPop();
+              Audio.speakBilingual('', '아직 덜 그렸어요! 선을 따라 조금 더 그려볼까?');
+            }
+            scene.tweens.add({
+              targets: [doneBg, doneTxt],
+              x: '+=8',
+              duration: 70,
+              yoyo: true,
+              repeat: 2,
+              onComplete: function () {
+                doneBg.setX(575);
+                doneTxt.setX(575);
+              }
+            });
+            return;
+          }
           scene.input.off('pointerup', stopDraw);
           if (Audio) {
             Audio.playFanfare();
