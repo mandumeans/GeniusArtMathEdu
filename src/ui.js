@@ -2135,16 +2135,17 @@
         stackContainer.add(coneSpr);
         scene.modeContainer.add(stackContainer);
 
-        // Order Recipe Card (Top Center — Logical Sequence Assembly!)
-        var orderWrap = scene.add.container(480, 86);
-        var orderBg = scene.add.rectangle(0, 0, 360, 86, 0xffffff, 0.95).setStrokeStyle(5, 0xf472b6, 1);
-        var orderTitle = scene.add.text(-162, 0, '주문서', {
+        // Order Recipe Card with Speech Bubble Tail pointing to the ordering friend (Lupa or Mossi!)
+        var orderWrap = scene.add.container(480, 92);
+        var tailGfx = scene.add.graphics();
+        var orderBg = scene.add.rectangle(0, 0, 350, 84, 0xffffff, 0.96).setStrokeStyle(5, 0xf472b6, 1);
+        var orderTitle = scene.add.text(-156, 0, '주문서', {
           fontFamily: FONT_STACK,
           fontSize: '18px',
           fontStyle: 'bold',
           color: '#db2777'
         }).setOrigin(0, 0.5);
-        orderWrap.add([orderBg, orderTitle]);
+        orderWrap.add([tailGfx, orderBg, orderTitle]);
         scene.modeContainer.add(orderWrap);
 
         var orderSlotNodes = [];
@@ -2153,9 +2154,22 @@
         var stackedItems = [];
         var isFeeding = false;
         var completedOrders = 0;
+        var activeCustomer = { x: 220, y: 230, id: 'lupa' };
+
+        function drawSpeechTail(customerId) {
+          tailGfx.clear();
+          tailGfx.fillStyle(0xffffff, 0.96);
+          tailGfx.lineStyle(4, 0xf472b6, 1);
+          if (customerId === 'lupa') {
+            tailGfx.fillTriangle(-140, 36, -185, 92, -100, 36);
+            tailGfx.strokeTriangle(-140, 36, -185, 92, -100, 36);
+          } else {
+            tailGfx.fillTriangle(140, 36, 185, 92, 100, 36);
+            tailGfx.strokeTriangle(140, 36, 185, 92, 100, 36);
+          }
+        }
 
         function generateNewOrder() {
-          // Clear previous order UI & cone stack
           for (var i = 0; i < orderSlotNodes.length; i++) {
             if (orderSlotNodes[i] && orderSlotNodes[i].active) orderSlotNodes[i].destroy();
           }
@@ -2168,6 +2182,13 @@
           isFeeding = false;
           stackContainer.setPosition(480, 360).setScale(1).setAlpha(1);
 
+          // Pick either Lupa (left) or Mossi (right) to place the order!
+          activeCustomer = (completedOrders % 2 === 0)
+            ? { x: 220, y: 230, id: 'lupa' }
+            : { x: 740, y: 230, id: 'mossi' };
+          drawSpeechTail(activeCustomer.id);
+          orderTitle.setText(activeCustomer.id === 'lupa' ? '루파 주문' : '모시 주문');
+
           // Progressive difficulty: 2 items -> 3 items (2 scoops + 1 topping)
           var scoopCount = completedOrders === 0 ? 1 : 2;
           currentOrder = [];
@@ -2176,7 +2197,7 @@
           }
           currentOrder.push(TOPPINGS[Phaser.Math.Between(0, TOPPINGS.length - 1)]);
 
-          var startX = -50;
+          var startX = -46;
           var gap = 82;
           currentOrder.forEach(function (item, idx) {
             var ring = scene.add.circle(startX + idx * gap, 0, 32, 0xfdf2f8, 1)
@@ -2210,11 +2231,8 @@
         function feedCompletedOrder() {
           isFeeding = true;
           completedOrders += 1;
-          var targets = [
-            { x: 220, y: 230, id: 'lupa' },
-            { x: 740, y: 230, id: 'mossi' }
-          ];
-          var pick = targets[completedOrders % targets.length];
+          var pick = activeCustomer;
+          var friendSprite = pick.id === 'lupa' ? scene.lupaContainer : scene.mossiContainer;
           if (Audio) {
             Audio.playGiggle();
             Audio.speakByKey('treat_yummy');
@@ -2231,12 +2249,27 @@
               if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: pick.id }, { silent: true });
               if (scene.spawnStarburst) scene.spawnStarburst(pick.x, pick.y - 10, 14);
               scene.spawnConfettiShower();
+              // Happy Chomp-Chomp Eating Motion!
+              if (friendSprite) {
+                scene.tweens.add({
+                  targets: friendSprite,
+                  scaleX: 1.24,
+                  scaleY: 0.82,
+                  duration: 130,
+                  yoyo: true,
+                  repeat: 2,
+                  ease: 'Sine.easeInOut',
+                  onComplete: function () { friendSprite.setScale(1); }
+                });
+              }
               scene.tweens.add({
                 targets: stackContainer,
                 alpha: 0,
                 duration: 240,
                 onComplete: function () {
-                  generateNewOrder();
+                  scene.time.delayedCall(620, function () {
+                    if (appState && appState.mode === 'kitchen_treats') generateNewOrder();
+                  });
                 }
               });
             }
