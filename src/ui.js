@@ -2589,10 +2589,24 @@
               scene.modeContainer.add(slotBorder);
               slotBorders.push({ x: targetX, y: targetY, border: slotBorder });
 
-              var pieceKey = 'puz_' + puz.key + '_' + (puz.frame || 0) + '_' + gridN + '_' + quadIdx;
+              var pieceKey = 'puz_bg_' + puz.key + '_' + (puz.frame || 0) + '_' + gridN + '_' + quadIdx;
               if (!scene.textures.exists(pieceKey)) {
                 var cTex = scene.textures.createCanvas(pieceKey, sliceW, sliceH);
-                cTex.getContext().drawImage(tex, baseX + col * sliceW, baseY + row * sliceH, sliceW, sliceH, 0, 0, sliceW, sliceH);
+                var pCtx = cTex.getContext();
+                // Paint continuous sky-to-grass storybook background so corner pieces have clear visual color cues!
+                var bgGrad = pCtx.createLinearGradient(0, -row * sliceH, 0, (gridN - row) * sliceH);
+                bgGrad.addColorStop(0, '#bae6fd');
+                bgGrad.addColorStop(0.58, '#fef9c3');
+                bgGrad.addColorStop(0.62, '#86efac');
+                bgGrad.addColorStop(1, '#4ade80');
+                pCtx.fillStyle = bgGrad;
+                pCtx.fillRect(0, 0, sliceW, sliceH);
+                // Draw the HD character/vehicle slice on top
+                pCtx.drawImage(tex, baseX + col * sliceW, baseY + row * sliceH, sliceW, sliceH, 0, 0, sliceW, sliceH);
+                // Draw a crisp dark-purple puzzle piece frame border
+                pCtx.strokeStyle = '#7c3aed';
+                pCtx.lineWidth = Math.max(4, Math.round(sliceW * 0.04));
+                pCtx.strokeRect(2, 2, sliceW - 4, sliceH - 4);
                 cTex.refresh();
               }
 
