@@ -3862,76 +3862,199 @@
 
         var QUIZZES = [
           {
-            id: 'traffic_light',
+            id: 'traffic_green',
+            titleKo: '횡단보도! 어떤 불이 켜지면 건널까요?',
             voiceQ: '횡단보도! 어떤 불이 켜지면 길을 건너야 할까?',
             voiceOk: '정답! 초록불에 손을 들고 안전하게 건너요!',
-            promptSheet: 'good_habits_sheet',
-            promptFrame: 0,
+            promptSheet: 'good_habits_sheet', promptFrame: 0,
             choices: [
-              { ok: false, sheet: 'good_habits_sheet', frame: 1 },
-              { ok: false, sheet: 'good_habits_sheet', frame: 2 },
-              { ok: true, sheet: 'good_habits_sheet', frame: 3 }
+              { ok: false, sheet: 'good_habits_sheet', frame: 1, label: '빨간불' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 2, label: '노란불' },
+              { ok: true, sheet: 'good_habits_sheet', frame: 3, label: '초록불' }
+            ]
+          },
+          {
+            id: 'traffic_red',
+            titleKo: '멈춰야 할 때는 어떤 불일까요?',
+            voiceQ: '길을 건너지 않고 멈춰서 기다려야 하는 불은 무엇일까?',
+            voiceOk: '정답! 빨간불에는 꼭 멈춰서 기다려요!',
+            promptSheet: 'good_habits_sheet', promptFrame: 0,
+            choices: [
+              { ok: true, sheet: 'good_habits_sheet', frame: 1, label: '빨간불' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 2, label: '노란불' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 3, label: '초록불' }
             ]
           },
           {
             id: 'trash_bin',
+            titleKo: '다 먹은 쓰레기는 어디에 버릴까요?',
             voiceQ: '다 먹은 쓰레기는 어디에 버려야 할까?',
             voiceOk: '정답! 쓰레기는 쓰레기통에 쏙 버려요!',
-            promptSheet: 'good_habits_sheet',
-            promptFrame: 4,
+            promptSheet: 'good_habits_sheet', promptFrame: 4,
             choices: [
-              { ok: true, sheet: 'good_habits_sheet', frame: 5 },
-              { ok: false, sheet: 'good_habits_sheet', frame: 6 },
-              { ok: false, sheet: 'good_habits_sheet', frame: 7 }
+              { ok: true, sheet: 'good_habits_sheet', frame: 5, label: '쓰레기통' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 6, label: '꽃밭' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 7, label: '도로' }
             ]
           },
           {
             id: 'recycle_plastic',
+            titleKo: '플라스틱 페트병은 어느 통에 넣을까요?',
             voiceQ: '플라스틱 페트병은 어느 분리수거함에 넣을까?',
             voiceOk: '정답! 파란 분리수거함에 쏙! 환경 지킴이 최고!',
-            promptSheet: 'good_habits_sheet',
-            promptFrame: 8,
+            promptSheet: 'good_habits_sheet', promptFrame: 8,
             choices: [
-              { ok: true, sheet: 'good_habits_sheet', frame: 9 },
-              { ok: false, sheet: 'good_habits_sheet', frame: 10 },
-              { ok: false, sheet: 'good_habits_sheet', frame: 11 }
+              { ok: true, sheet: 'good_habits_sheet', frame: 9, label: '파란 통' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 10, label: '노란 통' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 11, label: '갈색 통' }
+            ]
+          },
+          {
+            id: 'recycle_paper',
+            titleKo: '종이 쓰레기는 어느 통에 넣을까요?',
+            voiceQ: '종이 쓰레기는 노란 종이 분리수거함에 넣어요! 찾아볼까?',
+            voiceOk: '정답! 종이는 노란 분리수거함에 쏙!',
+            promptSheet: 'good_habits_sheet', promptFrame: 4,
+            choices: [
+              { ok: false, sheet: 'good_habits_sheet', frame: 9, label: '파란 통' },
+              { ok: true, sheet: 'good_habits_sheet', frame: 10, label: '노란 통' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 11, label: '갈색 통' }
+            ]
+          },
+          {
+            id: 'recycle_leaf',
+            titleKo: '나뭇잎·자연 쓰레기는 어느 통일까요?',
+            voiceQ: '나뭇잎 그림이 있는 갈색 통을 찾아볼까?',
+            voiceOk: '정답! 갈색 통에 쏙 잘 찾았어요!',
+            promptSheet: 'good_habits_sheet', promptFrame: 6,
+            choices: [
+              { ok: false, sheet: 'good_habits_sheet', frame: 9, label: '파란 통' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 10, label: '노란 통' },
+              { ok: true, sheet: 'good_habits_sheet', frame: 11, label: '갈색 통' }
             ]
           },
           {
             id: 'wash_hands',
+            titleKo: '손에 진흙이 묻었어요! 무엇으로 씻을까요?',
             voiceQ: '손에 진흙이 묻었어요! 무엇으로 깨끗이 씻을까?',
             voiceOk: '정답! 비누 거품으로 뽀득뽀득 손을 씻어요!',
-            promptSheet: 'good_habits_sheet',
-            promptFrame: 12,
+            promptSheet: 'good_habits_sheet', promptFrame: 12,
             choices: [
-              { ok: true, sheet: 'good_habits_sheet', frame: 13 },
-              { ok: false, sheet: 'good_habits_sheet', frame: 14 },
-              { ok: false, sheet: 'good_habits_sheet', frame: 7 }
+              { ok: true, sheet: 'good_habits_sheet', frame: 13, label: '비누 거품' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 7, label: '도로' }
             ]
           },
           {
             id: 'brush_teeth',
+            titleKo: '달콤한 간식을 먹었어요! 무엇으로 이를 닦을까요?',
             voiceQ: '달콤한 간식을 먹었어요! 무엇으로 이를 닦을까?',
             voiceOk: '정답! 칫솔로 치카치카 깨끗하게 이를 닦아요!',
-            promptSheet: 'new_modes_sheet',
-            promptFrame: 13,
+            promptSheet: 'new_modes_sheet', promptFrame: 13,
             choices: [
-              { ok: true, sheet: 'good_habits_sheet', frame: 15 },
-              { ok: false, sheet: 'good_habits_sheet', frame: 14 },
-              { ok: false, sheet: 'good_habits_sheet', frame: 4 }
+              { ok: true, sheet: 'good_habits_sheet', frame: 15, label: '칫솔' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 4, label: '쓰레기' }
+            ]
+          },
+          {
+            id: 'crosswalk_safe',
+            titleKo: '길을 건널 때는 어디로 건너야 할까요?',
+            voiceQ: '자동차가 다니는 길은 어디로 안전하게 건너야 할까?',
+            voiceOk: '정답! 꼭 횡단보도로 안전하게 건너요!',
+            promptSheet: 'good_habits_sheet', promptFrame: 7,
+            choices: [
+              { ok: true, sheet: 'good_habits_sheet', frame: 0, label: '횡단보도' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙탕' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 5, label: '쓰레기통' }
+            ]
+          },
+          {
+            id: 'fire_emergency',
+            titleKo: '불이 났을 때 도와주는 차는 무엇일까요?',
+            voiceQ: '불이 났을 때 삐뽀삐뽀 출동하는 차는 무엇일까?',
+            voiceOk: '정답! 용감한 소방차가 출동해요!',
+            promptSheet: 'good_habits_sheet', promptFrame: 1,
+            choices: [
+              { ok: true, sheet: 'cars_sheet', frame: 1, label: '소방차' },
+              { ok: false, sheet: 'new_modes_sheet', frame: 9, label: '아이스크림' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 5, label: '쓰레기통' }
+            ]
+          },
+          {
+            id: 'police_help',
+            titleKo: '길을 잃었을 때 도와주는 차는 무엇일까요?',
+            voiceQ: '길을 잃거나 도움이 필요할 때 도와주는 차는 무엇일까?',
+            voiceOk: '정답! 멋진 경찰차가 도와줘요!',
+            promptSheet: 'good_habits_sheet', promptFrame: 7,
+            choices: [
+              { ok: true, sheet: 'cars_sheet', frame: 2, label: '경찰차' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙탕' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 4, label: '쓰레기' }
+            ]
+          },
+          {
+            id: 'park_clean',
+            titleKo: '예쁜 꽃밭을 깨끗하게 지키려면 쓰레기는 어디로?',
+            voiceQ: '예쁜 꽃밭을 깨끗하게 지키려면 쓰레기를 어디에 버릴까?',
+            voiceOk: '정답! 쓰레기통에 버려서 꽃밭을 지켜요!',
+            promptSheet: 'good_habits_sheet', promptFrame: 6,
+            choices: [
+              { ok: true, sheet: 'good_habits_sheet', frame: 5, label: '쓰레기통' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙탕' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 7, label: '도로' }
             ]
           }
         ];
         if (typeof scene.habitIdx !== 'number') scene.habitIdx = 0;
 
+        function showPoliteAward() {
+          scene.modeContainer.removeAll(true);
+          var awardBg = scene.add.rectangle(480, 270, 520, 340, 0xffffff, 0.98).setStrokeStyle(8, 0xfbbf24, 1);
+          var trophy = scene.add.sprite(480, 198, 'cars_sheet', 7).setDisplaySize(136, 136);
+          var title = scene.add.text(480, 304, '🏆 예의 바른 어린이 상!', {
+            fontFamily: FONT_STACK, fontSize: '30px', fontStyle: 'bold', color: '#b45309'
+          }).setOrigin(0.5);
+          var sub = scene.add.text(480, 348, '12가지 바른 생활 규칙을 모두 맞췄어요!', {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#334155'
+          }).setOrigin(0.5);
+          var againBg = scene.add.rectangle(480, 404, 190, 46, 0x22c55e, 1).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
+          var againTxt = scene.add.text(480, 404, '다시 놀기 ▶', {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#ffffff'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([awardBg, trophy, title, sub, againBg, againTxt]);
+
+          if (Audio) {
+            Audio.playFanfare();
+            Audio.speakBilingual('Congratulations!', '축하해요! 예의 바른 어린이 상을 받았어요! 정말 최고야!', { priority: true });
+          }
+          scene.spawnConfettiShower();
+
+          againBg.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            scene.habitIdx = 0;
+            startHabitRound();
+          });
+        }
+
         function startHabitRound() {
           scene.modeContainer.removeAll(true);
-          var q = QUIZZES[scene.habitIdx % QUIZZES.length];
+          if (scene.habitIdx >= QUIZZES.length) {
+            showPoliteAward();
+            return;
+          }
+          var q = QUIZZES[scene.habitIdx];
           var solved = false;
 
-          var cardBg = scene.add.rectangle(480, 196, 360, 210, 0xffffff, 0.96).setStrokeStyle(6, 0x22c55e, 1);
-          var promptSpr = scene.add.sprite(480, 196, q.promptSheet, q.promptFrame).setDisplaySize(172, 172);
-          scene.modeContainer.add([cardBg, promptSpr]);
+          // Readable Korean Question Banner for Parent & Child Co-Play!
+          var qBg = scene.add.rectangle(480, 56, 520, 44, 0x0f172a, 0.86).setStrokeStyle(3, 0x22c55e, 1);
+          var qTxt = scene.add.text(480, 56, '(' + (scene.habitIdx + 1) + '/' + QUIZZES.length + ') ' + q.titleKo, {
+            fontFamily: FONT_STACK, fontSize: '17px', fontStyle: 'bold', color: '#dcfce7'
+          }).setOrigin(0.5);
+
+          var cardBg = scene.add.rectangle(480, 198, 340, 200, 0xffffff, 0.96).setStrokeStyle(6, 0x22c55e, 1);
+          var promptSpr = scene.add.sprite(480, 198, q.promptSheet, q.promptFrame).setDisplaySize(166, 166);
+          scene.modeContainer.add([qBg, qTxt, cardBg, promptSpr]);
 
           if (Audio) Audio.speakBilingual('', q.voiceQ);
 
@@ -3940,9 +4063,12 @@
             var cx = 270 + idx * 210;
             var cy = 408;
             var wrap = scene.add.container(cx, cy);
-            var bg = scene.add.rectangle(0, 0, 154, 138, 0xffffff, 0.96).setStrokeStyle(5, 0x38bdf8, 1);
-            var spr = scene.add.sprite(0, 0, ch.sheet, ch.frame).setDisplaySize(118, 118);
-            wrap.add([bg, spr]);
+            var bg = scene.add.rectangle(0, 0, 158, 148, 0xffffff, 0.96).setStrokeStyle(5, 0x38bdf8, 1);
+            var spr = scene.add.sprite(0, -12, ch.sheet, ch.frame).setDisplaySize(104, 104);
+            var lbl = scene.add.text(0, 54, ch.label || '', {
+              fontFamily: FONT_STACK, fontSize: '15px', fontStyle: 'bold', color: '#1e293b'
+            }).setOrigin(0.5);
+            wrap.add([bg, spr, lbl]);
             scene.modeContainer.add(wrap);
 
             bg.setInteractive({ useHandCursor: true });
