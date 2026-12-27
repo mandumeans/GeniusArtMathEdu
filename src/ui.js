@@ -31,9 +31,13 @@
     kitchen_treats: 'bg_kitchen_cafe',
     car_assembly: 'bg_carwash',
     picture_puzzle: 'bg_peekaboo_safari',
-    color_sort: 'bg_fuel',
+    color_sort: 'bg_kitchen_cafe',
     size_order: 'bg_bridge',
-    memory_cards: 'bg_kitchen_cafe'
+    memory_cards: 'bg_kitchen_cafe',
+    hangul_play: 'bg_phonics',
+    alphabet_play: 'bg_phonics',
+    number_play: 'bg_phonics',
+    good_habits: 'playworld_bg'
   };
 
   // Target Hues & RGB Accents for Eye-Preserving HSV Body Recoloring
@@ -435,7 +439,7 @@
       }
     }
 
-    var dockSlots = document.querySelectorAll('.mode-giant-btn .mode-icon-slot');
+    var dockSlots = document.querySelectorAll('.mode-icon-slot');
     for (var k = 0; k < dockSlots.length; k++) {
       var slot = dockSlots[k];
       var carFrameAttr = slot.getAttribute('data-frame');
@@ -1380,6 +1384,18 @@
       },
 
       spawnConfettiShower: function () {
+        // Record current mode as completed for 1-game-per-row progressive unlock!
+        if (appState && appState.mode && typeof window !== 'undefined' && window.localStorage) {
+          try {
+            var rawC = window.localStorage.getItem('game_completed_modes_v1');
+            var arrC = rawC ? JSON.parse(rawC) : [];
+            if (!Array.isArray(arrC)) arrC = [];
+            if (arrC.indexOf(appState.mode) === -1) {
+              arrC.push(appState.mode);
+              window.localStorage.setItem('game_completed_modes_v1', JSON.stringify(arrC));
+            }
+          } catch (e) {}
+        }
         var palette = [0xff4d5a, 0xffd53d, 0x4cd964, 0x3b9eff, 0xa55eea, 0xf472b6];
         for (var i = 0; i < 22; i++) {
           var sx = Phaser.Math.Between(120, 840);
@@ -1881,6 +1897,18 @@
           } else if (modeId === 'memory_cards') {
             scene.vroomyContainer.setVisible(false);
             scene.buildMemoryCardsMode();
+          } else if (modeId === 'hangul_play') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildHangulPlayMode();
+          } else if (modeId === 'alphabet_play') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildAlphabetPlayMode();
+          } else if (modeId === 'number_play') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildNumberPlayMode();
+          } else if (modeId === 'good_habits') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildGoodHabitsMode();
           }
         }
 
@@ -2416,7 +2444,7 @@
       },
 
       // =========================================================================
-      // MODE 9: 4-PIECE PICTURE PUZZLE (2x2 그림 퍼즐 — Spatial Jigsaw Logic)
+      // MODE 9: PROGRESSIVE PICTURE PUZZLE (4 -> 9 -> 16조각 자동 레벨업 & 10종 그림)
       // =========================================================================
       buildPicturePuzzleMode: function () {
         var scene = this;
@@ -2426,63 +2454,106 @@
         scene.setCharacterAnchors(92, 488, 868, 488);
 
         var PUZZLES = [
-          { key: 'lupa_clean', label: '핑크 루파 퍼즐' },
-          { key: 'mossi_clean', label: '강아지 모시 퍼즐' }
+          { type: 'image', key: 'lupa_clean', label: '핑크 루파' },
+          { type: 'image', key: 'mossi_clean', label: '강아지 모시' },
+          { type: 'sheet', key: 'cars_sheet', frame: 0, frameSize: 256, label: '빨간 부릉이' },
+          { type: 'sheet', key: 'cars_sheet', frame: 1, frameSize: 256, label: '용감한 소방차' },
+          { type: 'sheet', key: 'cars_sheet', frame: 2, frameSize: 256, label: '출동 경찰차' },
+          { type: 'sheet', key: 'cars_sheet', frame: 3, frameSize: 256, label: '힘센 덤프트럭' },
+          { type: 'sheet', key: 'new_modes_sheet', frame: 0, frameSize: 256, label: '아기 사자' },
+          { type: 'sheet', key: 'new_modes_sheet', frame: 1, frameSize: 256, label: '아기 코끼리' },
+          { type: 'sheet', key: 'new_modes_sheet', frame: 3, frameSize: 256, label: '아기 공룡' },
+          { type: 'sheet', key: 'new_modes_sheet', frame: 5, frameSize: 256, label: '아기 판다' }
         ];
-        var puzzleIdx = 0;
+        if (typeof scene.puzzleRoundNum !== 'number') scene.puzzleRoundNum = 0;
 
         function startPuzzleRound() {
           scene.modeContainer.removeAll(true);
-          var puz = PUZZLES[puzzleIdx % PUZZLES.length];
-          puzzleIdx += 1;
+          var rNum = scene.puzzleRoundNum;
+          var puz = PUZZLES[rNum % PUZZLES.length];
+          // Natural automatic progression: rounds 0-1 => 4 pieces (2x2), rounds 2-4 => 9 pieces (3x3), rounds 5+ => 16 pieces (4x4)!
+          var gridN = rNum < 2 ? 2 : (rNum < 5 ? 3 : 4);
+          var totalPieces = gridN * gridN;
 
-          var headerBg = scene.add.rectangle(480, 58, 340, 44, 0x0f172a, 0.84).setStrokeStyle(3, 0xa855f7, 1);
-          var headerTxt = scene.add.text(480, 58, puz.label + ' 4조각을 맞춰봐!', {
+          var headerBg = scene.add.rectangle(480, 52, 380, 42, 0x0f172a, 0.85).setStrokeStyle(3, 0xa855f7, 1);
+          var headerTxt = scene.add.text(480, 52, 'Lv.' + (rNum + 1) + ' ' + puz.label + ' 퍼즐 (' + totalPieces + '조각)', {
             fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#f3e8ff'
           }).setOrigin(0.5);
           scene.modeContainer.add([headerBg, headerTxt]);
 
           var boardX = 480;
-          var boardY = 238;
-          var cell = 112;
+          var boardY = 290;
+          var boardSize = 288;
+          var cell = Math.floor(boardSize / gridN);
 
-          // Board background & faint guide
-          var boardBg = scene.add.rectangle(boardX, boardY, cell * 2 + 12, cell * 2 + 12, 0xffffff, 0.92).setStrokeStyle(5, 0xa855f7, 1);
-          var guideImg = scene.add.image(boardX, boardY, puz.key).setDisplaySize(cell * 2, cell * 2).setAlpha(0.18);
+          var boardBg = scene.add.rectangle(boardX, boardY, cell * gridN + 12, cell * gridN + 12, 0xffffff, 0.94).setStrokeStyle(5, 0xa855f7, 1);
+          var guideImg = puz.type === 'sheet'
+            ? scene.add.sprite(boardX, boardY, puz.key, puz.frame).setDisplaySize(cell * gridN, cell * gridN).setAlpha(0.18)
+            : scene.add.image(boardX, boardY, puz.key).setDisplaySize(cell * gridN, cell * gridN).setAlpha(0.18);
           scene.modeContainer.add([boardBg, guideImg]);
 
           var tex = scene.textures.get(puz.key).getSourceImage();
-          var halfW = Math.floor(tex.width / 2);
-          var halfH = Math.floor(tex.height / 2);
+          var baseX = 0;
+          var baseY = 0;
+          var srcW = tex.width;
+          var srcH = tex.height;
+          if (puz.type === 'sheet') {
+            var cols = Math.max(1, Math.round(tex.width / puz.frameSize));
+            baseX = (puz.frame % cols) * puz.frameSize;
+            baseY = Math.floor(puz.frame / cols) * puz.frameSize;
+            srcW = puz.frameSize;
+            srcH = puz.frameSize;
+          }
+          var sliceW = Math.floor(srcW / gridN);
+          var sliceH = Math.floor(srcH / gridN);
 
-          var trayPositions = [
-            { x: 210, y: 444 },
-            { x: 390, y: 444 },
-            { x: 570, y: 444 },
-            { x: 750, y: 444 }
-          ].sort(function () { return Math.random() - 0.5; });
+          // Neat non-overlapping left & right side trays for 4, 9, or 16 pieces
+          var trayPositions = [];
+          if (gridN === 2) {
+            trayPositions = [
+              { x: 170, y: 215 }, { x: 170, y: 365 },
+              { x: 790, y: 215 }, { x: 790, y: 365 }
+            ];
+          } else if (gridN === 3) {
+            trayPositions = [
+              { x: 118, y: 162 }, { x: 226, y: 162 },
+              { x: 118, y: 274 }, { x: 226, y: 274 },
+              { x: 172, y: 386 },
+              { x: 734, y: 162 }, { x: 842, y: 162 },
+              { x: 734, y: 274 }, { x: 842, y: 274 }
+            ];
+          } else {
+            for (var li = 0; li < 8; li++) {
+              trayPositions.push({ x: 112 + (li % 2) * 86, y: 146 + Math.floor(li / 2) * 86 });
+            }
+            for (var ri = 0; ri < 8; ri++) {
+              trayPositions.push({ x: 762 + (ri % 2) * 86, y: 146 + Math.floor(ri / 2) * 86 });
+            }
+          }
+          trayPositions.sort(function () { return Math.random() - 0.5; });
 
           var solvedCount = 0;
-          for (var q = 0; q < 4; q++) {
+          var snapDist = gridN === 4 ? 58 : 75;
+          for (var q = 0; q < totalPieces; q++) {
             (function (quadIdx) {
-              var col = quadIdx % 2;
-              var row = Math.floor(quadIdx / 2);
-              var targetX = boardX - cell / 2 + col * cell;
-              var targetY = boardY - cell / 2 + row * cell;
+              var col = quadIdx % gridN;
+              var row = Math.floor(quadIdx / gridN);
+              var targetX = boardX - (cell * gridN) / 2 + cell / 2 + col * cell;
+              var targetY = boardY - (cell * gridN) / 2 + cell / 2 + row * cell;
 
-              var slotBorder = scene.add.rectangle(targetX, targetY, cell, cell, 0xf3e8ff, 0.15).setStrokeStyle(2, 0xc084fc, 0.8);
+              var slotBorder = scene.add.rectangle(targetX, targetY, cell, cell, 0xf3e8ff, 0.14).setStrokeStyle(2, 0xc084fc, 0.78);
               scene.modeContainer.add(slotBorder);
 
-              var pieceKey = 'puz_' + puz.key + '_' + quadIdx;
+              var pieceKey = 'puz_' + puz.key + '_' + (puz.frame || 0) + '_' + gridN + '_' + quadIdx;
               if (!scene.textures.exists(pieceKey)) {
-                var cTex = scene.textures.createCanvas(pieceKey, halfW, halfH);
-                cTex.getContext().drawImage(tex, col * halfW, row * halfH, halfW, halfH, 0, 0, halfW, halfH);
+                var cTex = scene.textures.createCanvas(pieceKey, sliceW, sliceH);
+                cTex.getContext().drawImage(tex, baseX + col * sliceW, baseY + row * sliceH, sliceW, sliceH, 0, 0, sliceW, sliceH);
                 cTex.refresh();
               }
 
               var home = trayPositions[quadIdx];
               var piece = scene.add.image(home.x, home.y, pieceKey)
-                .setDisplaySize(cell - 8, cell - 8)
+                .setDisplaySize(cell - 4, cell - 4)
                 .setInteractive({ draggable: true, useHandCursor: true });
               scene.input.setDraggable(piece);
               scene.modeContainer.add(piece);
@@ -2495,31 +2566,32 @@
               piece.on('dragend', function () {
                 if (snapped) return;
                 var dist = Phaser.Math.Distance.Between(piece.x, piece.y, targetX, targetY);
-                if (dist <= 85) {
+                if (dist <= snapDist) {
                   snapped = true;
                   solvedCount += 1;
                   piece.disableInteractive();
                   piece.setDisplaySize(cell, cell);
-                  scene.tweens.add({ targets: piece, x: targetX, y: targetY, duration: 180, ease: 'Back.easeOut' });
+                  scene.tweens.add({ targets: piece, x: targetX, y: targetY, duration: 150, ease: 'Back.easeOut' });
                   if (Audio) {
                     Audio.playMagneticSnap();
                     Audio.speakByKey('logic_snap');
                   }
-                  if (scene.spawnStarburst) scene.spawnStarburst(targetX, targetY, 8);
+                  if (scene.spawnStarburst) scene.spawnStarburst(targetX, targetY, 7);
 
-                  if (solvedCount >= 4) {
+                  if (solvedCount >= totalPieces) {
                     if (Audio) {
                       Audio.playFanfare();
-                      Audio.cheerPlayerWithReason('우와! 4조각 그림 퍼즐을 완벽하게 맞췄어요!');
+                      Audio.cheerPlayerWithReason('우와! ' + totalPieces + '조각 ' + puz.label + ' 퍼즐 완성! 다음 단계로!');
                     }
-                    if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: puz.key === 'lupa_clean' ? 'lupa' : 'mossi' });
+                    if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: rNum % 2 === 0 ? 'lupa' : 'mossi' });
                     scene.spawnConfettiShower();
+                    scene.puzzleRoundNum += 1;
                     scene.time.delayedCall(2200, function () {
                       if (appState && appState.mode === 'picture_puzzle') startPuzzleRound();
                     });
                   }
                 } else {
-                  scene.tweens.add({ targets: piece, x: home.x, y: home.y, duration: 220, ease: 'Back.easeOut' });
+                  scene.tweens.add({ targets: piece, x: home.x, y: home.y, duration: 200, ease: 'Back.easeOut' });
                 }
               });
             })(q);
@@ -2542,19 +2614,20 @@
         var BASKETS = [
           { color: 'red', label: '빨강 바구니', hex: 0xef4444, x: 240, y: 428 },
           { color: 'yellow', label: '노랑 바구니', hex: 0xfacc15, x: 480, y: 428 },
-          { color: 'blue', label: '파랑 바구니', hex: 0x3b82f6, x: 720, y: 428 }
+          { color: 'green', label: '초록 바구니', hex: 0x22c55e, x: 720, y: 428 }
         ];
 
         var ITEMS = [
+          { color: 'red', sheet: 'cars_sheet', frame: 0, voice: 'color_red' },
           { color: 'red', sheet: 'cars_sheet', frame: 1, voice: 'color_red' },
           { color: 'red', sheet: 'cars_sheet', frame: 9, voice: 'color_red' },
           { color: 'red', sheet: 'new_modes_sheet', frame: 14, voice: 'color_red' },
           { color: 'yellow', sheet: 'cars_sheet', frame: 10, voice: 'color_yellow' },
           { color: 'yellow', sheet: 'new_modes_sheet', frame: 4, voice: 'color_yellow' },
           { color: 'yellow', sheet: 'new_modes_sheet', frame: 15, voice: 'color_yellow' },
-          { color: 'blue', sheet: 'cars_sheet', frame: 2, voice: 'color_blue' },
-          { color: 'blue', sheet: 'new_modes_sheet', frame: 1, voice: 'color_blue' },
-          { color: 'blue', sheet: 'new_modes_sheet', frame: 12, voice: 'color_blue' }
+          { color: 'green', sheet: 'new_modes_sheet', frame: 3, voice: 'color_green' },
+          { color: 'green', sheet: 'new_modes_sheet', frame: 6, voice: 'color_green' },
+          { color: 'green', sheet: 'new_modes_sheet', frame: 11, voice: 'color_green' }
         ];
 
         function startSortRound() {
@@ -2579,9 +2652,13 @@
           roundItems.forEach(function (it, idx) {
             var homeX = 200 + idx * 140;
             var homeY = 216;
-            var spr = scene.add.sprite(homeX, homeY, it.sheet, it.frame)
-              .setDisplaySize(108, 108)
-              .setInteractive({ draggable: true, useHandCursor: true });
+            var itemWrap = scene.add.container(homeX, homeY);
+            var itemHalo = scene.add.circle(0, 0, 56, 0xffffff, 0.94).setStrokeStyle(4, 0x0f172a, 0.22);
+            var itemSpr = scene.add.sprite(0, 0, it.sheet, it.frame).setDisplaySize(96, 96);
+            itemWrap.add([itemHalo, itemSpr]);
+            itemWrap.setSize(112, 112);
+            itemWrap.setInteractive({ draggable: true, useHandCursor: true });
+            var spr = itemWrap;
             scene.input.setDraggable(spr);
             scene.modeContainer.add(spr);
 
@@ -2675,12 +2752,17 @@
           ];
 
           SLOTS.forEach(function (sl) {
-            var ped = scene.add.rectangle(sl.x, 338 - sl.pedH / 2, 146, sl.pedH, 0x10b981, 0.88).setStrokeStyle(4, 0xffffff, 1);
-            var lbl = scene.add.text(sl.x, 338 - sl.pedH / 2, sl.label, {
-              fontFamily: FONT_STACK, fontSize: '16px', fontStyle: 'bold', color: '#ffffff'
-            }).setOrigin(0.5);
-            scene.modeContainer.add([ped, lbl]);
+            var ped = scene.add.rectangle(sl.x, 344 - sl.pedH / 2, 152, sl.pedH, 0x10b981, 0.9).setStrokeStyle(4, 0xffffff, 1);
+            // Visual Size-Matched Silhouette Guide (Zero-Reading Intuitive UI for 3-Year-Olds!)
+            var guideRing = scene.add.circle(sl.x, sl.y, sl.size * 0.54, 0xffffff, 0.25)
+              .setStrokeStyle(4, 0xfef08a, 0.95);
+            var silhouette = scene.add.sprite(sl.x, sl.y, subj.sheet, subj.frame)
+              .setDisplaySize(sl.size, sl.size)
+              .setTint(0x0f172a)
+              .setAlpha(0.28);
+            scene.modeContainer.add([ped, guideRing, silhouette]);
           });
+          if (Audio) Audio.speakBilingual('Small, Medium, Big!', '작은 것부터 큰 순서대로 맞춰볼까?');
 
           var shuffledOrder = [0, 1, 2].sort(function () { return Math.random() - 0.5; });
           var placed = 0;
@@ -2721,7 +2803,14 @@
                   if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' });
                   scene.spawnConfettiShower();
                   scene.time.delayedCall(2200, function () {
-                    if (appState && appState.mode === 'size_order') startSizeRound();
+                    if (appState && appState.mode === 'size_order') {
+                      scene.sizePatternToggle = !scene.sizePatternToggle;
+                      if (scene.sizePatternToggle && scene.buildPatternTrainMode) {
+                        scene.buildPatternTrainMode(true);
+                      } else {
+                        startSizeRound();
+                      }
+                    }
                   });
                 }
               } else {
@@ -2754,34 +2843,51 @@
           { frame: 5, voice: 'peek_panda' }
         ];
 
+        if (typeof scene.memoryLevel !== 'number') scene.memoryLevel = 1;
+
         function startMemoryRound() {
           scene.modeContainer.removeAll(true);
-          var headerBg = scene.add.rectangle(480, 62, 360, 46, 0x0f172a, 0.84).setStrokeStyle(3, 0xf472b6, 1);
-          var headerTxt = scene.add.text(480, 62, '똑같은 짝꿍 카드 2장을 찾아봐!', {
+          var lv = scene.memoryLevel;
+          // Progressive pairs: Lv.1 => 3 pairs (6 cards), Lv.2 => 4 pairs (8 cards), Lv.3 => 5 pairs (10 cards), Lv.4+ => 6 pairs (12 cards)!
+          var pairCount = Math.min(2 + lv, 6);
+          var totalCards = pairCount * 2;
+
+          var headerBg = scene.add.rectangle(480, 56, 380, 44, 0x0f172a, 0.85).setStrokeStyle(3, 0xf472b6, 1);
+          var headerTxt = scene.add.text(480, 56, 'Lv.' + lv + ' 짝꿍 기억력 (' + totalCards + '장 · ' + pairCount + '쌍)', {
             fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#fce7f3'
           }).setOrigin(0.5);
           scene.modeContainer.add([headerBg, headerTxt]);
 
-          var chosen = POOL.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+          var chosen = POOL.slice().sort(function () { return Math.random() - 0.5; }).slice(0, pairCount);
           var deck = chosen.concat(chosen).sort(function () { return Math.random() - 0.5; });
+
+          var cols = totalCards === 6 ? 3 : (totalCards === 10 ? 5 : 4);
+          var rows = Math.ceil(totalCards / cols);
+          var cardSize = rows === 3 ? 114 : (cols === 5 ? 116 : 138);
+          var gapX = cols === 5 ? 138 : (cols === 4 ? 156 : 186);
+          var gapY = rows === 3 ? 132 : 168;
+          var startX = 480 - ((cols - 1) * gapX) / 2;
+          var startY = rows === 3 ? 168 : 206;
 
           var openCards = [];
           var lockBoard = false;
           var matchedPairs = 0;
 
           deck.forEach(function (cardData, idx) {
-            var col = idx % 3;
-            var row = Math.floor(idx / 3);
-            var cx = 290 + col * 190;
-            var cy = 200 + row * 176;
+            var col = idx % cols;
+            var row = Math.floor(idx / cols);
+            var cx = startX + col * gapX;
+            var cy = startY + row * gapY;
 
             var cardWrap = scene.add.container(cx, cy);
-            var backBg = scene.add.rectangle(0, 0, 148, 148, 0xec4899, 1).setStrokeStyle(5, 0xffffff, 1);
+            var backBg = scene.add.rectangle(0, 0, cardSize, cardSize, 0xec4899, 1).setStrokeStyle(5, 0xffffff, 1);
             var backMark = scene.add.text(0, 0, '?', {
-              fontFamily: FONT_STACK, fontSize: '58px', fontStyle: 'bold', color: '#ffffff'
+              fontFamily: FONT_STACK, fontSize: Math.round(cardSize * 0.42) + 'px', fontStyle: 'bold', color: '#ffffff'
             }).setOrigin(0.5);
-            var frontBg = scene.add.rectangle(0, 0, 148, 148, 0xffffff, 1).setStrokeStyle(5, 0xfbbf24, 1).setVisible(false);
-            var frontSpr = scene.add.sprite(0, 0, 'new_modes_sheet', cardData.frame).setDisplaySize(116, 116).setVisible(false);
+            var frontBg = scene.add.rectangle(0, 0, cardSize, cardSize, 0xffffff, 1).setStrokeStyle(5, 0xfbbf24, 1).setVisible(false);
+            var frontSpr = scene.add.sprite(0, 0, 'new_modes_sheet', cardData.frame)
+              .setDisplaySize(Math.round(cardSize * 0.78), Math.round(cardSize * 0.78))
+              .setVisible(false);
 
             cardWrap.add([backBg, backMark, frontBg, frontSpr]);
             scene.modeContainer.add(cardWrap);
@@ -2831,13 +2937,14 @@
                   openCards = [];
                   lockBoard = false;
 
-                  if (matchedPairs >= 3) {
+                  if (matchedPairs >= pairCount) {
                     if (Audio) {
                       Audio.playFanfare();
-                      Audio.cheerPlayerWithReason('우와! 모든 짝꿍 카드를 다 찾았어요!');
+                      Audio.cheerPlayerWithReason('우와! ' + totalCards + '장 짝꿍 카드를 모두 찾았어요!');
                     }
                     if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' });
                     scene.spawnConfettiShower();
+                    scene.memoryLevel = Math.min((scene.memoryLevel || 1) + 1, 4);
                     scene.time.delayedCall(2200, function () {
                       if (appState && appState.mode === 'memory_cards') startMemoryRound();
                     });
@@ -2861,6 +2968,741 @@
         }
 
         startMemoryRound();
+      },
+
+      // =========================================================================
+      // REUSABLE RAINBOW-INK FINGER TRACING BOARD (한글·알파벳·숫자 따라 그리기)
+      // =========================================================================
+      openTraceBoard: function (charText, accentHex, onClose) {
+        var scene = this;
+        var Audio = getAudio();
+        var overlay = scene.add.container(0, 0).setDepth(95);
+        var dim = scene.add.rectangle(480, 270, 960, 540, 0x0f172a, 0.55).setInteractive();
+        var padBg = scene.add.rectangle(480, 276, 460, 380, 0xffffff, 0.98).setStrokeStyle(6, accentHex || 0x38bdf8, 1);
+        var titleTxt = scene.add.text(480, 114, '손가락으로 "' + charText + '" 따라 그려봐!', {
+          fontFamily: FONT_STACK, fontSize: '20px', fontStyle: 'bold', color: '#0f172a'
+        }).setOrigin(0.5);
+        var ghostChar = scene.add.text(480, 276, charText, {
+          fontFamily: FONT_STACK, fontSize: '230px', fontStyle: 'bold', color: '#cbd5e1'
+        }).setOrigin(0.5).setAlpha(0.55);
+
+        var inkGfx = scene.add.graphics();
+        var drawZone = scene.add.rectangle(480, 276, 430, 290, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+
+        var isDrawing = false;
+        var lastX = 0;
+        var lastY = 0;
+        var strokeCount = 0;
+        var rainbow = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7, 0xec4899];
+
+        drawZone.on('pointerdown', function (pointer) {
+          isDrawing = true;
+          lastX = pointer.x;
+          lastY = pointer.y;
+          inkGfx.fillStyle(rainbow[strokeCount % rainbow.length], 1);
+          inkGfx.fillCircle(lastX, lastY, 13);
+        });
+        drawZone.on('pointermove', function (pointer) {
+          if (!isDrawing || !pointer.isDown) return;
+          var col = rainbow[Math.floor(strokeCount / 6) % rainbow.length];
+          inkGfx.lineStyle(26, col, 1);
+          inkGfx.beginPath();
+          inkGfx.moveTo(lastX, lastY);
+          inkGfx.lineTo(pointer.x, pointer.y);
+          inkGfx.strokePath();
+          inkGfx.fillStyle(col, 1);
+          inkGfx.fillCircle(pointer.x, pointer.y, 13);
+          lastX = pointer.x;
+          lastY = pointer.y;
+          strokeCount += 1;
+        });
+        var stopDraw = function () { isDrawing = false; };
+        scene.input.on('pointerup', stopDraw);
+
+        // Clear Button
+        var clearBg = scene.add.rectangle(365, 434, 136, 46, 0x64748b, 1).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
+        var clearTxt = scene.add.text(365, 434, '다시 쓰기', {
+          fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#ffffff'
+        }).setOrigin(0.5);
+        clearBg.on('pointerdown', function (p, lx, ly, ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          inkGfx.clear();
+          strokeCount = 0;
+          if (Audio) Audio.playPop();
+        });
+
+        // Done Button
+        var doneBg = scene.add.rectangle(575, 434, 176, 46, 0x22c55e, 1).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
+        var doneTxt = scene.add.text(575, 434, '다 그렸어요 ✓', {
+          fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#ffffff'
+        }).setOrigin(0.5);
+        doneBg.on('pointerdown', function (p, lx, ly, ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          scene.input.off('pointerup', stopDraw);
+          if (Audio) {
+            Audio.playFanfare();
+            Audio.speakBilingual('', charText + '! 정말 멋지게 그렸어요!', { priority: true });
+          }
+          if (scene.spawnStarburst) scene.spawnStarburst(480, 270, 14);
+          scene.spawnConfettiShower();
+          overlay.destroy();
+          if (onClose) onClose();
+        });
+
+        overlay.add([dim, padBg, titleTxt, ghostChar, inkGfx, drawZone, clearBg, clearTxt, doneBg, doneTxt]);
+        scene.modeContainer.add(overlay);
+      },
+
+      // =========================================================================
+      // MODE 13: HANGUL WORD & SYLLABLE MATCH (한글 첫 글자 맞추기 + 따라 쓰기)
+      // =========================================================================
+      buildHangulPlayMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(92, 488, 868, 488);
+
+        var WORDS = [
+          { word: '사과', first: '사', rest: '과', sheet: 'cars_sheet', frame: 9, distractors: ['바', '코'] },
+          { word: '바나나', first: '바', rest: '나나', sheet: 'cars_sheet', frame: 10, distractors: ['사', '오'] },
+          { word: '사자', first: '사', rest: '자', sheet: 'new_modes_sheet', frame: 0, distractors: ['판', '토'] },
+          { word: '코끼리', first: '코', rest: '끼리', sheet: 'new_modes_sheet', frame: 1, distractors: ['공', '사'] },
+          { word: '토끼', first: '토', rest: '끼', sheet: 'new_modes_sheet', frame: 2, distractors: ['오', '판'] },
+          { word: '공룡', first: '공', rest: '룡', sheet: 'new_modes_sheet', frame: 3, distractors: ['코', '사'] },
+          { word: '오리', first: '오', rest: '리', sheet: 'new_modes_sheet', frame: 4, distractors: ['바', '토'] },
+          { word: '판다', first: '판', rest: '다', sheet: 'new_modes_sheet', frame: 5, distractors: ['공', '체'] },
+          { word: '소방차', first: '소', rest: '방차', sheet: 'cars_sheet', frame: 1, distractors: ['경', '자'] },
+          { word: '경찰차', first: '경', rest: '찰차', sheet: 'cars_sheet', frame: 2, distractors: ['소', '덤'] },
+          { word: '도넛', first: '도', rest: '넛', sheet: 'new_modes_sheet', frame: 13, distractors: ['체', '바'] },
+          { word: '체리', first: '체', rest: '리', sheet: 'new_modes_sheet', frame: 14, distractors: ['도', '사'] }
+        ];
+        if (typeof scene.hangulIdx !== 'number') scene.hangulIdx = 0;
+
+        function startHangulRound() {
+          scene.modeContainer.removeAll(true);
+          var item = WORDS[scene.hangulIdx % WORDS.length];
+          var solved = false;
+
+          // Center Picture & Word Card
+          var cardBg = scene.add.rectangle(480, 206, 420, 230, 0xffffff, 0.96).setStrokeStyle(6, 0x38bdf8, 1);
+          var pic = scene.add.sprite(480, 152, item.sheet, item.frame).setDisplaySize(136, 136);
+          var blankBox = scene.add.rectangle(418, 266, 74, 74, 0xfef9c3, 1).setStrokeStyle(4, 0xf59e0b, 1);
+          // Show faint ghost of the target Hangul character so pre-readers can visually match shape + sound!
+          var blankTxt = scene.add.text(418, 266, item.first, {
+            fontFamily: FONT_STACK, fontSize: '46px', fontStyle: 'bold', color: '#f59e0b'
+          }).setOrigin(0.5).setAlpha(0.38);
+          var restTxt = scene.add.text(468, 266, item.rest, {
+            fontFamily: FONT_STACK, fontSize: '48px', fontStyle: 'bold', color: '#0f172a'
+          }).setOrigin(0, 0.5);
+          scene.modeContainer.add([cardBg, pic, blankBox, blankTxt, restTxt]);
+
+          // Every 3rd round (after 2 multiple-choice wins), automatically mix in finger tracing!
+          if (scene.hangulIdx > 0 && scene.hangulIdx % 3 === 2) {
+            scene.openTraceBoard(item.first, 0x0ea5e9, function () {
+              scene.hangulIdx += 1;
+              if (appState && appState.mode === 'hangul_play') startHangulRound();
+            });
+            return;
+          }
+
+          if (Audio) Audio.speakBilingual('', item.word + '! ' + item.first + ' 글자를 찾아볼까?');
+
+          // 3 Big Glossy Hangul Choice Blocks
+          var choices = [item.first].concat(item.distractors).sort(function () { return Math.random() - 0.5; });
+          choices.forEach(function (ch, idx) {
+            var cx = 290 + idx * 190;
+            var cy = 414;
+            var btnWrap = scene.add.container(cx, cy);
+            var btnBg = scene.add.rectangle(0, 0, 134, 112, 0x0ea5e9, 1).setStrokeStyle(5, 0xffffff, 1);
+            var btnTxt = scene.add.text(0, 0, ch, {
+              fontFamily: FONT_STACK, fontSize: '54px', fontStyle: 'bold', color: '#ffffff'
+            }).setOrigin(0.5);
+            btnWrap.add([btnBg, btnTxt]);
+            scene.modeContainer.add(btnWrap);
+
+            btnBg.setInteractive({ useHandCursor: true });
+            btnBg.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (solved) return;
+
+              if (ch === item.first) {
+                solved = true;
+                blankBox.setFillStyle(0xdcfce7, 1).setStrokeStyle(4, 0x22c55e, 1);
+                blankTxt.setText(item.first).setColor('#15803d').setAlpha(1);
+                btnBg.setFillStyle(0x22c55e, 1);
+                if (Audio) {
+                  Audio.playFanfare();
+                  Audio.speakBilingual('', item.word + '! ' + item.first + '! 참 잘했어요!', { priority: true });
+                }
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' });
+                if (scene.spawnStarburst) scene.spawnStarburst(480, 206, 14);
+                scene.spawnConfettiShower();
+                scene.hangulIdx += 1;
+                scene.time.delayedCall(2100, function () {
+                  if (appState && appState.mode === 'hangul_play') startHangulRound();
+                });
+              } else {
+                if (Audio) {
+                  Audio.playPop();
+                  Audio.speakBilingual('', ch + '! ' + item.first + '를 찾아볼까?');
+                }
+                scene.tweens.add({
+                  targets: btnWrap,
+                  angle: { from: -10, to: 10 },
+                  duration: 90,
+                  yoyo: true,
+                  repeat: 1,
+                  onComplete: function () { btnWrap.setAngle(0); }
+                });
+              }
+            });
+          });
+        }
+
+        startHangulRound();
+      },
+
+      // =========================================================================
+      // MODE 14: ALPHABET PHONICS & LETTER MATCH (알파벳 ABC 대소문자·파닉스 놀이)
+      // =========================================================================
+      buildAlphabetPlayMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(92, 488, 868, 488);
+
+        var LETTERS = [
+          { upper: 'A', lower: 'a', word: 'Apple', sheet: 'cars_sheet', frame: 9, distractors: ['b', 'c'] },
+          { upper: 'B', lower: 'b', word: 'Banana', sheet: 'cars_sheet', frame: 10, distractors: ['a', 'd'] },
+          { upper: 'C', lower: 'c', word: 'Car', sheet: 'cars_sheet', frame: 0, distractors: ['e', 's'] },
+          { upper: 'D', lower: 'd', word: 'Dinosaur', sheet: 'new_modes_sheet', frame: 3, distractors: ['b', 'p'] },
+          { upper: 'E', lower: 'e', word: 'Elephant', sheet: 'new_modes_sheet', frame: 1, distractors: ['a', 'f'] },
+          { upper: 'F', lower: 'f', word: 'Fire Truck', sheet: 'cars_sheet', frame: 1, distractors: ['p', 't'] },
+          { upper: 'L', lower: 'l', word: 'Lion', sheet: 'new_modes_sheet', frame: 0, distractors: ['m', 'r'] },
+          { upper: 'P', lower: 'p', word: 'Panda', sheet: 'new_modes_sheet', frame: 5, distractors: ['b', 'd'] },
+          { upper: 'R', lower: 'r', word: 'Rabbit', sheet: 'new_modes_sheet', frame: 2, distractors: ['l', 'n'] },
+          { upper: 'S', lower: 's', word: 'Star', sheet: 'cars_sheet', frame: 15, distractors: ['c', 'z'] }
+        ];
+        if (typeof scene.alphaIdx !== 'number') scene.alphaIdx = 0;
+
+        function startAlphabetRound() {
+          scene.modeContainer.removeAll(true);
+          var item = LETTERS[scene.alphaIdx % LETTERS.length];
+          var solved = false;
+          // Mix both directions: even rounds show Uppercase -> find Lowercase; odd rounds show Lowercase -> find Uppercase!
+          var askUpper = (scene.alphaIdx % 2 === 1);
+          var shownLetter = askUpper ? item.lower : item.upper;
+          var targetLetter = askUpper ? item.upper : item.lower;
+          var choicePool = [targetLetter].concat(item.distractors.map(function (d) {
+            return askUpper ? d.toUpperCase() : d.toLowerCase();
+          })).sort(function () { return Math.random() - 0.5; });
+
+          var cardBg = scene.add.rectangle(480, 206, 440, 230, 0xffffff, 0.96).setStrokeStyle(6, 0xf97316, 1);
+          var pic = scene.add.sprite(366, 188, item.sheet, item.frame).setDisplaySize(142, 142);
+          var shownTxt = scene.add.text(520, 154, shownLetter, {
+            fontFamily: FONT_STACK, fontSize: '86px', fontStyle: 'bold', color: '#ea580c'
+          }).setOrigin(0.5);
+          var matchBox = scene.add.rectangle(610, 162, 74, 74, 0xfef9c3, 1).setStrokeStyle(4, 0xf59e0b, 1);
+          var matchTxt = scene.add.text(610, 162, '?', {
+            fontFamily: FONT_STACK, fontSize: '44px', fontStyle: 'bold', color: '#d97706'
+          }).setOrigin(0.5);
+          var wordTxt = scene.add.text(552, 260, item.word, {
+            fontFamily: FONT_STACK, fontSize: '34px', fontStyle: 'bold', color: '#0f172a'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([cardBg, pic, shownTxt, matchBox, matchTxt, wordTxt]);
+
+          // Every 3rd round (after 2 multiple-choice wins), automatically mix in finger tracing!
+          if (scene.alphaIdx > 0 && scene.alphaIdx % 3 === 2) {
+            scene.openTraceBoard(targetLetter, 0xf97316, function () {
+              scene.alphaIdx += 1;
+              if (appState && appState.mode === 'alphabet_play') startAlphabetRound();
+            });
+            return;
+          }
+
+          if (Audio) Audio.speakBilingual(item.upper + '! ' + item.word + '!', (askUpper ? '대문자 ' : '소문자 ') + item.upper + ' 짝꿍을 찾아볼까?');
+
+          choicePool.forEach(function (ch, idx) {
+            var cx = 290 + idx * 190;
+            var cy = 414;
+            var btnWrap = scene.add.container(cx, cy);
+            var btnBg = scene.add.rectangle(0, 0, 134, 112, 0xf97316, 1).setStrokeStyle(5, 0xffffff, 1);
+            var btnTxt = scene.add.text(0, 0, ch, {
+              fontFamily: FONT_STACK, fontSize: '58px', fontStyle: 'bold', color: '#ffffff'
+            }).setOrigin(0.5);
+            btnWrap.add([btnBg, btnTxt]);
+            scene.modeContainer.add(btnWrap);
+
+            btnBg.setInteractive({ useHandCursor: true });
+            btnBg.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (solved) return;
+
+              if (ch === targetLetter) {
+                solved = true;
+                matchBox.setFillStyle(0xdcfce7, 1).setStrokeStyle(4, 0x22c55e, 1);
+                matchTxt.setText(targetLetter).setColor('#15803d');
+                btnBg.setFillStyle(0x22c55e, 1);
+                if (Audio) {
+                  Audio.playFanfare();
+                  Audio.speakBilingual(item.upper + '! ' + item.word + '! Awesome!', '정답! 최고야!', { priority: true });
+                }
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' });
+                if (scene.spawnStarburst) scene.spawnStarburst(480, 206, 14);
+                scene.spawnConfettiShower();
+                scene.alphaIdx += 1;
+                scene.time.delayedCall(2100, function () {
+                  if (appState && appState.mode === 'alphabet_play') startAlphabetRound();
+                });
+              } else {
+                if (Audio) {
+                  Audio.playPop();
+                  Audio.speakBilingual(ch.toUpperCase() + '!', item.upper + ' 짝꿍을 찾아볼까?');
+                }
+                scene.tweens.add({
+                  targets: btnWrap,
+                  angle: { from: -10, to: 10 },
+                  duration: 90,
+                  yoyo: true,
+                  repeat: 1,
+                  onComplete: function () { btnWrap.setAngle(0); }
+                });
+              }
+            });
+          });
+        }
+
+        startAlphabetRound();
+      },
+
+      // =========================================================================
+      // MODE 15: 1~10 NUMBER COUNTING & TRACING (123 숫자 세기 + 따라 쓰기)
+      // =========================================================================
+      buildNumberPlayMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(92, 488, 868, 488);
+
+        var ICONS = [
+          { sheet: 'cars_sheet', frame: 9, name: '사과' },
+          { sheet: 'cars_sheet', frame: 10, name: '바나나' },
+          { sheet: 'new_modes_sheet', frame: 4, name: '오리' },
+          { sheet: 'cars_sheet', frame: 15, name: '별' },
+          { sheet: 'new_modes_sheet', frame: 13, name: '도넛' }
+        ];
+        if (typeof scene.numberRound !== 'number') scene.numberRound = 0;
+        var numQueue = [];
+        function getNextRandomNumber(roundNum) {
+          if (numQueue.length === 0) {
+            var batch = (Math.floor(roundNum / 5) % 2 === 0) ? [1, 2, 3, 4, 5] : [6, 7, 8, 9, 10];
+            numQueue = batch.sort(function () { return Math.random() - 0.5; });
+          }
+          return numQueue.shift();
+        }
+
+        function startNumberRound() {
+          scene.modeContainer.removeAll(true);
+          var isAddition = (scene.numberRound >= 10);
+          var addA = 0;
+          var addB = 0;
+          var targetNum = 1;
+          if (isAddition) {
+            addA = Phaser.Math.Between(1, 5);
+            addB = Phaser.Math.Between(1, Math.min(5, 10 - addA));
+            targetNum = addA + addB;
+          } else {
+            targetNum = getNextRandomNumber(scene.numberRound);
+          }
+          var icon = ICONS[scene.numberRound % ICONS.length];
+          var solved = false;
+
+          var cardBg = scene.add.rectangle(480, 206, 520, 232, 0xffffff, 0.96).setStrokeStyle(6, 0x10b981, 1);
+          var promptStr = isAddition
+            ? (addA + ' + ' + addB + ' = 모두 몇 개일까?')
+            : (icon.name + '가 모두 몇 개일까?');
+          var promptTxt = scene.add.text(480, 118, promptStr, {
+            fontFamily: FONT_STACK, fontSize: '22px', fontStyle: 'bold', color: '#065f46'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([cardBg, promptTxt]);
+
+          // Every 3rd round (after 2 counting wins), automatically mix in number tracing!
+          if (scene.numberRound > 0 && scene.numberRound % 3 === 2) {
+            scene.openTraceBoard(String(targetNum), 0x10b981, function () {
+              scene.numberRound += 1;
+              if (appState && appState.mode === 'number_play') startNumberRound();
+            });
+            return;
+          }
+
+          if (isAddition) {
+            // Visual Addition: Left group (addA) + "+" + Right group (addB)
+            var renderGroup = function (count, centerX) {
+              var cols = Math.min(count, 3);
+              var gap = 54;
+              for (var g = 0; g < count; g++) {
+                var gr = Math.floor(g / cols);
+                var gc = g % cols;
+                var rowN = gr === 0 ? Math.min(cols, count) : (count - cols);
+                var gx = centerX - ((rowN - 1) * gap) / 2 + gc * gap;
+                var gy = count <= 3 ? 222 : (196 + gr * 58);
+                scene.modeContainer.add(scene.add.sprite(gx, gy, icon.sheet, icon.frame).setDisplaySize(52, 52));
+              }
+            };
+            renderGroup(addA, 344);
+            var plusTxt = scene.add.text(480, 222, '+', {
+              fontFamily: FONT_STACK, fontSize: '58px', fontStyle: 'bold', color: '#f59e0b'
+            }).setOrigin(0.5);
+            scene.modeContainer.add(plusTxt);
+            renderGroup(addB, 616);
+            if (Audio) Audio.speakBilingual('', addA + ' 더하기 ' + addB + '은 모두 몇 개일까?');
+          } else {
+            // Arrange targetNum HD icons neatly in 1 or 2 rows
+            var perRow = targetNum <= 5 ? targetNum : Math.ceil(targetNum / 2);
+            var iconSize = targetNum <= 5 ? 74 : 62;
+            var gapX = targetNum <= 5 ? 84 : 76;
+            for (var i = 0; i < targetNum; i++) {
+              var r = Math.floor(i / perRow);
+              var c = i % perRow;
+              var rowCount = r === 0 ? Math.min(perRow, targetNum) : (targetNum - perRow);
+              var ix = 480 - ((rowCount - 1) * gapX) / 2 + c * gapX;
+              var iy = targetNum <= 5 ? 222 : (192 + r * 74);
+              var spr = scene.add.sprite(ix, iy, icon.sheet, icon.frame).setDisplaySize(iconSize, iconSize);
+              scene.modeContainer.add(spr);
+            }
+            if (Audio) Audio.speakBilingual('', icon.name + '가 모두 몇 개인지 세어볼까?');
+          }
+
+          // 3 Number Choices
+          var d1 = targetNum > 1 ? targetNum - 1 : 2;
+          var d2 = targetNum < 10 ? targetNum + 1 : 8;
+          if (d1 === d2) d2 = 3;
+          var choices = [targetNum, d1, d2].sort(function () { return Math.random() - 0.5; });
+
+          choices.forEach(function (num, idx) {
+            var cx = 290 + idx * 190;
+            var cy = 414;
+            var btnWrap = scene.add.container(cx, cy);
+            var btnBg = scene.add.rectangle(0, 0, 134, 112, 0x10b981, 1).setStrokeStyle(5, 0xffffff, 1);
+            var btnTxt = scene.add.text(0, 0, String(num), {
+              fontFamily: FONT_STACK, fontSize: '58px', fontStyle: 'bold', color: '#ffffff'
+            }).setOrigin(0.5);
+            btnWrap.add([btnBg, btnTxt]);
+            scene.modeContainer.add(btnWrap);
+
+            btnBg.setInteractive({ useHandCursor: true });
+            btnBg.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (solved) return;
+
+              if (num === targetNum) {
+                solved = true;
+                btnBg.setFillStyle(0x22c55e, 1);
+                if (Audio) {
+                  Audio.playFanfare();
+                  Audio.speakBilingual(String(targetNum) + '!', '정답! ' + targetNum + '개! 참 잘했어요!', { priority: true });
+                }
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' });
+                if (scene.spawnStarburst) scene.spawnStarburst(480, 206, 14);
+                scene.spawnConfettiShower();
+                scene.numberRound += 1;
+                scene.time.delayedCall(2100, function () {
+                  if (appState && appState.mode === 'number_play') startNumberRound();
+                });
+              } else {
+                if (Audio) {
+                  Audio.playPop();
+                  Audio.speakBilingual(String(num) + '!', '다시 한 번 천천히 세어볼까?');
+                }
+                scene.tweens.add({
+                  targets: btnWrap,
+                  angle: { from: -10, to: 10 },
+                  duration: 90,
+                  yoyo: true,
+                  repeat: 1,
+                  onComplete: function () { btnWrap.setAngle(0); }
+                });
+              }
+            });
+          });
+        }
+
+        startNumberRound();
+      },
+
+      // =========================================================================
+      // PATTERN LOGIC TRAIN (Merged into Size & Pattern Mode!)
+      // =========================================================================
+      buildPatternTrainMode: function (returnToSize) {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(88, 488, 872, 488);
+
+        var TOKENS = [
+          { sheet: 'cars_sheet', frame: 9 },
+          { sheet: 'cars_sheet', frame: 10 },
+          { sheet: 'new_modes_sheet', frame: 0 },
+          { sheet: 'new_modes_sheet', frame: 3 },
+          { sheet: 'new_modes_sheet', frame: 13 },
+          { sheet: 'cars_sheet', frame: 15 }
+        ];
+        if (typeof scene.patternRound !== 'number') scene.patternRound = 0;
+
+        function startPatternRound() {
+          scene.modeContainer.removeAll(true);
+          var rNum = scene.patternRound;
+          var pool = TOKENS.slice().sort(function () { return Math.random() - 0.5; });
+          var A = pool[0];
+          var B = pool[1];
+          var C = pool[2];
+
+          // Progressive logic: Lv.1-2 ABAB, Lv.3-4 AABB, Lv.5+ ABCABC!
+          var seq = [];
+          var answer = B;
+          var title = '규칙을 보고 빈칸을 채워봐!';
+          if (rNum < 2) {
+            seq = [A, B, A, null];
+            answer = B;
+          } else if (rNum < 4) {
+            seq = [A, A, B, null];
+            answer = B;
+          } else {
+            seq = [A, B, C, A, B, null];
+            answer = C;
+          }
+
+          var headerBg = scene.add.rectangle(480, 62, 380, 46, 0x0f172a, 0.85).setStrokeStyle(3, 0xf59e0b, 1);
+          var headerTxt = scene.add.text(480, 62, 'Lv.' + (rNum + 1) + ' ' + title, {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#fef08a'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([headerBg, headerTxt]);
+
+          var gapX = seq.length > 4 ? 118 : 148;
+          var startX = 480 - ((seq.length - 1) * gapX) / 2;
+          var blankX = 480;
+          var blankBox = null;
+          var blankQ = null;
+
+          seq.forEach(function (tok, idx) {
+            var cx = startX + idx * gapX;
+            var cy = 224;
+            var carBox = scene.add.rectangle(cx, cy, 102, 102, tok ? 0xffffff : 0xfef9c3, 0.96)
+              .setStrokeStyle(5, tok ? 0x38bdf8 : 0xf59e0b, 1);
+            var wheel1 = scene.add.circle(cx - 28, cy + 56, 13, 0x1e293b, 1);
+            var wheel2 = scene.add.circle(cx + 28, cy + 56, 13, 0x1e293b, 1);
+            scene.modeContainer.add([carBox, wheel1, wheel2]);
+            if (tok) {
+              scene.modeContainer.add(scene.add.sprite(cx, cy, tok.sheet, tok.frame).setDisplaySize(78, 78));
+            } else {
+              blankX = cx;
+              blankBox = carBox;
+              blankQ = scene.add.text(cx, cy, '?', {
+                fontFamily: FONT_STACK, fontSize: '52px', fontStyle: 'bold', color: '#d97706'
+              }).setOrigin(0.5);
+              scene.modeContainer.add(blankQ);
+            }
+          });
+
+          if (Audio) Audio.speakBilingual('', '기차의 규칙을 보고 마지막 빈칸에 무엇이 올지 맞춰볼까?');
+
+          var solved = false;
+          var choices = [A, B, C].sort(function () { return Math.random() - 0.5; });
+          choices.forEach(function (tok, idx) {
+            var cx = 290 + idx * 190;
+            var cy = 414;
+            var btnWrap = scene.add.container(cx, cy);
+            var btnBg = scene.add.rectangle(0, 0, 128, 114, 0xffffff, 0.96).setStrokeStyle(5, 0xf59e0b, 1);
+            var btnSpr = scene.add.sprite(0, 0, tok.sheet, tok.frame).setDisplaySize(86, 86);
+            btnWrap.add([btnBg, btnSpr]);
+            scene.modeContainer.add(btnWrap);
+
+            btnBg.setInteractive({ useHandCursor: true });
+            btnBg.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (solved) return;
+              if (tok === answer) {
+                solved = true;
+                if (blankBox) blankBox.setFillStyle(0xdcfce7, 1).setStrokeStyle(5, 0x22c55e, 1);
+                if (blankQ) blankQ.setVisible(false);
+                scene.modeContainer.add(scene.add.sprite(blankX, 224, tok.sheet, tok.frame).setDisplaySize(78, 78));
+                if (Audio) {
+                  Audio.playFanfare();
+                  Audio.speakBilingual('Great pattern!', '정답! 규칙을 완벽하게 찾았어요!', { priority: true });
+                }
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' });
+                if (scene.spawnStarburst) scene.spawnStarburst(blankX, 224, 14);
+                scene.spawnConfettiShower();
+                scene.patternRound += 1;
+                scene.time.delayedCall(2100, function () {
+                  if (appState && appState.mode === 'size_order') {
+                    if (returnToSize) {
+                      scene.buildSizeOrderMode();
+                    } else {
+                      startPatternRound();
+                    }
+                  }
+                });
+              } else {
+                if (Audio) Audio.playPop();
+                scene.tweens.add({
+                  targets: btnWrap,
+                  angle: { from: -10, to: 10 },
+                  duration: 90,
+                  yoyo: true,
+                  repeat: 1,
+                  onComplete: function () { btnWrap.setAngle(0); }
+                });
+              }
+            });
+          });
+        }
+
+        startPatternRound();
+      },
+
+      // =========================================================================
+      // MODE 16: GOOD HABITS PICTURE QUIZ (바른 생활 고르기 — 100% 그림 퀴즈)
+      // =========================================================================
+      buildGoodHabitsMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(88, 488, 872, 488);
+
+        var QUIZZES = [
+          {
+            id: 'traffic_light',
+            voiceQ: '횡단보도! 어떤 불이 켜지면 길을 건너야 할까?',
+            voiceOk: '정답! 초록불에 손을 들고 안전하게 건너요!',
+            drawPrompt: function (g, cx, cy) {
+              // Crosswalk stripes + Traffic light outline
+              g.fillStyle(0x334155, 1); g.fillRoundedRect(cx - 110, cy + 16, 220, 44, 8);
+              g.fillStyle(0xffffff, 1);
+              for (var s = 0; s < 5; s++) g.fillRect(cx - 92 + s * 40, cy + 26, 24, 24);
+              g.fillStyle(0x1e293b, 1); g.fillRoundedRect(cx - 24, cy - 66, 48, 80, 10);
+              g.fillStyle(0xef4444, 0.85); g.fillCircle(cx, cy - 48, 9);
+              g.fillStyle(0xfacc15, 0.85); g.fillCircle(cx, cy - 26, 9);
+              g.fillStyle(0x22c55e, 0.85); g.fillCircle(cx, cy - 4, 9);
+            },
+            choices: [
+              { ok: false, draw: function (g) { g.fillStyle(0x1e293b, 1); g.fillRoundedRect(-28, -42, 56, 84, 12); g.fillStyle(0xef4444, 1); g.fillCircle(0, -22, 16); g.fillStyle(0x475569, 1); g.fillCircle(0, 20, 14); } },
+              { ok: false, draw: function (g) { g.fillStyle(0x1e293b, 1); g.fillRoundedRect(-28, -42, 56, 84, 12); g.fillStyle(0xfacc15, 1); g.fillCircle(0, 0, 18); } },
+              { ok: true, draw: function (g) { g.fillStyle(0x1e293b, 1); g.fillRoundedRect(-28, -42, 56, 84, 12); g.fillStyle(0x475569, 1); g.fillCircle(0, -20, 14); g.fillStyle(0x22c55e, 1); g.fillCircle(0, 20, 18); } }
+            ]
+          },
+          {
+            id: 'trash_bin',
+            voiceQ: '다 먹은 쓰레기는 어디에 버려야 할까?',
+            voiceOk: '정답! 쓰레기는 쓰레기통에 쏙 버려요!',
+            drawPrompt: function (g, cx, cy) {
+              // Crumpled paper ball + question
+              g.fillStyle(0xe2e8f0, 1); g.fillCircle(cx, cy - 8, 34);
+              g.lineStyle(4, 0x64748b, 1); g.strokeCircle(cx, cy - 8, 34);
+              g.lineBetween(cx - 18, cy - 18, cx + 14, cy + 8);
+              g.lineBetween(cx + 16, cy - 16, cx - 12, cy + 12);
+            },
+            choices: [
+              { ok: true, draw: function (g) { g.fillStyle(0x3b82f6, 1); g.fillRoundedRect(-28, -22, 56, 62, 8); g.fillStyle(0x1d4ed8, 1); g.fillRoundedRect(-34, -34, 68, 14, 6); g.fillStyle(0xffffff, 1); g.fillRect(-14, -8, 6, 34); g.fillRect(0, -8, 6, 34); g.fillRect(14, -8, 6, 34); } },
+              { ok: false, draw: function (g) { g.fillStyle(0x22c55e, 1); g.fillEllipse(0, 26, 92, 32); g.fillStyle(0xf472b6, 1); g.fillCircle(-18, 6, 12); g.fillStyle(0xfacc15, 1); g.fillCircle(16, 8, 12); } },
+              { ok: false, draw: function (g) { g.fillStyle(0x475569, 1); g.fillRoundedRect(-44, -14, 88, 52, 8); g.fillStyle(0xfacc15, 1); g.fillRect(-30, 8, 22, 8); g.fillRect(8, 8, 22, 8); } }
+            ]
+          },
+          {
+            id: 'recycle_plastic',
+            voiceQ: '파란 플라스틱 페트병은 어느 색 분리수거함에 넣을까?',
+            voiceOk: '정답! 파란 분리수거함에 쏙! 환경 지킴이 최고!',
+            drawPrompt: function (g, cx, cy) {
+              // Blue plastic bottle
+              g.fillStyle(0x38bdf8, 1); g.fillRoundedRect(cx - 18, cy - 26, 36, 74, 10);
+              g.fillStyle(0x0284c7, 1); g.fillRoundedRect(cx - 10, cy - 42, 20, 18, 4);
+              g.fillStyle(0xffffff, 0.85); g.fillRect(cx - 18, cy - 2, 36, 18);
+            },
+            choices: [
+              { ok: true, draw: function (g) { g.fillStyle(0x38bdf8, 1); g.fillRoundedRect(-30, -28, 60, 68, 10); g.fillStyle(0xffffff, 1); g.fillCircle(0, 6, 16); g.fillStyle(0x0284c7, 1); g.fillCircle(0, 6, 8); } },
+              { ok: false, draw: function (g) { g.fillStyle(0xfacc15, 1); g.fillRoundedRect(-30, -28, 60, 68, 10); g.fillStyle(0xffffff, 1); g.fillRect(-16, -6, 32, 24); } },
+              { ok: false, draw: function (g) { g.fillStyle(0xef4444, 1); g.fillRoundedRect(-30, -28, 60, 68, 10); g.fillStyle(0xffffff, 1); g.fillTriangle(0, -10, -16, 20, 16, 20); } }
+            ]
+          },
+          {
+            id: 'wash_hands',
+            voiceQ: '밖에서 놀고 왔어요! 밥 먹기 전에 무엇을 써야 할까?',
+            voiceOk: '정답! 비누 거품으로 뽀득뽀득 손을 깨끗이 씻어요!',
+            drawPrompt: function (g, cx, cy) {
+              // Dirty mud splatters
+              g.fillStyle(0x92400e, 0.9); g.fillCircle(cx - 20, cy, 22); g.fillCircle(cx + 18, cy - 10, 18); g.fillCircle(cx + 6, cy + 20, 16);
+            },
+            choices: [
+              { ok: true, draw: function (g) { g.fillStyle(0x38bdf8, 0.85); g.fillCircle(-14, 4, 22); g.fillStyle(0xbae6fd, 0.92); g.fillCircle(14, -8, 18); g.fillCircle(10, 18, 14); g.fillStyle(0xffffff, 0.9); g.fillCircle(-20, -4, 6); } },
+              { ok: false, draw: function (g) { g.fillStyle(0x92400e, 1); g.fillEllipse(0, 10, 72, 42); } },
+              { ok: false, draw: function (g) { g.fillStyle(0x64748b, 1); g.fillRoundedRect(-26, -24, 52, 52, 6); } }
+            ]
+          }
+        ];
+        if (typeof scene.habitIdx !== 'number') scene.habitIdx = 0;
+
+        function startHabitRound() {
+          scene.modeContainer.removeAll(true);
+          var q = QUIZZES[scene.habitIdx % QUIZZES.length];
+          var solved = false;
+
+          var cardBg = scene.add.rectangle(480, 196, 380, 196, 0xffffff, 0.96).setStrokeStyle(6, 0x22c55e, 1);
+          var promptG = scene.add.graphics();
+          q.drawPrompt(promptG, 480, 196);
+          scene.modeContainer.add([cardBg, promptG]);
+
+          if (Audio) Audio.speakBilingual('', q.voiceQ);
+
+          var shuffled = q.choices.slice().sort(function () { return Math.random() - 0.5; });
+          shuffled.forEach(function (ch, idx) {
+            var cx = 270 + idx * 210;
+            var cy = 408;
+            var wrap = scene.add.container(cx, cy);
+            var bg = scene.add.rectangle(0, 0, 146, 128, 0xffffff, 0.96).setStrokeStyle(5, 0x38bdf8, 1);
+            var g = scene.add.graphics();
+            ch.draw(g);
+            wrap.add([bg, g]);
+            scene.modeContainer.add(wrap);
+
+            bg.setInteractive({ useHandCursor: true });
+            bg.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (solved) return;
+              if (ch.ok) {
+                solved = true;
+                bg.setFillStyle(0xdcfce7, 1).setStrokeStyle(6, 0x22c55e, 1);
+                if (Audio) {
+                  Audio.playFanfare();
+                  Audio.speakBilingual('Good job!', q.voiceOk, { priority: true });
+                }
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' });
+                if (scene.spawnStarburst) scene.spawnStarburst(cx, cy, 14);
+                scene.spawnConfettiShower();
+                scene.habitIdx += 1;
+                scene.time.delayedCall(2200, function () {
+                  if (appState && appState.mode === 'good_habits') startHabitRound();
+                });
+              } else {
+                if (Audio) Audio.playPop();
+                scene.tweens.add({
+                  targets: wrap,
+                  angle: { from: -10, to: 10 },
+                  duration: 90,
+                  yoyo: true,
+                  repeat: 1,
+                  onComplete: function () { wrap.setAngle(0); }
+                });
+              }
+            });
+          });
+        }
+
+        startHabitRound();
       },
 
       // =========================================================================
@@ -3759,22 +4601,55 @@
           });
         });
 
-        // Right Cliff Target: Grand 4-Tier Pyramid 10 Monster Blocks + Golden Star Trophy on Top!
+        // Right Cliff Target: OVER-THE-TOP Escalating Tower Progression (1 -> 3 -> 6 -> 10 -> 15 -> 21 -> 28 -> 36 -> 45 BLOCKS!!)
+        if (!scene.bridgeTowerLevel) scene.bridgeTowerLevel = 1;
+        var curLv = scene.bridgeTowerLevel;
+        var TIER_NAMES = [
+          'Lv.1 미니 타워',
+          'Lv.2 쑥쑥 타워',
+          'Lv.3 빅 타워',
+          'Lv.4 자이언트 타워',
+          'Lv.5 메가 타워',
+          'Lv.6 기가 타워',
+          'Lv.7 슈퍼 타워',
+          'Lv.8 하늘 타워',
+          'Lv.9 우주 타워'
+        ];
+        var rows = Math.min(curLv, 9); // 1 row=1, 2=3, 3=6, 4=10, 5=15, 6=21, 7=28, 8=36, 9=45 blocks!
+        var blockStep = rows <= 4 ? 40 : (rows <= 6 ? 32 : (rows <= 7 ? 27 : 23));
+        var blockDrawSize = rows <= 4 ? 50 : (rows <= 6 ? 40 : (rows <= 7 ? 34 : 29));
+        var baseY = 194;
+        var centerX = 786;
+        var generatedBlocks = [];
+        for (var r = 0; r < rows; r++) {
+          var countInRow = rows - r;
+          var rowY = baseY - r * Math.round(blockStep * 0.88);
+          var startX = centerX - ((countInRow - 1) * blockStep) / 2;
+          for (var c = 0; c < countInRow; c++) {
+            generatedBlocks.push({ x: startX + c * blockStep, y: rowY });
+          }
+        }
+        var totalBlockCount = generatedBlocks.length;
+        var topY = Math.max(14, baseY - rows * Math.round(blockStep * 0.88) - 8);
+        var preset = {
+          label: (TIER_NAMES[rows - 1] || '초대형 타워') + ' (' + totalBlockCount + '블록)',
+          trophyY: topY,
+          blocks: generatedBlocks,
+          blockSize: blockDrawSize
+        };
+
+        var lvBg = scene.add.rectangle(480, 56, 390, 40, 0x0f172a, 0.86).setStrokeStyle(3, 0xfbbf24, 1);
+        var lvTxt = scene.add.text(480, 56, preset.label, {
+          fontFamily: FONT_STACK, fontSize: '17px', fontStyle: 'bold', color: '#fef08a'
+        }).setOrigin(0.5);
+        scene.modeContainer.add([lvBg, lvTxt]);
+
         scene.towerBlocks = [];
         var monsterFrames = [6, 7, 8, 9, 6, 7, 8, 9, 6, 8];
-        var towerPositions = [
-          // Tier 1 (4 blocks)
-          { x: 726, y: 184 }, { x: 766, y: 184 }, { x: 806, y: 184 }, { x: 846, y: 184 },
-          // Tier 2 (3 blocks)
-          { x: 746, y: 142 }, { x: 786, y: 142 }, { x: 826, y: 142 },
-          // Tier 3 (2 blocks)
-          { x: 766, y: 100 }, { x: 806, y: 100 },
-          // Tier 4 (1 block)
-          { x: 786, y: 58 }
-        ];
+        var towerPositions = preset.blocks;
         towerPositions.forEach(function (tp, bIdx) {
           var blk = scene.textures.exists('toys_sheet')
-            ? scene.add.sprite(tp.x, tp.y, 'toys_sheet', monsterFrames[bIdx % monsterFrames.length]).setDisplaySize(50, 50)
+            ? scene.add.sprite(tp.x, tp.y, 'toys_sheet', monsterFrames[bIdx % monsterFrames.length]).setDisplaySize(preset.blockSize || 50, preset.blockSize || 50)
             : scene.add.rectangle(tp.x, tp.y, 40, 40, 0xf43f5e, 1);
           scene.modeContainer.add(blk);
           scene.towerBlocks.push(blk);
@@ -3799,12 +4674,12 @@
           });
         });
 
-        var trophy = scene.add.sprite(786, 18, 'cars_sheet', 7).setDisplaySize(48, 48);
+        var trophy = scene.add.sprite(786, preset.trophyY, 'cars_sheet', 7).setDisplaySize(curLv >= 5 ? 58 : 48, curLv >= 5 ? 58 : 48);
         scene.modeContainer.add(trophy);
         scene.towerBlocks.push(trophy);
         scene.tweens.add({
           targets: trophy,
-          y: 12,
+          y: preset.trophyY - 6,
           duration: 520,
           yoyo: true,
           repeat: -1,
@@ -3995,6 +4870,7 @@
             scene.time.delayedCall(1200, function () {
               scene.isSmashingTower = false;
               if (Types && appState.mode === 'math_bridge') {
+                scene.bridgeTowerLevel = (scene.bridgeTowerLevel || 1) >= 9 ? 1 : (scene.bridgeTowerLevel || 1) + 1;
                 dispatchAction({ type: Types.ACTIONS.RESET_BRIDGE_ROUND }, { silent: true });
                 scene.renderActiveMode('math_bridge');
               }
@@ -4857,7 +5733,7 @@
       if (!target || typeof target.closest !== 'function') return false;
       if (target.closest('.sticker-sandbox-stage')) return false;
       return Boolean(
-        target.closest('#player-name-input, .sticker-grid, .toy-modal-card, .parent-report-card, .toddler-mode-dock')
+        target.closest('#player-name-input, .sticker-grid, .toy-modal-card, .parent-report-card, .toddler-mode-dock, .main-menu-overlay')
       );
     }
 
@@ -4918,12 +5794,164 @@
     syncProtectionUi();
   }
 
+  function bindMainMenuFlow() {
+    var menuOverlay = document.getElementById('main-menu-overlay');
+    var homeBtn = document.getElementById('ingame-home-btn');
+    var menuCards = document.querySelectorAll('.menu-game-card');
+    var menuStickerBtn = document.getElementById('menu-sticker-btn');
+    var menuSoundBtn = document.getElementById('menu-sound-btn');
+    var menuFsBtn = document.getElementById('menu-fs-btn');
+    var menuParentBtn = document.getElementById('menu-parent-btn');
+    var Audio = getAudio();
+    var Types = getTypes();
+
+    function getCompletedCount() {
+      if (typeof window === 'undefined' || !window.localStorage) return 0;
+      try {
+        var raw = window.localStorage.getItem('game_completed_modes_v1');
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.length : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function syncMenuCounts() {
+      var stVal = document.getElementById('sticker-count-val');
+      var mSt = document.getElementById('menu-sticker-count');
+      if (stVal && mSt) mSt.textContent = stVal.textContent;
+      var curStars = (appState && typeof appState.stars === 'number') ? appState.stars : 0;
+      var mStar = document.getElementById('menu-star-count');
+      if (mStar) mStar.textContent = String(curStars);
+
+      // Sync Row-by-Row Unlock: 1 completed game unlocks Row 2, 2 unlocks Row 3, 3 unlocks Row 4!
+      var clearedCount = getCompletedCount();
+      for (var i = 0; i < menuCards.length; i++) {
+        var card = menuCards[i];
+        var reqClears = parseInt(card.getAttribute('data-req-clears') || '0', 10);
+        var isLocked = clearedCount < reqClears;
+        card.classList.toggle('locked', isLocked);
+        var badge = card.querySelector('.lock-badge');
+        if (isLocked) {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'lock-badge';
+            card.appendChild(badge);
+          }
+          badge.textContent = '🔒 ' + clearedCount + '/' + reqClears;
+        } else if (badge) {
+          badge.remove();
+        }
+      }
+    }
+
+    function openMainMenu() {
+      if (menuOverlay) menuOverlay.classList.remove('hidden');
+      if (homeBtn) homeBtn.classList.add('hidden');
+      syncMenuCounts();
+    }
+
+    function enterGameMode(modeId) {
+      if (menuOverlay) menuOverlay.classList.add('hidden');
+      if (homeBtn) homeBtn.classList.remove('hidden');
+      if (Audio) {
+        Audio.playPop();
+        Audio.startHappyBgm(modeId);
+      }
+      if (Types) {
+        dispatchAction({ type: Types.ACTIONS.SWITCH_MODE, mode: modeId }, { silent: true });
+      }
+      if (activeScene && activeScene.renderActiveMode) {
+        activeScene.renderActiveMode(modeId);
+      }
+    }
+
+    for (var i = 0; i < menuCards.length; i++) {
+      (function (card) {
+        card.addEventListener('click', function () {
+          var reqClears = parseInt(card.getAttribute('data-req-clears') || '0', 10);
+          var clearedCount = getCompletedCount();
+          if (clearedCount < reqClears) {
+            if (Audio) {
+              Audio.playPop();
+              Audio.speakBilingual('', '열린 놀이를 ' + reqClears + '개 완료하면 다음 줄이 열려요!');
+            }
+            return;
+          }
+          var m = card.getAttribute('data-mode');
+          if (m) enterGameMode(m);
+        });
+      })(menuCards[i]);
+    }
+
+    if (homeBtn) {
+      homeBtn.addEventListener('click', function () {
+        if (Audio) Audio.playPop();
+        openMainMenu();
+      });
+    }
+
+    if (menuStickerBtn) {
+      menuStickerBtn.addEventListener('click', function () {
+        var orig = document.getElementById('open-sticker-btn');
+        if (orig) orig.click();
+      });
+    }
+
+    if (menuSoundBtn) {
+      menuSoundBtn.addEventListener('click', function () {
+        var orig = document.getElementById('sound-toggle-btn');
+        if (orig) orig.click();
+        var offSvg = document.getElementById('sound-off-svg');
+        var isMuted = offSvg && !offSvg.classList.contains('hidden-svg');
+        menuSoundBtn.textContent = isMuted ? '🔇 음소거' : '🔊 소리';
+      });
+    }
+
+    if (menuFsBtn) {
+      menuFsBtn.addEventListener('click', function () {
+        var orig = document.getElementById('fullscreen-toggle-btn');
+        if (orig) orig.click();
+      });
+    }
+
+    if (menuParentBtn) {
+      var holdTimer = null;
+      var startHold = function (e) {
+        e.preventDefault();
+        menuParentBtn.textContent = '🔒 누르는 중...';
+        holdTimer = window.setTimeout(function () {
+          menuParentBtn.textContent = '🔒 학부모 (3초)';
+          if (Types) {
+            dispatchAction({ type: Types.ACTIONS.HOLD_PARENTAL_GATE, holdMs: 3000 });
+          }
+          var modal = document.getElementById('parental-report-modal');
+          if (modal) modal.classList.remove('hidden');
+        }, 3000);
+      };
+      var cancelHold = function () {
+        if (holdTimer) {
+          window.clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        menuParentBtn.textContent = '🔒 학부모 (3초)';
+      };
+      menuParentBtn.addEventListener('pointerdown', startHold);
+      menuParentBtn.addEventListener('pointerup', cancelHold);
+      menuParentBtn.addEventListener('pointerleave', cancelHold);
+      menuParentBtn.addEventListener('pointercancel', cancelHold);
+    }
+
+    openMainMenu();
+  }
+
   function initApp() {
     var Engine = getEngine();
     if (Engine && !appState) {
       appState = Engine.createInitialState();
     }
     bindDomEvents();
+    bindMainMenuFlow();
     syncHudFromState();
 
     if (typeof window !== 'undefined' && typeof Phaser !== 'undefined') {

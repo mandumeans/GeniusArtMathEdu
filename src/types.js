@@ -23,7 +23,11 @@
     PICTURE_PUZZLE: 'picture_puzzle',
     COLOR_SORT: 'color_sort',
     SIZE_ORDER: 'size_order',
-    MEMORY_CARDS: 'memory_cards'
+    MEMORY_CARDS: 'memory_cards',
+    HANGUL_PLAY: 'hangul_play',
+    ALPHABET_PLAY: 'alphabet_play',
+    NUMBER_PLAY: 'number_play',
+    GOOD_HABITS: 'good_habits'
   });
 
   var MODE_LIST = Object.freeze([
@@ -38,7 +42,11 @@
     MODES.PICTURE_PUZZLE,
     MODES.COLOR_SORT,
     MODES.SIZE_ORDER,
-    MODES.MEMORY_CARDS
+    MODES.MEMORY_CARDS,
+    MODES.HANGUL_PLAY,
+    MODES.ALPHABET_PLAY,
+    MODES.NUMBER_PLAY,
+    MODES.GOOD_HABITS
   ]);
 
   var CHARACTER_IDS = Object.freeze(['lupa', 'mossi', 'vroomy']);

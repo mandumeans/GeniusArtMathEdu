@@ -171,6 +171,61 @@
     <!-- Strict 16:9 Stage Frame — NEVER stretches or distorts Phaser canvas! -->
     <main id="stage-wrapper">
       <div id="stage-aspect-box">
+        <!-- Floating In-Game Home Button (Only visible while playing a game) -->
+        <button id="ingame-home-btn" class="ingame-home-btn hidden" type="button" aria-label="메인 메뉴로 나가기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          <span>메뉴</span>
+        </button>
+
+        <!-- Fullscreen Lingokids-Style Main Menu Overlay (Game Hub + Stickers + Settings) -->
+        <div id="main-menu-overlay" class="main-menu-overlay">
+          <div class="main-menu-topbar">
+            <div class="main-menu-brand">
+              <img src="assets/lupa_clean.png" alt="Lupa" class="main-menu-logo" />
+              <div class="main-menu-titles">
+                <strong>부릉이 &amp; 루파·모시 놀이터</strong>
+                <span>하고 싶은 놀이를 골라보세요!</span>
+              </div>
+            </div>
+            <div class="main-menu-actions">
+              <span class="menu-util-pill stars">⭐ <strong id="menu-star-count">0</strong></span>
+              <button id="menu-sticker-btn" class="menu-util-pill sticker" type="button">
+                <span>🎁 스티커북</span>
+                <strong id="menu-sticker-count">0/16</strong>
+              </button>
+              <button id="menu-sound-btn" class="menu-util-pill" type="button">🔊 소리</button>
+              <button id="menu-fs-btn" class="menu-util-pill" type="button">⛶ 전체화면</button>
+              <button id="menu-parent-btn" class="menu-util-pill parent" type="button">🔒 학부모 (3초)</button>
+            </div>
+          </div>
+
+          <div id="main-menu-grid" class="main-menu-grid">
+            <!-- Row 1: Unlocked from Start (0 completed games) -->
+            <button class="menu-game-card" data-mode="town_hub" data-req-clears="0" type="button"><span class="mode-icon-slot" data-frame="0"></span><span class="card-title">타운 드라이브</span></button>
+            <button class="menu-game-card" data-mode="art_carwash" data-req-clears="0" type="button"><span class="mode-icon-slot" data-frame="5"></span><span class="card-title">버블 세차·도색</span></button>
+            <button class="menu-game-card" data-mode="math_fuel" data-req-clears="0" type="button"><span class="mode-icon-slot" data-frame="8"></span><span class="card-title">123 과일주유</span></button>
+            <button class="menu-game-card" data-mode="peekaboo_safari" data-req-clears="0" type="button"><span class="mode-icon-slot" data-new-frame="3"></span><span class="card-title">까꿍 숨바꼭질</span></button>
+            <!-- Row 2: Unlocks after completing 1 game -->
+            <button class="menu-game-card" data-mode="math_bridge" data-req-clears="1" type="button"><span class="mode-icon-slot" data-frame="14"></span><span class="card-title">모양다리·타워</span></button>
+            <button class="menu-game-card" data-mode="art_xylophone" data-req-clears="1" type="button"><span class="mode-icon-slot" data-toy-frame="12"></span><span class="card-title">경적 실로폰</span></button>
+            <button class="menu-game-card" data-mode="kitchen_treats" data-req-clears="1" type="button"><span class="mode-icon-slot" data-new-frame="9"></span><span class="card-title">아이스크림 카페</span></button>
+            <button class="menu-game-card" data-mode="color_sort" data-req-clears="1" type="button"><span class="mode-icon-slot" data-frame="9"></span><span class="card-title">색깔 분류</span></button>
+            <!-- Row 3: Unlocks after completing 2 different games -->
+            <button class="menu-game-card" data-mode="car_assembly" data-req-clears="2" type="button"><span class="mode-icon-slot" data-frame="1"></span><span class="card-title">자동차 조립</span></button>
+            <button class="menu-game-card" data-mode="picture_puzzle" data-req-clears="2" type="button"><span class="mode-icon-slot" data-new-frame="5"></span><span class="card-title">그림 퍼즐</span></button>
+            <button class="menu-game-card" data-mode="size_order" data-req-clears="2" type="button"><span class="mode-icon-slot" data-new-frame="1"></span><span class="card-title">크기·규칙 놀이</span></button>
+            <button class="menu-game-card" data-mode="memory_cards" data-req-clears="2" type="button"><span class="mode-icon-slot" data-new-frame="0"></span><span class="card-title">짝꿍 기억력</span></button>
+            <!-- Row 4: Unlocks after completing 3 different games -->
+            <button class="menu-game-card" data-mode="hangul_play" data-req-clears="3" type="button"><span class="mode-icon-slot" data-new-frame="2"></span><span class="card-title">한글 단어 놀이</span></button>
+            <button class="menu-game-card" data-mode="alphabet_play" data-req-clears="3" type="button"><span class="mode-icon-slot" data-frame="15"></span><span class="card-title">알파벳 ABC</span></button>
+            <button class="menu-game-card" data-mode="number_play" data-req-clears="3" type="button"><span class="mode-icon-slot" data-frame="10"></span><span class="card-title">123 숫자 놀이</span></button>
+            <button class="menu-game-card" data-mode="good_habits" data-req-clears="3" type="button"><span class="mode-icon-slot" data-frame="2"></span><span class="card-title">바른 생활 고르기</span></button>
+          </div>
+        </div>
+
         <div id="bilingual-popup" aria-live="polite">
           <span class="pop-en">RED CAR!</span>
           <span class="pop-ko">빨간 자동차 부릉부릉!</span>
