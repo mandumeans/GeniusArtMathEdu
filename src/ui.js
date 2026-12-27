@@ -4054,8 +4054,40 @@
           }).setOrigin(0.5);
 
           var cardBg = scene.add.rectangle(480, 198, 340, 200, 0xffffff, 0.96).setStrokeStyle(6, 0x22c55e, 1);
-          var promptSpr = scene.add.sprite(480, 198, q.promptSheet, q.promptFrame).setDisplaySize(166, 166);
-          scene.modeContainer.add([qBg, qTxt, cardBg, promptSpr]);
+          scene.modeContainer.add([qBg, qTxt, cardBg]);
+
+          if (q.id === 'fire_emergency') {
+            // Draw a cute cartoon house with animated flickering fire flames!
+            var houseG = scene.add.graphics();
+            houseG.fillStyle(0xfef3c7, 1); houseG.fillRoundedRect(422, 174, 116, 92, 8);
+            houseG.lineStyle(4, 0x78350f, 1); houseG.strokeRoundedRect(422, 174, 116, 92, 8);
+            houseG.fillStyle(0xdc2626, 1); houseG.fillTriangle(410, 178, 480, 122, 550, 178);
+            houseG.strokeTriangle(410, 178, 480, 122, 550, 178);
+            houseG.fillStyle(0x92400e, 1); houseG.fillRoundedRect(464, 218, 32, 48, 5);
+            houseG.fillStyle(0x38bdf8, 1); houseG.fillRoundedRect(436, 190, 24, 24, 4); houseG.fillRoundedRect(500, 190, 24, 24, 4);
+            scene.modeContainer.add(houseG);
+
+            var flameWrap = scene.add.container(480, 148);
+            var fOuter = scene.add.triangle(0, 0, -24, 24, 0, -26, 24, 24, 0xf97316, 0.95);
+            var fInner = scene.add.triangle(0, 6, -13, 18, 0, -14, 13, 18, 0xfacc15, 0.98);
+            var fLeft = scene.add.triangle(-28, 18, -14, 16, 0, -14, 14, 16, 0xef4444, 0.92);
+            var fRight = scene.add.triangle(28, 18, -14, 16, 0, -14, 14, 16, 0xef4444, 0.92);
+            flameWrap.add([fLeft, fRight, fOuter, fInner]);
+            scene.modeContainer.add(flameWrap);
+            scene.tweens.add({
+              targets: flameWrap,
+              scaleX: 1.12,
+              scaleY: 1.22,
+              y: 142,
+              duration: 240,
+              yoyo: true,
+              repeat: -1,
+              ease: 'Sine.easeInOut'
+            });
+          } else {
+            var promptSpr = scene.add.sprite(480, 198, q.promptSheet, q.promptFrame).setDisplaySize(166, 166);
+            scene.modeContainer.add(promptSpr);
+          }
 
           // On "Stop at Red Light", animate a car driving across the crosswalk so child visually sees why we stop!
           if (q.id === 'traffic_red') {
