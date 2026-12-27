@@ -2587,14 +2587,48 @@
           }
           trayPositions.sort(function () { return Math.random() - 0.5; });
 
-          var solvedCount = 0;
-          var snapDist = gridN === 4 ? 62 : 78;
+          var totalPieces = gridN * gridN;
           var slotBorders = [];
+          var slotOccupants = new Array(totalPieces).fill(null);
           var hoverHighlight = scene.add.rectangle(boardX, boardY, cell, cell, 0xfef08a, 0.22)
             .setStrokeStyle(6, 0xf59e0b, 1)
             .setDepth(55)
             .setVisible(false);
           scene.modeContainer.add(hoverHighlight);
+
+          function refreshPuzzleBordersAndCheckWin() {
+            var allFilled = true;
+            var allCorrect = true;
+            for (var s = 0; s < totalPieces; s++) {
+              var occ = slotOccupants[s];
+              if (!occ) {
+                allFilled = false;
+                allCorrect = false;
+                slotBorders[s].border.setStrokeStyle(2, 0xc084fc, 0.78);
+              } else if (occ._trueSlot === s) {
+                slotBorders[s].border.setStrokeStyle(4, 0x22c55e, 1);
+              } else {
+                allCorrect = false;
+                // Show clear red/orange mismatch border so child knows which pieces to swap!
+                slotBorders[s].border.setStrokeStyle(5, 0xef4444, 1);
+              }
+            }
+            if (allFilled && allCorrect) {
+              for (var k = 0; k < totalPieces; k++) {
+                if (slotOccupants[k]) slotOccupants[k].disableInteractive();
+              }
+              if (Audio) {
+                Audio.playFanfare();
+                Audio.cheerPlayerWithReason('우와! ' + totalPieces + '조각 ' + puz.label + ' 퍼즐 완성! 다음 단계로!');
+              }
+              if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: rNum % 2 === 0 ? 'lupa' : 'mossi' }, { silent: true });
+              scene.spawnConfettiShower();
+              scene.puzzleRoundNum += 1;
+              scene.time.delayedCall(2200, function () {
+                if (appState && appState.mode === 'picture_puzzle') startPuzzleRound();
+              });
+            }
+          }
 
           for (var q = 0; q < totalPieces; q++) {
             (function (quadIdx) {
@@ -2603,15 +2637,14 @@
               var targetX = boardX - (cell * gridN) / 2 + cell / 2 + col * cell;
               var targetY = boardY - (cell * gridN) / 2 + cell / 2 + row * cell;
 
-              var slotBorder = scene.add.rectangle(targetX, targetY, cell, cell, 0xf3e8ff, 0.14).setStrokeStyle(2, 0xc084fc, 0.78);
+              var slotBorder = scene.add.rectangle(targetX, targetY, cell, cell, 0xf3e8ff, 0.14).setStrokeStyle(2, 0xc084fc, 0.78).setDepth(45);
               scene.modeContainer.add(slotBorder);
-              slotBorders.push({ x: targetX, y: targetY, border: slotBorder });
+              slotBorders.push({ idx: quadIdx, x: targetX, y: targetY, border: slotBorder });
 
               var pieceKey = 'puz_bg_' + puz.key + '_' + (puz.frame || 0) + '_' + gridN + '_' + quadIdx;
               if (!scene.textures.exists(pieceKey)) {
                 var cTex = scene.textures.createCanvas(pieceKey, sliceW, sliceH);
                 var pCtx = cTex.getContext();
-                // Paint continuous sky-to-grass storybook background so corner pieces have clear visual color cues!
                 var bgGrad = pCtx.createLinearGradient(0, -row * sliceH, 0, (gridN - row) * sliceH);
                 bgGrad.addColorStop(0, '#bae6fd');
                 bgGrad.addColorStop(0.58, '#fef9c3');
@@ -2619,9 +2652,7 @@
                 bgGrad.addColorStop(1, '#4ade80');
                 pCtx.fillStyle = bgGrad;
                 pCtx.fillRect(0, 0, sliceW, sliceH);
-                // Draw the HD character/vehicle slice on top
                 pCtx.drawImage(tex, baseX + col * sliceW, baseY + row * sliceH, sliceW, sliceH, 0, 0, sliceW, sliceH);
-                // Draw a crisp dark-purple puzzle piece frame border
                 pCtx.strokeStyle = '#7c3aed';
                 pCtx.lineWidth = Math.max(4, Math.round(sliceW * 0.04));
                 pCtx.strokeRect(2, 2, sliceW - 4, sliceH - 4);
@@ -2631,15 +2662,17 @@
               var home = trayPositions[quadIdx];
               var piece = scene.add.image(home.x, home.y, pieceKey)
                 .setDisplaySize(cell - 4, cell - 4)
-                .setInteractive({ draggable: true, useHandCursor: true });
+                .setInteractive({ draggable: true, useHandCursor: true })
+                .setDepth(40);
+              piece._trueSlot = quadIdx;
+              piece._curSlot = -1;
+              piece._homeX = home.x;
+              piece._homeY = home.y;
               scene.input.setDraggable(piece);
               scene.modeContainer.add(piece);
 
-              var snapped = false;
               piece.on('drag', function (p, dx, dy) {
-                if (snapped) return;
                 piece.setPosition(dx, dy).setDepth(60);
-                // Show bold golden highlight on the nearest board cell!
                 var nearest = null;
                 var minD = 9999;
                 for (var s = 0; s < slotBorders.length; s++) {
@@ -2652,40 +2685,55 @@
                   hoverHighlight.setVisible(false);
                 }
               });
-              piece.on('dragend', function () {
-                if (snapped) return;
-                hoverHighlight.setVisible(false);
-                var dist = Phaser.Math.Distance.Between(piece.x, piece.y, targetX, targetY);
-                if (dist <= snapDist) {
-                  snapped = true;
-                  solvedCount += 1;
-                  piece.disableInteractive();
-                  piece.setDisplaySize(cell, cell).setDepth(40);
-                  slotBorder.setStrokeStyle(3, 0x22c55e, 1);
-                  scene.tweens.add({ targets: piece, x: targetX, y: targetY, duration: 150, ease: 'Back.easeOut' });
-                  if (Audio) {
-                    Audio.playMagneticSnap();
-                    Audio.speakByKey('logic_snap');
-                  }
-                  if (scene.spawnStarburst) scene.spawnStarburst(targetX, targetY, 7);
 
-                  if (solvedCount >= totalPieces) {
-                    if (Audio) {
-                      Audio.playFanfare();
-                      Audio.cheerPlayerWithReason('우와! ' + totalPieces + '조각 ' + puz.label + ' 퍼즐 완성! 다음 단계로!');
+              piece.on('dragend', function () {
+                hoverHighlight.setVisible(false);
+                var nearest = null;
+                var minD = 9999;
+                for (var s = 0; s < slotBorders.length; s++) {
+                  var d = Phaser.Math.Distance.Between(piece.x, piece.y, slotBorders[s].x, slotBorders[s].y);
+                  if (d < minD) { minD = d; nearest = slotBorders[s]; }
+                }
+
+                if (nearest && minD <= cell * 0.85) {
+                  var prevSlot = piece._curSlot;
+                  var existing = slotOccupants[nearest.idx];
+
+                  // Clear our previous slot
+                  if (prevSlot !== -1) slotOccupants[prevSlot] = null;
+
+                  // If another piece was in target slot, swap it cleanly into our previous slot (or its home)!
+                  if (existing && existing !== piece) {
+                    if (prevSlot !== -1) {
+                      slotOccupants[prevSlot] = existing;
+                      existing._curSlot = prevSlot;
+                      scene.tweens.add({ targets: existing, x: slotBorders[prevSlot].x, y: slotBorders[prevSlot].y, duration: 160, ease: 'Back.easeOut' });
+                    } else {
+                      existing._curSlot = -1;
+                      existing.setDisplaySize(cell - 4, cell - 4);
+                      scene.tweens.add({ targets: existing, x: existing._homeX, y: existing._homeY, duration: 180, ease: 'Back.easeOut' });
                     }
-                    if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: rNum % 2 === 0 ? 'lupa' : 'mossi' }, { silent: true });
-                    scene.spawnConfettiShower();
-                    scene.puzzleRoundNum += 1;
-                    scene.time.delayedCall(2200, function () {
-                      if (appState && appState.mode === 'picture_puzzle') startPuzzleRound();
-                    });
                   }
+
+                  // Snap this piece into the chosen slot!
+                  slotOccupants[nearest.idx] = piece;
+                  piece._curSlot = nearest.idx;
+                  piece.setDisplaySize(cell, cell).setDepth(40);
+                  scene.tweens.add({ targets: piece, x: nearest.x, y: nearest.y, duration: 150, ease: 'Back.easeOut' });
+                  if (Audio) Audio.playMagneticSnap();
+                  if (nearest.idx === piece._trueSlot && scene.spawnStarburst) {
+                    scene.spawnStarburst(nearest.x, nearest.y, 7);
+                  }
+                  refreshPuzzleBordersAndCheckWin();
                 } else {
-                  // Keep piece placed right where dropped (clamped inside screen) so child can nudge it easily without re-dragging from the far tray!
-                  var clampedX = Phaser.Math.Clamp(piece.x, 70, 890);
-                  var clampedY = Phaser.Math.Clamp(piece.y, 110, 480);
-                  piece.setPosition(clampedX, clampedY).setDepth(50);
+                  // Dropped outside board: free previous slot if any, keep where dropped!
+                  if (piece._curSlot !== -1) {
+                    slotOccupants[piece._curSlot] = null;
+                    piece._curSlot = -1;
+                    piece.setDisplaySize(cell - 4, cell - 4);
+                    refreshPuzzleBordersAndCheckWin();
+                  }
+                  piece.setPosition(Phaser.Math.Clamp(piece.x, 70, 890), Phaser.Math.Clamp(piece.y, 110, 480)).setDepth(42);
                 }
               });
             })(q);
