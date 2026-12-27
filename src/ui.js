@@ -4406,21 +4406,27 @@
           archG.fillStyle(ci % 2 === 0 ? 0x0f172a : 0xffffff, 1);
           archG.fillRect(goalX - 56 + ci * 14, goalY - 96, 14, 18);
         }
-        var giftShadow = scene.add.ellipse(goalX, goalY + 42, 92, 22, 0x0f172a, 0.24);
+        if (!scene.fuelGiftLevel) scene.fuelGiftLevel = 1;
+        var gLv = Math.min(scene.fuelGiftLevel, 7);
+        var giftSize = 92 + (gLv - 1) * 28; // 92 -> 120 -> 148 -> 176 -> 204 -> 232 -> 260px HUGE GIFT BOX!
+        var giftShadow = scene.add.ellipse(goalX, goalY + 42, Math.min(200, giftSize * 0.9), 24, 0x0f172a, 0.24);
         var giftBox = scene.textures.exists('toys_sheet')
-          ? scene.add.sprite(goalX, goalY + 2, 'toys_sheet', 14).setDisplaySize(96, 96)
-          : scene.add.rectangle(goalX, goalY + 2, 74, 74, 0xfbbf24, 1);
+          ? scene.add.sprite(goalX, goalY + 34 - giftSize * 0.34, 'toys_sheet', 14).setDisplaySize(giftSize, giftSize)
+          : scene.add.rectangle(goalX, goalY + 2, giftSize * 0.8, giftSize * 0.8, 0xfbbf24, 1);
+        var giftLvBadge = scene.add.text(goalX, Math.max(48, goalY - giftSize * 0.72), 'Lv.' + gLv + ' 선물상자', {
+          fontFamily: FONT_STACK, fontSize: '15px', fontStyle: 'bold', color: '#fef08a', stroke: '#0f172a', strokeThickness: 4
+        }).setOrigin(0.5);
         scene.tweens.add({
           targets: giftBox,
-          y: goalY - 6,
-          scaleX: 1.04,
-          scaleY: 0.96,
+          y: giftBox.y - 8,
+          scaleX: giftBox.scaleX * 1.05,
+          scaleY: giftBox.scaleY * 0.95,
           duration: 620,
           yoyo: true,
           repeat: -1,
           ease: 'Sine.easeInOut'
         });
-        scene.modeContainer.add([archG, giftShadow, giftBox]);
+        scene.modeContainer.add([archG, giftShadow, giftBox, giftLvBadge]);
 
         // Hungry Vroomy Thought Bubble & Sweat Drop (visible when energy < 100%)
         var hungryBubble = scene.add.container(carX + 32, carY - 82).setDepth(48);
@@ -4572,6 +4578,7 @@
                   if (!scene.vroomyContainer) return;
                   if (Audio) Audio.playFanfare();
                   scene.spawnConfettiShower();
+                  scene.fuelGiftLevel = (scene.fuelGiftLevel || 1) >= 7 ? 1 : (scene.fuelGiftLevel || 1) + 1;
                   scene.spawnStarburst(goalX, goalY - 24, 14);
                   scene.playSquashStretch(giftBox, 118, 118);
                   var rewardTrophy = scene.add.sprite(goalX, goalY - 20, 'cars_sheet', 7).setDisplaySize(66, 66).setDepth(75);
