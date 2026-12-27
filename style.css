@@ -1472,8 +1472,8 @@ html, body {
   transform: scale(0.95);
 }
 .menu-game-card .mode-icon-slot {
-  width: clamp(34px, 7vh, 58px);
-  height: clamp(34px, 7vh, 58px);
+  width: clamp(48px, 10.5vh, 84px);
+  height: clamp(48px, 10.5vh, 84px);
   display: flex;
   align-items: center;
   justify-content: center;
