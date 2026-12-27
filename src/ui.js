@@ -2043,7 +2043,7 @@
                   Audio.speakByKey(animal.voice);
                 }
                 if (Types) {
-                  dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: idx % 2 === 0 ? 'lupa' : 'mossi' });
+                  dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: idx % 2 === 0 ? 'lupa' : 'mossi' }, { silent: true });
                 }
                 if (scene.spawnStarburst) scene.spawnStarburst(spot.x, spot.y - 20, 12);
                 coverSpr.setVisible(false);
@@ -2228,7 +2228,7 @@
             ease: 'Back.easeIn',
             onComplete: function () {
               if (Audio) Audio.playFanfare();
-              if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: pick.id });
+              if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: pick.id }, { silent: true });
               if (scene.spawnStarburst) scene.spawnStarburst(pick.x, pick.y - 10, 14);
               scene.spawnConfettiShower();
               scene.tweens.add({
@@ -2415,7 +2415,7 @@
                     Audio.playFanfare();
                     Audio.speakByKey(veh.voice);
                   }
-                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' });
+                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
                   scene.spawnConfettiShower();
                   // Drive assembled car off to the right!
                   scene.time.delayedCall(650, function () {
@@ -2587,7 +2587,7 @@
                       Audio.playFanfare();
                       Audio.cheerPlayerWithReason('우와! ' + totalPieces + '조각 ' + puz.label + ' 퍼즐 완성! 다음 단계로!');
                     }
-                    if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: rNum % 2 === 0 ? 'lupa' : 'mossi' });
+                    if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: rNum % 2 === 0 ? 'lupa' : 'mossi' }, { silent: true });
                     scene.spawnConfettiShower();
                     scene.puzzleRoundNum += 1;
                     scene.time.delayedCall(2200, function () {
@@ -2703,7 +2703,7 @@
                     Audio.playFanfare();
                     Audio.cheerPlayerWithReason('우와! 색깔 분류를 완벽하게 해냈어요!');
                   }
-                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' });
+                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
                   scene.spawnConfettiShower();
                   scene.time.delayedCall(2000, function () {
                     if (appState && appState.mode === 'color_sort') startSortRound();
@@ -2804,7 +2804,7 @@
                     Audio.playFanfare();
                     Audio.cheerPlayerWithReason('우와! 작은 것부터 큰 순서대로 딱 맞췄어요!');
                   }
-                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' });
+                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' }, { silent: true });
                   scene.spawnConfettiShower();
                   scene.time.delayedCall(2200, function () {
                     if (appState && appState.mode === 'size_order') {
@@ -2946,7 +2946,7 @@
                       Audio.playFanfare();
                       Audio.cheerPlayerWithReason('우와! ' + totalCards + '장 짝꿍 카드를 모두 찾았어요!');
                     }
-                    if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' });
+                    if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
                     scene.spawnConfettiShower();
                     scene.memoryLevel = Math.min((scene.memoryLevel || 1) + 1, 4);
                     scene.time.delayedCall(2200, function () {
@@ -3139,7 +3139,7 @@
                   Audio.playFanfare();
                   Audio.speakBilingual('', item.word + '! ' + item.first + '! 참 잘했어요!', { priority: true });
                 }
-                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' });
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
                 if (scene.spawnStarburst) scene.spawnStarburst(480, 206, 14);
                 scene.spawnConfettiShower();
                 scene.hangulIdx += 1;
@@ -3253,7 +3253,7 @@
                   Audio.playFanfare();
                   Audio.speakBilingual(item.upper + '! ' + item.word + '! Awesome!', '정답! 최고야!', { priority: true });
                 }
-                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' });
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' }, { silent: true });
                 if (scene.spawnStarburst) scene.spawnStarburst(480, 206, 14);
                 scene.spawnConfettiShower();
                 scene.alphaIdx += 1;
@@ -3409,7 +3409,7 @@
                   Audio.playFanfare();
                   Audio.speakBilingual(String(targetNum) + '!', '정답! ' + targetNum + '개! 참 잘했어요!', { priority: true });
                 }
-                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' });
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
                 if (scene.spawnStarburst) scene.spawnStarburst(480, 206, 14);
                 scene.spawnConfettiShower();
                 scene.numberRound += 1;
@@ -3538,7 +3538,7 @@
                   Audio.playFanfare();
                   Audio.speakBilingual('Great pattern!', '정답! 규칙을 완벽하게 찾았어요!', { priority: true });
                 }
-                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' });
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
                 if (scene.spawnStarburst) scene.spawnStarburst(blankX, 224, 14);
                 scene.spawnConfettiShower();
                 scene.patternRound += 1;
@@ -3684,7 +3684,7 @@
                   Audio.playFanfare();
                   Audio.speakBilingual('Good job!', q.voiceOk, { priority: true });
                 }
-                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' });
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
                 if (scene.spawnStarburst) scene.spawnStarburst(cx, cy, 14);
                 scene.spawnConfettiShower();
                 scene.habitIdx += 1;
