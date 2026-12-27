@@ -1632,8 +1632,8 @@
         scene.triggerVehicleSpecialVfx(scene.vroomyContainer.x, scene.vroomyContainer.y);
         scene.tweens.add({
           targets: scene,
-          jumpOffsetY: -68,
-          duration: 300,
+          jumpOffsetY: -115,
+          duration: 420,
           yoyo: true,
           ease: 'Quad.easeOut',
           onComplete: function () {
@@ -1671,8 +1671,8 @@
           scene.isJumpingRamp = true;
           scene.tweens.add({
             targets: scene,
-            jumpOffsetY: -46,
-            duration: 235,
+            jumpOffsetY: -92,
+            duration: 340,
             yoyo: true,
             ease: 'Quad.easeOut',
             onComplete: function () {
@@ -1790,7 +1790,9 @@
         for (var i = 0; i < scene.townCollectibles.length; i++) {
           var item = scene.townCollectibles[i];
           if (!item.active) continue;
-          if (Phaser.Math.Distance.Between(carX, carY, item.x, item.y) < 56) {
+          if (item.needsJump && (scene.jumpOffsetY || 0) > -28) continue;
+          var checkY = item.needsJump ? (carY + (scene.jumpOffsetY || 0)) : carY;
+          if (Phaser.Math.Distance.Between(carX, checkY, item.x, item.y) < (item.needsJump ? 78 : 58)) {
             item.active = false;
             item.container.setScale(0.01);
 
@@ -3994,8 +3996,10 @@
 
         trackItemDefs.forEach(function (def, idx) {
           var pt = getTrackPoint(def.angle);
-          var holder = scene.add.container(pt.x, pt.y - 8);
-          var shadow = scene.add.ellipse(0, 28, 40, 11, 0x0f172a, 0.2);
+          var isHigh = (pt.y < TRACK_CENTER_Y + 10);
+          var itemY = isHigh ? (pt.y - 76) : (pt.y - 8);
+          var holder = scene.add.container(pt.x, itemY);
+          var shadow = scene.add.ellipse(0, isHigh ? 96 : 28, 40, 11, 0x0f172a, isHigh ? 0.14 : 0.2);
           var bubbleShell = scene.textures.exists('toys_sheet')
             ? scene.add.sprite(0, 0, 'toys_sheet', 15).setDisplaySize(68, 68).setAlpha(0.84)
             : scene.add.circle(0, 0, 28, 0xffffff, 0.45).setStrokeStyle(3, 0xffffff, 0.9);
@@ -4024,7 +4028,8 @@
           scene.townCollectibles.push({
             angle: def.angle,
             x: pt.x,
-            y: pt.y,
+            y: itemY,
+            needsJump: isHigh,
             wordEn: def.wordEn,
             wordKo: def.wordKo,
             frame: def.frame,
