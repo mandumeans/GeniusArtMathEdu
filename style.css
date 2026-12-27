@@ -1326,8 +1326,9 @@ html, body {
   -webkit-appearance: none;
   appearance: none;
   position: fixed;
-  top: max(10px, env(safe-area-inset-top, 10px));
-  left: max(10px, env(safe-area-inset-left, 10px));
+  top: max(12px, env(safe-area-inset-top, 12px));
+  right: max(64px, env(safe-area-inset-right, 64px));
+  left: auto;
   z-index: 55;
   display: inline-flex;
   align-items: center;
@@ -1379,6 +1380,7 @@ html, body {
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 10px;
+  padding-right: 54px;
   flex-wrap: wrap;
 }
 .main-menu-brand {

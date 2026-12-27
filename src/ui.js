@@ -1039,6 +1039,10 @@
         });
 
         scene.renderActiveMode(appState ? appState.mode : 'town_hub');
+        var initMenu = document.getElementById('main-menu-overlay');
+        if (initMenu && !initMenu.classList.contains('hidden')) {
+          scene.scene.pause();
+        }
       },
 
       update: function (time, delta) {
@@ -5850,6 +5854,9 @@
       if (homeBtn) homeBtn.classList.add('hidden');
       if (Audio && Audio.stopBgm) Audio.stopBgm();
       if (activeScene && activeScene.stopXyloAutoPlay) activeScene.stopXyloAutoPlay();
+      if (activeScene && activeScene.scene && activeScene.scene.isActive()) {
+        activeScene.scene.pause();
+      }
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
@@ -5859,6 +5866,9 @@
     function enterGameMode(modeId) {
       if (menuOverlay) menuOverlay.classList.add('hidden');
       if (homeBtn) homeBtn.classList.remove('hidden');
+      if (activeScene && activeScene.scene && activeScene.scene.isPaused()) {
+        activeScene.scene.resume();
+      }
       if (Audio) {
         Audio.playPop();
         Audio.startHappyBgm(modeId);
