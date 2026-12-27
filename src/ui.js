@@ -4089,14 +4089,14 @@
             scene.modeContainer.add(promptSpr);
           }
 
-          // On "Stop at Red Light", animate a car driving across the crosswalk so child visually sees why we stop!
+          // On "Stop at Red Light", animate a car driving VERTICALLY along the road (never across the sidewalk!)
           if (q.id === 'traffic_red') {
-            var passCar = scene.add.sprite(355, 208, 'cars_sheet', 0).setDisplaySize(96, 96).setFlipX(true);
+            var passCar = scene.add.sprite(480, 134, 'cars_sheet', 0).setDisplaySize(76, 76).setAngle(90);
             scene.modeContainer.add(passCar);
             scene.tweens.add({
               targets: passCar,
-              x: 605,
-              duration: 1450,
+              y: 262,
+              duration: 1350,
               repeat: -1,
               ease: 'Linear'
             });
