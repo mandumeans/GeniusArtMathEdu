@@ -761,6 +761,7 @@
                     if (bundle.bg_peekaboo_safari) extraList.push({ key: 'bg_peekaboo_safari', uri: bundle.bg_peekaboo_safari, sheet: false });
                     if (bundle.bg_kitchen_cafe) extraList.push({ key: 'bg_kitchen_cafe', uri: bundle.bg_kitchen_cafe, sheet: false });
                     if (bundle.new_modes_sheet_clean) extraList.push({ key: 'new_modes_sheet', uri: bundle.new_modes_sheet_clean, sheet: true });
+                    if (bundle.good_habits_sheet_clean) extraList.push({ key: 'good_habits_sheet', uri: bundle.good_habits_sheet_clean, sheet: true });
 
                     function finishBoot() {
                       restoreStickerBookPersistence();
@@ -3848,7 +3849,7 @@
       },
 
       // =========================================================================
-      // MODE 16: GOOD HABITS PICTURE QUIZ (바른 생활 고르기 — 100% 그림 퀴즈)
+      // MODE 16: GOOD HABITS PICTURE QUIZ (바른 생활 고르기 — 100% HD AI Sprites!)
       // =========================================================================
       buildGoodHabitsMode: function () {
         var scene = this;
@@ -3862,67 +3863,60 @@
             id: 'traffic_light',
             voiceQ: '횡단보도! 어떤 불이 켜지면 길을 건너야 할까?',
             voiceOk: '정답! 초록불에 손을 들고 안전하게 건너요!',
-            drawPrompt: function (g, cx, cy) {
-              // Crosswalk stripes + Traffic light outline
-              g.fillStyle(0x334155, 1); g.fillRoundedRect(cx - 110, cy + 16, 220, 44, 8);
-              g.fillStyle(0xffffff, 1);
-              for (var s = 0; s < 5; s++) g.fillRect(cx - 92 + s * 40, cy + 26, 24, 24);
-              g.fillStyle(0x1e293b, 1); g.fillRoundedRect(cx - 24, cy - 66, 48, 80, 10);
-              g.fillStyle(0xef4444, 0.85); g.fillCircle(cx, cy - 48, 9);
-              g.fillStyle(0xfacc15, 0.85); g.fillCircle(cx, cy - 26, 9);
-              g.fillStyle(0x22c55e, 0.85); g.fillCircle(cx, cy - 4, 9);
-            },
+            promptSheet: 'good_habits_sheet',
+            promptFrame: 0,
             choices: [
-              { ok: false, draw: function (g) { g.fillStyle(0x1e293b, 1); g.fillRoundedRect(-28, -42, 56, 84, 12); g.fillStyle(0xef4444, 1); g.fillCircle(0, -22, 16); g.fillStyle(0x475569, 1); g.fillCircle(0, 20, 14); } },
-              { ok: false, draw: function (g) { g.fillStyle(0x1e293b, 1); g.fillRoundedRect(-28, -42, 56, 84, 12); g.fillStyle(0xfacc15, 1); g.fillCircle(0, 0, 18); } },
-              { ok: true, draw: function (g) { g.fillStyle(0x1e293b, 1); g.fillRoundedRect(-28, -42, 56, 84, 12); g.fillStyle(0x475569, 1); g.fillCircle(0, -20, 14); g.fillStyle(0x22c55e, 1); g.fillCircle(0, 20, 18); } }
+              { ok: false, sheet: 'good_habits_sheet', frame: 1 },
+              { ok: false, sheet: 'good_habits_sheet', frame: 2 },
+              { ok: true, sheet: 'good_habits_sheet', frame: 3 }
             ]
           },
           {
             id: 'trash_bin',
             voiceQ: '다 먹은 쓰레기는 어디에 버려야 할까?',
             voiceOk: '정답! 쓰레기는 쓰레기통에 쏙 버려요!',
-            drawPrompt: function (g, cx, cy) {
-              // Crumpled paper ball + question
-              g.fillStyle(0xe2e8f0, 1); g.fillCircle(cx, cy - 8, 34);
-              g.lineStyle(4, 0x64748b, 1); g.strokeCircle(cx, cy - 8, 34);
-              g.lineBetween(cx - 18, cy - 18, cx + 14, cy + 8);
-              g.lineBetween(cx + 16, cy - 16, cx - 12, cy + 12);
-            },
+            promptSheet: 'good_habits_sheet',
+            promptFrame: 4,
             choices: [
-              { ok: true, draw: function (g) { g.fillStyle(0x3b82f6, 1); g.fillRoundedRect(-28, -22, 56, 62, 8); g.fillStyle(0x1d4ed8, 1); g.fillRoundedRect(-34, -34, 68, 14, 6); g.fillStyle(0xffffff, 1); g.fillRect(-14, -8, 6, 34); g.fillRect(0, -8, 6, 34); g.fillRect(14, -8, 6, 34); } },
-              { ok: false, draw: function (g) { g.fillStyle(0x22c55e, 1); g.fillEllipse(0, 26, 92, 32); g.fillStyle(0xf472b6, 1); g.fillCircle(-18, 6, 12); g.fillStyle(0xfacc15, 1); g.fillCircle(16, 8, 12); } },
-              { ok: false, draw: function (g) { g.fillStyle(0x475569, 1); g.fillRoundedRect(-44, -14, 88, 52, 8); g.fillStyle(0xfacc15, 1); g.fillRect(-30, 8, 22, 8); g.fillRect(8, 8, 22, 8); } }
+              { ok: true, sheet: 'good_habits_sheet', frame: 5 },
+              { ok: false, sheet: 'good_habits_sheet', frame: 6 },
+              { ok: false, sheet: 'good_habits_sheet', frame: 7 }
             ]
           },
           {
             id: 'recycle_plastic',
-            voiceQ: '파란 플라스틱 페트병은 어느 색 분리수거함에 넣을까?',
+            voiceQ: '플라스틱 페트병은 어느 분리수거함에 넣을까?',
             voiceOk: '정답! 파란 분리수거함에 쏙! 환경 지킴이 최고!',
-            drawPrompt: function (g, cx, cy) {
-              // Blue plastic bottle
-              g.fillStyle(0x38bdf8, 1); g.fillRoundedRect(cx - 18, cy - 26, 36, 74, 10);
-              g.fillStyle(0x0284c7, 1); g.fillRoundedRect(cx - 10, cy - 42, 20, 18, 4);
-              g.fillStyle(0xffffff, 0.85); g.fillRect(cx - 18, cy - 2, 36, 18);
-            },
+            promptSheet: 'good_habits_sheet',
+            promptFrame: 8,
             choices: [
-              { ok: true, draw: function (g) { g.fillStyle(0x38bdf8, 1); g.fillRoundedRect(-30, -28, 60, 68, 10); g.fillStyle(0xffffff, 1); g.fillCircle(0, 6, 16); g.fillStyle(0x0284c7, 1); g.fillCircle(0, 6, 8); } },
-              { ok: false, draw: function (g) { g.fillStyle(0xfacc15, 1); g.fillRoundedRect(-30, -28, 60, 68, 10); g.fillStyle(0xffffff, 1); g.fillRect(-16, -6, 32, 24); } },
-              { ok: false, draw: function (g) { g.fillStyle(0xef4444, 1); g.fillRoundedRect(-30, -28, 60, 68, 10); g.fillStyle(0xffffff, 1); g.fillTriangle(0, -10, -16, 20, 16, 20); } }
+              { ok: true, sheet: 'good_habits_sheet', frame: 9 },
+              { ok: false, sheet: 'good_habits_sheet', frame: 10 },
+              { ok: false, sheet: 'good_habits_sheet', frame: 11 }
             ]
           },
           {
             id: 'wash_hands',
-            voiceQ: '밖에서 놀고 왔어요! 밥 먹기 전에 무엇을 써야 할까?',
-            voiceOk: '정답! 비누 거품으로 뽀득뽀득 손을 깨끗이 씻어요!',
-            drawPrompt: function (g, cx, cy) {
-              // Dirty mud splatters
-              g.fillStyle(0x92400e, 0.9); g.fillCircle(cx - 20, cy, 22); g.fillCircle(cx + 18, cy - 10, 18); g.fillCircle(cx + 6, cy + 20, 16);
-            },
+            voiceQ: '손에 진흙이 묻었어요! 무엇으로 깨끗이 씻을까?',
+            voiceOk: '정답! 비누 거품으로 뽀득뽀득 손을 씻어요!',
+            promptSheet: 'good_habits_sheet',
+            promptFrame: 12,
             choices: [
-              { ok: true, draw: function (g) { g.fillStyle(0x38bdf8, 0.85); g.fillCircle(-14, 4, 22); g.fillStyle(0xbae6fd, 0.92); g.fillCircle(14, -8, 18); g.fillCircle(10, 18, 14); g.fillStyle(0xffffff, 0.9); g.fillCircle(-20, -4, 6); } },
-              { ok: false, draw: function (g) { g.fillStyle(0x92400e, 1); g.fillEllipse(0, 10, 72, 42); } },
-              { ok: false, draw: function (g) { g.fillStyle(0x64748b, 1); g.fillRoundedRect(-26, -24, 52, 52, 6); } }
+              { ok: true, sheet: 'good_habits_sheet', frame: 13 },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14 },
+              { ok: false, sheet: 'good_habits_sheet', frame: 7 }
+            ]
+          },
+          {
+            id: 'brush_teeth',
+            voiceQ: '달콤한 간식을 먹었어요! 무엇으로 이를 닦을까?',
+            voiceOk: '정답! 칫솔로 치카치카 깨끗하게 이를 닦아요!',
+            promptSheet: 'new_modes_sheet',
+            promptFrame: 13,
+            choices: [
+              { ok: true, sheet: 'good_habits_sheet', frame: 15 },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14 },
+              { ok: false, sheet: 'good_habits_sheet', frame: 4 }
             ]
           }
         ];
@@ -3933,10 +3927,9 @@
           var q = QUIZZES[scene.habitIdx % QUIZZES.length];
           var solved = false;
 
-          var cardBg = scene.add.rectangle(480, 196, 380, 196, 0xffffff, 0.96).setStrokeStyle(6, 0x22c55e, 1);
-          var promptG = scene.add.graphics();
-          q.drawPrompt(promptG, 480, 196);
-          scene.modeContainer.add([cardBg, promptG]);
+          var cardBg = scene.add.rectangle(480, 196, 360, 210, 0xffffff, 0.96).setStrokeStyle(6, 0x22c55e, 1);
+          var promptSpr = scene.add.sprite(480, 196, q.promptSheet, q.promptFrame).setDisplaySize(172, 172);
+          scene.modeContainer.add([cardBg, promptSpr]);
 
           if (Audio) Audio.speakBilingual('', q.voiceQ);
 
@@ -3945,10 +3938,9 @@
             var cx = 270 + idx * 210;
             var cy = 408;
             var wrap = scene.add.container(cx, cy);
-            var bg = scene.add.rectangle(0, 0, 146, 128, 0xffffff, 0.96).setStrokeStyle(5, 0x38bdf8, 1);
-            var g = scene.add.graphics();
-            ch.draw(g);
-            wrap.add([bg, g]);
+            var bg = scene.add.rectangle(0, 0, 154, 138, 0xffffff, 0.96).setStrokeStyle(5, 0x38bdf8, 1);
+            var spr = scene.add.sprite(0, 0, ch.sheet, ch.frame).setDisplaySize(118, 118);
+            wrap.add([bg, spr]);
             scene.modeContainer.add(wrap);
 
             bg.setInteractive({ useHandCursor: true });
