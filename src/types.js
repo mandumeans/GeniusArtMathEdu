@@ -27,7 +27,10 @@
     HANGUL_PLAY: 'hangul_play',
     ALPHABET_PLAY: 'alphabet_play',
     NUMBER_PLAY: 'number_play',
-    GOOD_HABITS: 'good_habits'
+    GOOD_HABITS: 'good_habits',
+    SPOOKY_FLASHLIGHT: 'spooky_flashlight',
+    DOKKAEBI_REDLIGHT: 'dokkaebi_redlight',
+    DOKKAEBI_MAGIC: 'dokkaebi_magic'
   });
 
   var MODE_LIST = Object.freeze([
@@ -46,7 +49,10 @@
     MODES.HANGUL_PLAY,
     MODES.ALPHABET_PLAY,
     MODES.NUMBER_PLAY,
-    MODES.GOOD_HABITS
+    MODES.GOOD_HABITS,
+    MODES.SPOOKY_FLASHLIGHT,
+    MODES.DOKKAEBI_REDLIGHT,
+    MODES.DOKKAEBI_MAGIC
   ]);
 
   var CHARACTER_IDS = Object.freeze(['lupa', 'mossi', 'vroomy']);
@@ -179,7 +185,15 @@
     'sticker_sunny_banana',
     'sticker_sweet_strawberry',
     'sticker_circle_wheel',
-    'sticker_star_booster'
+    'sticker_star_booster',
+    'sticker_dokkaebi_creep',
+    'sticker_dokkaebi_shy',
+    'sticker_dokkaebi_king',
+    'sticker_shadow_ender',
+    'sticker_boo_ghost',
+    'sticker_boo_ghost_shy',
+    'sticker_dokkaebi_flame',
+    'sticker_dokkaebi_egg'
   ]);
 
   // Mobile Touch-First UX & Parental Gate Compatibility Constants

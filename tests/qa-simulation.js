@@ -191,7 +191,7 @@ function runSimulation() {
   console.log('  Runtime/Invariant Errors : ' + invariantErrors);
   console.log('  Parental Gate Breaches   : ' + accidentalGateBreaches + ' (100% defended)');
   console.log('  Average Stars Earned     : ' + (totalStars / totalEpisodes).toFixed(1));
-  console.log('  Average Stickers Unlocked: ' + (totalStickers / totalEpisodes).toFixed(1) + ' / 16');
+  console.log('  Average Stickers Unlocked: ' + (totalStickers / totalEpisodes).toFixed(1) + ' / ' + GameTypes.STICKER_IDS.length);
   console.log('=== 1,000-EPISODE TODDLER QA SIMULATION 100% PASSED ===');
 
   return {

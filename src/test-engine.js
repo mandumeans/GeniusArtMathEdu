@@ -256,13 +256,20 @@ function runEngineTests() {
     assert.strictEqual(s.xylophone.lastSongCompleted, true);
   });
 
-  test('16. All 16 Playlearning modes exist in MODE_LIST and SWITCH_MODE transitions cleanly across all 16', function () {
-    assert.strictEqual(GameTypes.MODE_LIST.length, 16, 'GameTypes.MODE_LIST must contain exactly 16 modes');
+  test('16. All 19 Playlearning & Dokkaebi Spooky modes exist in MODE_LIST and SWITCH_MODE transitions cleanly across all 19', function () {
+    assert.strictEqual(GameTypes.MODE_LIST.length, 19, 'GameTypes.MODE_LIST must contain exactly 19 modes');
+    assert.strictEqual(GameTypes.STICKER_IDS.length, 24, 'GameTypes.STICKER_IDS must contain all 24 stickers (16 base + 8 Dokkaebi/Spooky)');
     var s = GameEngine.createInitialState();
     GameTypes.MODE_LIST.forEach(function (modeId) {
       s = GameEngine.dispatch(s, { type: ACTIONS.SWITCH_MODE, mode: modeId });
       assert.strictEqual(s.mode, modeId, 'SWITCH_MODE failed for ' + modeId);
     });
+    // Verify unlocking new Dokkaebi stickers passes all invariants
+    s = GameEngine.dispatch(s, { type: ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_dokkaebi_creep' });
+    s = GameEngine.dispatch(s, { type: ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_shadow_ender' });
+    assert.ok(s.unlockedStickers.indexOf('sticker_dokkaebi_creep') !== -1);
+    assert.ok(s.unlockedStickers.indexOf('sticker_shadow_ender') !== -1);
+    assert.strictEqual(GameTypes.validateStateInvariants(s).valid, true);
   });
 
   console.log('=== ALL ' + passed + ' ENGINE UNIT TESTS PASSED ===');

@@ -132,8 +132,8 @@ function runMqsAudit() {
   });
   console.log('  [PASS] MQS-1: Local Phaser bundle, Zero-CDN, and Zero-CORS script order verified.');
 
-  // [MQS-2] ALL 18 Clean HD PNG Assets & SnowmanAssetBundle Integrity
-  console.log('\n[MQS-2] Auditing ALL 18 Clean HD PNGs (7 BGs, 4 Sheets, 2 Chars, 5 Objects) & SnowmanAssetBundle...');
+  // [MQS-2] ALL 33 Clean HD PNG Assets & SnowmanAssetBundle Integrity
+  console.log('\n[MQS-2] Auditing ALL 33 Clean HD PNGs (10 BGs, 5 Sheets, 2 Chars, 5 Objects, 11 Dokkaebi/Spooky) & SnowmanAssetBundle...');
   var bgFiles = [
     'playworld_bg',
     'bg_carwash',
@@ -141,7 +141,10 @@ function runMqsAudit() {
     'bg_bridge',
     'bg_phonics',
     'bg_peekaboo_safari',
-    'bg_kitchen_cafe'
+    'bg_kitchen_cafe',
+    'bg_dokkaebi_yard',
+    'bg_dokkaebi_road',
+    'bg_dokkaebi_house'
   ];
   bgFiles.forEach(function (name) {
     var rel = 'assets/' + name + '.png';
@@ -155,7 +158,8 @@ function runMqsAudit() {
     'cars_spritesheet_clean',
     'toys_spritesheet_clean',
     'new_modes_sheet_clean',
-    'good_habits_sheet_clean'
+    'good_habits_sheet_clean',
+    'spooky_props_sheet_clean'
   ];
   sheetFiles.forEach(function (name) {
     var rel = 'assets/' + name + '.png';
@@ -170,7 +174,18 @@ function runMqsAudit() {
     'house_fire_clean',
     'paper_sheet_clean',
     'train_car_clean',
-    'finish_arch_clean'
+    'finish_arch_clean',
+    'dokkaebi_creep_clean',
+    'dokkaebi_shy_clean',
+    'dokkaebi_king_clean',
+    'dokkaebi_back_clean',
+    'boo_ghost_back_clean',
+    'dokkaebi_king_back_clean',
+    'shadow_ender_clean',
+    'boo_ghost_creep_clean',
+    'boo_ghost_shy_clean',
+    'dokkaebi_egg_clean',
+    'dokkaebi_flame_clean'
   ];
   transparentSprites.forEach(function (name) {
     var rel = 'assets/' + name + '.png';
@@ -184,9 +199,9 @@ function runMqsAudit() {
 
   var bundle = require(path.join(ROOT, 'src/assets-bundle.js'));
   assert.strictEqual(bundle.ATLAS_CONFIG.frameWidth, 256, 'ATLAS_CONFIG.frameWidth must be 256px HD');
-  var all18Keys = bgFiles.concat(sheetFiles, transparentSprites, ['crosswalk_road_clean']);
-  assert.strictEqual(all18Keys.length, 18, 'Audit must cover exactly 18 clean PNG assets');
-  all18Keys.forEach(function (key) {
+  var all33Keys = bgFiles.concat(sheetFiles, transparentSprites, ['crosswalk_road_clean']);
+  assert.strictEqual(all33Keys.length, 33, 'Audit must cover all 33 clean PNG assets');
+  all33Keys.forEach(function (key) {
     var entry = bundle.PNG_TEXTURES[key];
     assert.ok(entry && entry.width > 0 && entry.height > 0, 'Bundle missing dimensions in PNG_TEXTURES for ' + key);
     assert.ok(entry.dataUri.indexOf('data:image/png;base64,iVBOR') === 0, 'Bundle missing valid Data-URI for ' + key);
@@ -196,6 +211,10 @@ function runMqsAudit() {
     'bg_kitchen_cafe',
     'new_modes_sheet_clean',
     'good_habits_sheet_clean',
+    'spooky_props_sheet_clean',
+    'dokkaebi_back_clean',
+    'boo_ghost_back_clean',
+    'dokkaebi_king_back_clean',
     'house_fire_clean',
     'paper_sheet_clean',
     'crosswalk_road_clean',
@@ -206,16 +225,45 @@ function runMqsAudit() {
     assert.strictEqual(typeof bundle[key], 'string', 'Bundle missing top-level alias string for ' + key);
     assert.strictEqual(bundle[key], bundle.PNG_TEXTURES[key].dataUri, 'Top-level alias mismatch for ' + key);
   });
-  console.log('  [PASS] MQS-2: All 18 HD PNGs, 4x 1024x1024 sheets, 6 RGBA transparent sprites, and Base64 bundle verified.');
+  console.log('  [PASS] MQS-2: All 33 HD PNGs (including 15 original Dokkaebi/Spooky assets), 5x 1024x1024 sheets, 17 RGBA transparent sprites & Base64 bundle verified.');
 
-  // [MQS-3] ALL 16 Playlearning Modes, Smart HSV Body Paint & Anti-Slop Static Guards
-  console.log('\n[MQS-3] Auditing ALL 16 Playlearning Modes, Visual Craft & Anti-Slop Guards...');
+  // [MQS-3] ALL 19 Playlearning & Dokkaebi Spooky Modes, Smart HSV Body Paint & Anti-Slop Static Guards
+  console.log('\n[MQS-3] Auditing ALL 19 Playlearning & Dokkaebi Modes, Visual Craft & Anti-Slop Guards...');
   var GameTypes = require(path.join(ROOT, 'src/types.js'));
   var GameEngine = require(path.join(ROOT, 'src/engine.js'));
   var gameSpec = JSON.parse(fs.readFileSync(path.join(ROOT, 'game-spec.json'), 'utf8'));
   var uiCode = fs.readFileSync(path.join(ROOT, 'src/ui.js'), 'utf8');
 
-  assert.strictEqual(GameTypes.MODE_LIST.length, 16, 'MODE_LIST must contain all 16 modes');
+  assert.strictEqual(GameTypes.MODE_LIST.length, 19, 'MODE_LIST must contain all 19 modes');
+  assert.strictEqual(GameTypes.STICKER_IDS.length, 24, 'STICKER_IDS must contain all 24 stickers');
+  assert.ok(!/data-req-clears="[1-9]/.test(html), 'All 19 menu cards must be unlocked from start (data-req-clears="0")');
+  assert.ok(html.indexOf('data-random-adventure') === -1, 'Random adventure card must be removed per user request');
+
+  // 2-Page World Separation & Page-1 Discoverability Guards
+  assert.ok(html.indexOf('id="world-page-playground"') !== -1, 'index.html must isolate Page 1 Playground World');
+  assert.ok(html.indexOf('id="world-page-spooky"') !== -1, 'index.html must isolate Page 2 Spooky Dokkaebi World');
+  assert.ok(html.indexOf('id="goto-spooky-page-btn"') !== -1, 'Page 1 must display edge portal button telegraphing Page 2 Spooky World');
+  assert.ok(html.indexOf('id="tab-world-spooky"') !== -1, 'Topbar must display Page 2 World Switcher tab');
+  var pgSectionMatch = html.match(/id="world-page-playground"[\s\S]*?<\/section>/);
+  assert.ok(pgSectionMatch, 'Playground section block must exist');
+  assert.strictEqual(pgSectionMatch[0].indexOf('spooky-card'), -1, 'Page 1 Playground must NOT mix spooky-card elements');
+
+  // Nagging Town-Drive Recommendation Removal & Spooky Egg Isolation Guards
+  assert.strictEqual(uiCode.indexOf('showQuickNextFlowPill'), -1, 'Nagging next-mode recommendation pill MUST be removed');
+  assert.strictEqual(uiCode.indexOf('getSmartNextMode'), -1, 'Forced Town Drive recommendation chain MUST be removed');
+  assert.ok(uiCode.indexOf('function isSpookyWorldMode(') !== -1, 'src/ui.js must isolate spooky rewards via isSpookyWorldMode()');
+  assert.ok(uiCode.indexOf('showMysteryEggReward: function') !== -1, 'src/ui.js must keep showMysteryEggReward scoped to Spooky World');
+
+  // Anti-Slop Guards on the 3 Remade Dokkaebi Modes (Zero asset cross-recycling or fake geometric eyes/beams!)
+  var dokkaebiBlockMatch = uiCode.match(/buildSpookyFlashlightMode:\s*function[\s\S]*?\/\/\s*MODE 1:/);
+  assert.ok(dokkaebiBlockMatch, 'Dokkaebi modes block must exist in src/ui.js');
+  var dokkaebiCode = dokkaebiBlockMatch[0].replace(/\/\/[^\n]*/g, '');
+  ['new_modes_sheet', 'toys_sheet', 'finish_arch_clean', 'add.ellipse', 'scanBeamGfx.fillTriangle'].forEach(function (bad) {
+    assert.strictEqual(dokkaebiCode.indexOf(bad), -1, 'Spooky Anti-Slop violation: found forbidden reuse/shape "' + bad + '" inside Dokkaebi modes!');
+  });
+  ['spooky_props_sheet', 'dokkaebi_back_clean', 'boo_ghost_back_clean', 'dokkaebi_king_back_clean', 'unlockGoldenClubClimax'].forEach(function (good) {
+    assert.ok(dokkaebiCode.indexOf(good) !== -1, 'Remade Dokkaebi modes must actively use dedicated asset/logic: ' + good);
+  });
   var s = GameEngine.createInitialState();
   GameTypes.MODE_LIST.forEach(function (m) {
     s = GameEngine.dispatch(s, { type: GameTypes.ACTIONS.SWITCH_MODE, mode: m });
@@ -232,12 +280,13 @@ function runMqsAudit() {
     assert.ok(new RegExp('\\b' + m + '\\s*:').test(bgKeysMatch[1]), 'MODE_BG_KEYS missing ' + m);
   });
 
-  // Verify build dispatch switch handles all 16 modes
+  // Verify build dispatch switch handles all 19 modes
   var buildFns = [
     'buildTownHubMode', 'buildCarWashMode', 'buildFuelStationMode', 'buildShapeBridgeMode', 'buildXylophoneMode',
     'buildPeekabooSafariMode', 'buildKitchenTreatsMode', 'buildCarAssemblyMode', 'buildPicturePuzzleMode',
     'buildColorSortMode', 'buildSizeOrderMode', 'buildMemoryCardsMode', 'buildHangulPlayMode',
-    'buildAlphabetPlayMode', 'buildNumberPlayMode', 'buildGoodHabitsMode'
+    'buildAlphabetPlayMode', 'buildNumberPlayMode', 'buildGoodHabitsMode',
+    'buildSpookyFlashlightMode', 'buildDokkaebiRedLightMode', 'buildDokkaebiMagicMode'
   ];
   buildFns.forEach(function (fn) {
     assert.ok(uiCode.indexOf(fn + ': function') !== -1, 'src/ui.js missing builder ' + fn);
@@ -265,7 +314,15 @@ function runMqsAudit() {
     'paper_sheet_clean',
     'crosswalk_road_clean',
     'train_car_clean',
-    'finish_arch_clean'
+    'finish_arch_clean',
+    'dokkaebi_creep_clean',
+    'dokkaebi_shy_clean',
+    'dokkaebi_king_clean',
+    'shadow_ender_clean',
+    'boo_ghost_creep_clean',
+    'boo_ghost_shy_clean',
+    'dokkaebi_egg_clean',
+    'dokkaebi_flame_clean'
   ];
   requiredStandaloneObjects.forEach(function (key) {
     assert.ok(uiCode.indexOf("'" + key + "'") !== -1, 'src/ui.js must load and render standalone HD object ' + key);
@@ -275,19 +332,20 @@ function runMqsAudit() {
   var hydrateGuardRe = /if\s*\(\s*item\.key\s*===\s*'new_modes_sheet'\s*\)\s*\{[\s\S]{0,600}data-new-frame/;
   assert.ok(hydrateGuardRe.test(uiCode), '[data-new-frame] hydration MUST be strictly scoped to item.key === \'new_modes_sheet\'');
 
-  // Verify isNewLogicMode suppresses idle tutorial hand for all 11 extended modes
-  var extended11Modes = [
+  // Verify isNewLogicMode suppresses idle tutorial hand for all 14 extended modes
+  var extended14Modes = [
     'peekaboo_safari', 'kitchen_treats', 'car_assembly', 'picture_puzzle',
     'color_sort', 'size_order', 'memory_cards', 'hangul_play',
-    'alphabet_play', 'number_play', 'good_habits'
+    'alphabet_play', 'number_play', 'good_habits',
+    'spooky_flashlight', 'dokkaebi_redlight', 'dokkaebi_magic'
   ];
   var newLogicMatch = uiCode.match(/var\s+isNewLogicMode\s*=\s*Boolean\([^\n]+/);
   assert.ok(newLogicMatch, 'src/ui.js must define isNewLogicMode');
-  extended11Modes.forEach(function (m) {
+  extended14Modes.forEach(function (m) {
     assert.ok(newLogicMatch[0].indexOf("'" + m + "'") !== -1, 'isNewLogicMode must suppress idle tutorial hand for ' + m);
   });
 
-  console.log('  [PASS] MQS-3: All 16 modes, 5 standalone HD objects, HSV paint, hydration guard & anti-slop checks verified.');
+  console.log('  [PASS] MQS-3: All 19 modes, 13 standalone HD objects, Dokkaebi/Boo/Enderman mechanics, Mystery Egg loop & anti-slop checks verified.');
 
   // [MQS-4] Responsive 16:9 Canvas Integrity, 3s Hold Parental Gate DOM & Acoustic Audio
   console.log('\n[MQS-4] Auditing 16:9 Viewport Integrity, 3s Parental Gate DOM & Audio...');
@@ -315,11 +373,14 @@ function runMqsAudit() {
     'playVroom', 'playHonk', 'playSiren', 'playPop', 'playGiggle',
     'playBubbleScrub', 'playWaterSpray', 'playPaintSplash', 'playFuelGlug',
     'playMagneticSnap', 'playTowerCrash', 'playXylophoneNote', 'playFanfare',
-    'playBoosterZoom', 'speakBilingual'
+    'playBoosterZoom', 'speakBilingual',
+    'playHeartbeat', 'playSpookyCreep', 'playEnderWarp', 'playCreakDoor',
+    'playThunderBoo', 'playDokkaebiClub', 'playEggCrack',
+    'playRedLightChantStep', 'playRedLightFreeze'
   ].forEach(function (fnName) {
     assert.strictEqual(typeof GameAudio[fnName], 'function', 'Missing GameAudio.' + fnName);
   });
-  console.log('  [PASS] MQS-4: 16:9 aspect-ratio lock, 3s Hold Parental Gate & STEAM Report DOM, and 15 Audio APIs verified.');
+  console.log('  [PASS] MQS-4: 16:9 aspect-ratio lock, 3s Hold Parental Gate & STEAM Report DOM, and 24 Audio APIs (incl. Dokkaebi Red Light SFX) verified.');
 
   // [MQS-5] Unit Tests & 1,000-Episode Toddler Touch Simulation
   console.log('\n[MQS-5] Running Unit Tests & 1,000-Episode Toddler Simulation...');

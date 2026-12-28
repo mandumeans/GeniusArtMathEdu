@@ -5,7 +5,7 @@
     "subtitle": "루파·모시·부릉이의 부릉부릉 미술·수학 놀이터",
     "targetAge": "2-3",
     "benchmark": ["Lingokids", "Sago Mini Road Trip", "GoodAppMyEdu"],
-    "version": "2.1.0"
+    "version": "3.0.0"
   },
   "uxConfig": {
     "noFail": true,
@@ -96,6 +96,21 @@
     "crosswalk_road_clean": "assets/crosswalk_road_clean.png",
     "train_car_clean": "assets/train_car_clean.png",
     "finish_arch_clean": "assets/finish_arch_clean.png",
+    "dokkaebi_creep_clean": "assets/dokkaebi_creep_clean.png",
+    "dokkaebi_shy_clean": "assets/dokkaebi_shy_clean.png",
+    "dokkaebi_king_clean": "assets/dokkaebi_king_clean.png",
+    "shadow_ender_clean": "assets/shadow_ender_clean.png",
+    "boo_ghost_creep_clean": "assets/boo_ghost_creep_clean.png",
+    "boo_ghost_shy_clean": "assets/boo_ghost_shy_clean.png",
+    "dokkaebi_egg_clean": "assets/dokkaebi_egg_clean.png",
+    "dokkaebi_flame_clean": "assets/dokkaebi_flame_clean.png",
+    "bg_dokkaebi_yard": "assets/bg_dokkaebi_yard.png",
+    "bg_dokkaebi_road": "assets/bg_dokkaebi_road.png",
+    "bg_dokkaebi_house": "assets/bg_dokkaebi_house.png",
+    "spooky_props_sheet_clean": "assets/spooky_props_sheet_clean.png",
+    "dokkaebi_back_clean": "assets/dokkaebi_back_clean.png",
+    "boo_ghost_back_clean": "assets/boo_ghost_back_clean.png",
+    "dokkaebi_king_back_clean": "assets/dokkaebi_king_back_clean.png",
     "atlasConfig": {
       "frameWidth": 256,
       "frameHeight": 256,
@@ -324,6 +339,30 @@
       "domain": "social_safety",
       "iconFrame": "car_police",
       "description": "교통안전·분리수거·위생·화재대피 12문항 HD 그림 퀴즈 및 예의 바른 어린이 상"
+    },
+    {
+      "id": "spooky_flashlight",
+      "titleEn": "Dokkaebi Flashlight Hunt",
+      "titleKo": "도깨비 손전등 탐험",
+      "domain": "attention_courage",
+      "iconKey": "dokkaebi_creep_clean",
+      "description": "어둠 속 손전등으로 안 볼 때 살금살금 다가오는 도깨비·부끄유령을 얼리고, 눈 마주치면 순간이동하는 보라눈 그림자를 찾아내는 스릴 탐험 (Lv.1→5+)"
+    },
+    {
+      "id": "dokkaebi_redlight",
+      "titleEn": "Dokkaebi Red Light Green Light",
+      "titleKo": "도깨비 무궁화",
+      "domain": "impulse_control_thrill",
+      "iconKey": "dokkaebi_king_clean",
+      "description": "술래 도깨비가 눈을 가리고 노래할 때 살금살금 다가가고, 홱 돌아볼 때 손을 떼서 얼음! 청도깨비→부끄유령→보라눈 그림자→대왕 도깨비로 진화하는 무궁화 꽃이 피었습니다 놀이"
+    },
+    {
+      "id": "dokkaebi_magic",
+      "titleEn": "Dokkaebi Magic Club & Boo House",
+      "titleKo": "도깨비 방망이 까꿍집",
+      "domain": "cause_effect_play",
+      "iconKey": "dokkaebi_egg_clean",
+      "description": "삐걱이는 한옥 방의 장독대·보물함·커튼을 두드려 숨은 도깨비·유령을 까꿍 찾고, 도깨비 방망이 뚝딱 마법과 코믹 간식으로 웃음 폭탄을 터뜨리는 역할놀이 (Lv.1→5+)"
     }
   ],
   "colorMixing": {
@@ -532,6 +571,14 @@
     { "id": "sticker_sunny_banana", "nameEn": "Sunny Banana", "nameKo": "달콤 바나나", "textureKey": "cars_sheet", "frameName": "fruit_banana", "voiceKey": "count_2" },
     { "id": "sticker_sweet_strawberry", "nameEn": "Sweet Strawberry", "nameKo": "새콤 딸기", "textureKey": "cars_sheet", "frameName": "fruit_strawberry", "voiceKey": "count_3" },
     { "id": "sticker_circle_wheel", "nameEn": "Rainbow Wheel", "nameKo": "동그라미 바퀴", "textureKey": "cars_sheet", "frameName": "shape_circle_wheel", "voiceKey": "shape_circle" },
-    { "id": "sticker_star_booster", "nameEn": "Star Booster", "nameKo": "별빛 부스터", "textureKey": "cars_sheet", "frameName": "shape_star_booster", "voiceKey": "shape_star" }
+    { "id": "sticker_star_booster", "nameEn": "Star Booster", "nameKo": "별빛 부스터", "textureKey": "cars_sheet", "frameName": "shape_star_booster", "voiceKey": "shape_star" },
+    { "id": "sticker_dokkaebi_creep", "nameEn": "Sneaky Dokkaebi", "nameKo": "장난꾸러기 청도깨비", "textureKey": "dokkaebi_creep_clean", "frameName": null, "voiceKey": "spooky_dokkaebi_boo" },
+    { "id": "sticker_dokkaebi_shy", "nameEn": "Shy Dokkaebi", "nameKo": "앗 들켰다 도깨비", "textureKey": "dokkaebi_shy_clean", "frameName": null, "voiceKey": "spooky_caught" },
+    { "id": "sticker_dokkaebi_king", "nameEn": "Crimson Dokkaebi King", "nameKo": "대왕 적도깨비", "textureKey": "dokkaebi_king_clean", "frameName": null, "voiceKey": "spooky_king" },
+    { "id": "sticker_shadow_ender", "nameEn": "Purple-Eye Shadow", "nameKo": "보라눈 그림자", "textureKey": "shadow_ender_clean", "frameName": null, "voiceKey": "spooky_warp" },
+    { "id": "sticker_boo_ghost", "nameEn": "Shy Boo Ghost", "nameKo": "부끄 꼬마유령", "textureKey": "boo_ghost_creep_clean", "frameName": null, "voiceKey": "spooky_boo" },
+    { "id": "sticker_boo_ghost_shy", "nameEn": "Blushing Boo", "nameKo": "앗 들켰다 유령", "textureKey": "boo_ghost_shy_clean", "frameName": null, "voiceKey": "spooky_caught" },
+    { "id": "sticker_dokkaebi_flame", "nameEn": "Blue Spirit Flame", "nameKo": "푸른 도깨비불", "textureKey": "dokkaebi_flame_clean", "frameName": null, "voiceKey": "spooky_flame" },
+    { "id": "sticker_dokkaebi_egg", "nameEn": "Mystery Dokkaebi Egg", "nameKo": "미스터리 도깨비 알", "textureKey": "dokkaebi_egg_clean", "frameName": null, "voiceKey": "spooky_egg" }
   ]
 }

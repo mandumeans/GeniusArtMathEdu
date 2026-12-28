@@ -87,11 +87,28 @@
     logic_snap: { en: 'Great fit!', ko: '딱 맞았어요! 최고!' },
     logic_sort: { en: 'Nice sorting!', ko: '색깔을 딱 맞췄어요!' },
     logic_size: { en: 'Perfect order!', ko: '크기 순서가 딱 맞아요!' },
-    logic_pair: { en: 'You found a pair!', ko: '짝꿍을 찾았어요!' }
+    logic_pair: { en: 'You found a pair!', ko: '짝꿍을 찾았어요!' },
+    spooky_dokkaebi_boo: { en: 'Boo! Little Dokkaebi!', ko: '으아악! 까꿍! 장난꾸러기 도깨비다!' },
+    spooky_caught: { en: 'Uh-oh! Freeze!', ko: '앗! 들켰다! 얼음!' },
+    spooky_king: { en: 'Whoa! Big Dokkaebi King!', ko: '어흥! 대왕 도깨비 납시오!' },
+    spooky_warp: { en: 'Whoosh! Teleport!', ko: '슈웅! 보라눈 그림자 순간이동!' },
+    spooky_boo: { en: 'Boo! Shy Ghost!', ko: '까꿍! 부끄 유령이다!' },
+    spooky_club: { en: 'Magic Club! Abracadabra!', ko: '금 나와라 뚝딱! 도깨비 방망이!' },
+    spooky_flame: { en: 'Blue Spirit Flame!', ko: '반짝반짝 푸른 도깨비불!' },
+    spooky_egg: { en: 'Mystery Dokkaebi Egg!', ko: '흔들흔들 미스터리 도깨비 알!' },
+    spooky_tickle: { en: 'Hehehe! That tickles!', ko: '아이 간지러워~ 꺄르르!' },
+    spooky_treasure: { en: 'Gold and Candy! Hooray!', ko: '우와! 금 나와라 뚝딱! 보물이다!' },
+    redlight_go: { en: 'Green Light! Sneak!', ko: '무궁화 꽃이 피었습니다! 살금살금!' },
+    redlight_freeze: { en: 'Red Light! Freeze!', ko: '피었습니다! 얼음! 움직이지 마!' },
+    redlight_caught: { en: 'Aha! You moved! Boo!', ko: '어흥! 움직였다! 들켰다~ 까꿍!' },
+    redlight_win: { en: 'You made it! Hooray!', ko: '우와! 도깨비 등 터치 성공! 보물이다!' }
   };
 
   var ctx = null;
   var masterFilter = null;
+  var masterCompressor = null;
+  var echoInput = null;
+  var noiseBufferCache = null;
   var muted = false;
   var bgmTimer = null;
   var bgmStep = 0;
@@ -156,11 +173,45 @@
       if (AudioCtx) {
         try {
           ctx = new AudioCtx();
+          // Studio Master Bus: Warm Lowpass -> DynamicsCompressor -> Destination + Subtle Lush Room Echo
           masterFilter = ctx.createBiquadFilter();
           masterFilter.type = 'lowpass';
-          masterFilter.frequency.value = 3400;
-          masterFilter.Q.value = 0.7;
-          masterFilter.connect(ctx.destination);
+          masterFilter.frequency.value = 4600;
+          masterFilter.Q.value = 0.65;
+
+          masterCompressor = ctx.createDynamicsCompressor();
+          masterCompressor.threshold.value = -16;
+          masterCompressor.knee.value = 18;
+          masterCompressor.ratio.value = 4;
+          masterCompressor.attack.value = 0.008;
+          masterCompressor.release.value = 0.16;
+
+          masterFilter.connect(masterCompressor);
+          masterCompressor.connect(ctx.destination);
+
+          // Subtle warm slapback room echo bus (makes bells, marimba, theremin & magic sound lush!)
+          try {
+            var delay = ctx.createDelay(0.5);
+            delay.delayTime.value = 0.145;
+            var fb = ctx.createGain();
+            fb.gain.value = 0.24;
+            var wetFilter = ctx.createBiquadFilter();
+            wetFilter.type = 'lowpass';
+            wetFilter.frequency.value = 2200;
+            var wetGain = ctx.createGain();
+            wetGain.gain.value = 0.22;
+
+            echoInput = ctx.createGain();
+            echoInput.gain.value = 1.0;
+            echoInput.connect(delay);
+            delay.connect(wetFilter);
+            wetFilter.connect(fb);
+            fb.connect(delay);
+            wetFilter.connect(wetGain);
+            wetGain.connect(masterCompressor);
+          } catch (e2) {
+            echoInput = null;
+          }
         } catch (e) {
           ctx = null;
         }
@@ -178,155 +229,241 @@
     return masterFilter || ac.destination;
   }
 
-  function playTone(freq, type, durationSec, delaySec, peakGain, endFreq) {
+  function getNoiseBuffer(ac) {
+    if (noiseBufferCache && noiseBufferCache.sampleRate === ac.sampleRate) {
+      return noiseBufferCache;
+    }
+    var len = Math.floor(ac.sampleRate * 1.0);
+    var buf = ac.createBuffer(1, len, ac.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    noiseBufferCache = buf;
+    return buf;
+  }
+
+  function playFilteredNoise(durationSec, delaySec, filterType, startFreq, endFreq, qVal, peakGain, reverseEnv) {
     var ac = getContext();
     if (!ac) return;
+    try {
+      var now = ac.currentTime + (delaySec || 0);
+      var src = ac.createBufferSource();
+      src.buffer = getNoiseBuffer(ac);
+      var filt = ac.createBiquadFilter();
+      filt.type = filterType || 'bandpass';
+      filt.frequency.setValueAtTime(Math.max(40, startFreq || 800), now);
+      if (typeof endFreq === 'number' && endFreq > 30) {
+        filt.frequency.exponentialRampToValueAtTime(endFreq, now + durationSec);
+      }
+      filt.Q.value = qVal || 1.2;
+
+      var gain = ac.createGain();
+      var g = peakGain || 0.14;
+      if (reverseEnv) {
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(g, now + durationSec * 0.85);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+      } else {
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(g, now + Math.min(0.015, durationSec * 0.18));
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+      }
+
+      src.connect(filt);
+      filt.connect(gain);
+      gain.connect(getOutputNode(ac));
+      src.start(now);
+      src.stop(now + durationSec + 0.03);
+    } catch (e) {}
+  }
+
+  function playTone(freq, type, durationSec, delaySec, peakGain, endFreq, opts) {
+    var ac = getContext();
+    if (!ac) return;
+    var o = opts || {};
     var now = ac.currentTime + (delaySec || 0);
     var osc = ac.createOscillator();
     var gain = ac.createGain();
     osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(Math.max(30, freq), now);
+    osc.frequency.setValueAtTime(Math.max(28, freq), now);
     if (typeof endFreq === 'number' && endFreq > 20) {
       osc.frequency.exponentialRampToValueAtTime(endFreq, now + durationSec);
     }
+
+    // Optional LFO vibrato (for lush theremin, horn, and giggle voices!)
+    if (o.vibratoHz && o.vibratoDepth) {
+      var lfo = ac.createOscillator();
+      var lfoGain = ac.createGain();
+      lfo.frequency.setValueAtTime(o.vibratoHz, now);
+      lfoGain.gain.setValueAtTime(o.vibratoDepth, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      lfo.start(now);
+      lfo.stop(now + durationSec + 0.04);
+    }
+
     var g = peakGain || 0.14;
+    var atk = typeof o.attackSec === 'number' ? o.attackSec : 0.012;
     gain.gain.setValueAtTime(0.0008, now);
-    gain.gain.linearRampToValueAtTime(g, now + 0.014);
+    gain.gain.linearRampToValueAtTime(g, now + atk);
     gain.gain.exponentialRampToValueAtTime(0.0006, now + durationSec);
 
-    osc.connect(gain);
+    var tailNode = osc;
+    if (o.filterFreq) {
+      var flt = ac.createBiquadFilter();
+      flt.type = o.filterType || 'lowpass';
+      flt.frequency.setValueAtTime(o.filterFreq, now);
+      if (o.filterEndFreq) {
+        flt.frequency.exponentialRampToValueAtTime(o.filterEndFreq, now + durationSec);
+      }
+      flt.Q.value = o.filterQ || 1.2;
+      osc.connect(flt);
+      tailNode = flt;
+    }
+
+    tailNode.connect(gain);
     gain.connect(getOutputNode(ac));
+    if (o.echo && echoInput) {
+      var send = ac.createGain();
+      send.gain.value = typeof o.echo === 'number' ? o.echo : 0.45;
+      gain.connect(send);
+      send.connect(echoInput);
+    }
+
     osc.start(now);
-    osc.stop(now + durationSec + 0.025);
+    osc.stop(now + durationSec + 0.03);
   }
 
-  // Warm wooden marimba strike (fundamental + 4th harmonic wood overtone)
+  // Warm Studio Wooden Marimba (fundamental + octave warmth + soft mallet click + room air)
   function playWarmMarimba(freq, delaySec, gainLevel, durSec) {
     var d = durSec || 0.34;
     var g = gainLevel || 0.16;
-    playTone(freq, 'sine', d, delaySec || 0, g);
-    playTone(freq * 2, 'triangle', d * 0.45, delaySec || 0, g * 0.25);
-    playTone(freq * 4, 'sine', 0.055, delaySec || 0, g * 0.14);
+    var dl = delaySec || 0;
+    playTone(freq, 'sine', d, dl, g, null, { attackSec: 0.006, echo: 0.32 });
+    playTone(freq * 2, 'triangle', d * 0.42, dl, g * 0.24, null, { attackSec: 0.005 });
+    playTone(freq * 3.98, 'sine', 0.045, dl, g * 0.16, null, { attackSec: 0.002 });
   }
 
+  // Rich Purring Toy-Car Engine Rev (Detuned Dual-Osc + Filter Sweep + Exhaust Puff)
   function playVroom() {
-    playTone(82, 'sawtooth', 0.2, 0, 0.11, 195);
-    playTone(175, 'triangle', 0.24, 0.15, 0.12, 118);
+    playTone(68, 'sawtooth', 0.26, 0, 0.13, 195, {
+      filterType: 'lowpass', filterFreq: 260, filterEndFreq: 1150, filterQ: 2.2,
+      vibratoHz: 24, vibratoDepth: 10
+    });
+    playTone(102, 'triangle', 0.28, 0.02, 0.11, 240, {
+      filterType: 'lowpass', filterFreq: 420, filterEndFreq: 980
+    });
+    playTone(172, 'sawtooth', 0.24, 0.22, 0.10, 108, {
+      filterType: 'lowpass', filterFreq: 920, filterEndFreq: 310, filterQ: 1.8,
+      vibratoHz: 18, vibratoDepth: 7
+    });
+    playFilteredNoise(0.18, 0.04, 'bandpass', 420, 920, 1.5, 0.07);
   }
 
   function playCarVroom() {
     playVroom();
   }
 
+  // Authentic Brass Dual-Reed Car Horn ("Bbang! Bbaaang!")
   function playHonk() {
-    playTone(349.23, 'triangle', 0.13, 0, 0.18, 354);
-    playTone(440.00, 'sine', 0.13, 0, 0.16, 445);
-    playTone(349.23, 'triangle', 0.17, 0.16, 0.2, 354);
-    playTone(440.00, 'sine', 0.17, 0.16, 0.18, 445);
+    var chord = [349.23, 440.00, 523.25];
+    for (var i = 0; i < chord.length; i++) {
+      playTone(chord[i], 'sawtooth', 0.12, 0, 0.085, chord[i] * 1.01, {
+        filterType: 'bandpass', filterFreq: 980, filterQ: 1.6, attackSec: 0.008
+      });
+      playTone(chord[i], 'triangle', 0.12, 0, 0.09, chord[i] * 1.005);
+      playTone(chord[i], 'sawtooth', 0.19, 0.15, 0.095, chord[i] * 1.012, {
+        filterType: 'bandpass', filterFreq: 1050, filterQ: 1.6, attackSec: 0.008, echo: 0.2
+      });
+      playTone(chord[i], 'triangle', 0.19, 0.15, 0.10, chord[i] * 1.005);
+    }
   }
 
   function playHornHonk() {
     playHonk();
   }
 
+  // Authentic Smooth Police Wail & Warm Fire-Truck Hi-Lo Horn
   function playSiren(type) {
     if (type === 'police_car') {
-      playTone(490, 'sine', 0.2, 0, 0.14, 740);
-      playTone(740, 'sine', 0.2, 0.2, 0.14, 490);
+      playTone(480, 'triangle', 0.24, 0, 0.14, 820, { filterType: 'bandpass', filterFreq: 1200, filterQ: 1.2, echo: 0.35 });
+      playTone(820, 'triangle', 0.24, 0.22, 0.14, 480, { filterType: 'bandpass', filterFreq: 1200, filterQ: 1.2, echo: 0.35 });
     } else {
-      playTone(659.25, 'triangle', 0.17, 0, 0.15);
-      playTone(493.88, 'triangle', 0.17, 0.18, 0.15);
-      playTone(659.25, 'triangle', 0.17, 0.36, 0.15);
+      playTone(659.25, 'sawtooth', 0.17, 0, 0.08, 662, { filterType: 'lowpass', filterFreq: 1450, echo: 0.28 });
+      playTone(659.25, 'triangle', 0.17, 0, 0.11);
+      playTone(493.88, 'sawtooth', 0.17, 0.19, 0.08, 496, { filterType: 'lowpass', filterFreq: 1250, echo: 0.28 });
+      playTone(493.88, 'triangle', 0.17, 0.19, 0.11);
+      playTone(659.25, 'triangle', 0.19, 0.38, 0.13, 662, { echo: 0.3 });
     }
   }
 
+  // Juicy Multi-Harmonic Water-Drop Bubble Pop (randomized micro-pitch!)
   function playPop() {
-    playTone(440, 'sine', 0.085, 0, 0.19, 1120);
+    var jitter = 0.94 + Math.random() * 0.14;
+    playTone(360 * jitter, 'sine', 0.075, 0, 0.21, 1180 * jitter, { attackSec: 0.004, echo: 0.25 });
+    playTone(720 * jitter, 'triangle', 0.045, 0.015, 0.09, 1480 * jitter, { attackSec: 0.003 });
   }
 
   function playBubblePop() {
     playPop();
   }
 
+  // Playful Sparkling Kalimba + Vocal-Chirp Giggle ("Hihihi!")
   function playGiggle() {
-    var notes = [523.25, 659.25, 783.99, 1046.5];
+    var notes = [587.33, 739.99, 880.00, 1174.66];
     for (var i = 0; i < notes.length; i++) {
-      playWarmMarimba(notes[i], i * 0.055, 0.13, 0.14);
+      playWarmMarimba(notes[i], i * 0.052, 0.13, 0.16);
+      playTone(notes[i] * 0.92, 'sine', 0.07, i * 0.052, 0.08, notes[i] * 1.15, { echo: 0.35 });
     }
   }
 
+  // Foamy Soap-Scrub Bubble Cluster (Soft sponge friction + popping suds)
   function playBubbleScrub() {
-    playTone(520, 'sine', 0.065, 0, 0.11, 940);
-    playTone(680, 'sine', 0.065, 0.05, 0.11, 1180);
+    playFilteredNoise(0.11, 0, 'bandpass', 1100, 2100, 1.8, 0.09);
+    var p = 480 + Math.random() * 140;
+    playTone(p, 'sine', 0.06, 0.01, 0.12, p * 1.9, { attackSec: 0.004 });
+    playTone(p * 1.32, 'sine', 0.06, 0.055, 0.11, p * 2.2, { attackSec: 0.004 });
   }
 
   function playWaterSpray() {
-    var ac = getContext();
-    if (!ac) return;
-    try {
-      var len = Math.floor(ac.sampleRate * 0.14);
-      var buf = ac.createBuffer(1, len, ac.sampleRate);
-      var data = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * 0.35 * (1 - i / len);
-      }
-      var src = ac.createBufferSource();
-      var bp = ac.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = 1850;
-      bp.Q.value = 1.2;
-      var g = ac.createGain();
-      g.gain.setValueAtTime(0.14, ac.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.005, ac.currentTime + 0.14);
-      src.buffer = buf;
-      src.connect(bp);
-      bp.connect(g);
-      g.connect(getOutputNode(ac));
-      src.start();
-    } catch (e) {}
+    playFilteredNoise(0.18, 0, 'bandpass', 1500, 2600, 1.1, 0.15);
+    playTone(840, 'sine', 0.07, 0.03, 0.06, 1320);
   }
 
   function playPaintSplash() {
+    playFilteredNoise(0.12, 0, 'bandpass', 650, 1650, 1.4, 0.11);
     var chord = [523.25, 659.25, 783.99, 987.77, 1046.5];
     for (var i = 0; i < chord.length; i++) {
-      playWarmMarimba(chord[i], i * 0.042, 0.14, 0.24);
+      playWarmMarimba(chord[i], i * 0.038, 0.14, 0.28);
     }
   }
 
   function playFuelGlug(count) {
     var idx = Math.max(0, Math.min(7, (count || 1) - 1));
     var baseFreq = NOTE_FREQS[idx];
-    playTone(baseFreq * 0.75, 'sine', 0.085, 0, 0.18, baseFreq * 1.25);
-    playWarmMarimba(baseFreq * 1.5, 0.07, 0.16, 0.18);
+    playTone(baseFreq * 0.68, 'sine', 0.08, 0, 0.19, baseFreq * 1.28, { attackSec: 0.005 });
+    playWarmMarimba(baseFreq * 1.5, 0.065, 0.17, 0.22);
   }
 
+  // Crisp Wooden Toy Block Magnet-Click ("Chak!")
   function playMagneticSnap() {
-    playWarmMarimba(587.33, 0, 0.18, 0.12);
-    playWarmMarimba(1174.66, 0.055, 0.2, 0.2);
+    playFilteredNoise(0.03, 0, 'bandpass', 2200, 1400, 2.4, 0.13);
+    playWarmMarimba(587.33, 0, 0.19, 0.13);
+    playWarmMarimba(1174.66, 0.048, 0.21, 0.24);
   }
 
+  // Deep Sub-Thud + Tumbling Wooden Block Clatter + Rainbow Glissando!
   function playTowerCrash() {
-    var ac = getContext();
-    if (!ac) return;
-    try {
-      var bufferSize = Math.floor(ac.sampleRate * 0.24);
-      var buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
-      var data = buffer.getChannelData(0);
-      for (var i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.075));
-      }
-      var noise = ac.createBufferSource();
-      var gain = ac.createGain();
-      gain.gain.setValueAtTime(0.2, ac.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.008, ac.currentTime + 0.23);
-      noise.buffer = buffer;
-      noise.connect(gain);
-      gain.connect(getOutputNode(ac));
-      noise.start();
-    } catch (e) {}
-
+    playTone(115, 'sine', 0.28, 0, 0.24, 34, { attackSec: 0.005 });
+    playFilteredNoise(0.32, 0, 'lowpass', 980, 220, 1.0, 0.22);
+    var clatterTimes = [0.02, 0.07, 0.12, 0.18, 0.25, 0.32];
+    for (var c = 0; c < clatterTimes.length; c++) {
+      var woodFreq = 380 + ((c * 137) % 420);
+      playWarmMarimba(woodFreq, clatterTimes[c], 0.13, 0.09);
+    }
     for (var n = 0; n < NOTE_FREQS.length; n++) {
-      playWarmMarimba(NOTE_FREQS[n], 0.04 + n * 0.032, 0.14, 0.16);
+      playWarmMarimba(NOTE_FREQS[n], 0.06 + n * 0.032, 0.14, 0.19);
     }
   }
 
@@ -334,59 +471,155 @@
     var idx = ((noteIndex || 0) % NOTE_FREQS.length + NOTE_FREQS.length) % NOTE_FREQS.length;
     var f = NOTE_FREQS[idx];
     if (soundMode === 'horn') {
-      // Brass musical car horn harmony!
-      playTone(f, 'triangle', 0.24, 0, 0.19, f * 1.01);
-      playTone(f * 1.25, 'sawtooth', 0.22, 0.01, 0.07, f * 1.26);
+      playTone(f, 'triangle', 0.24, 0, 0.18, f * 1.01, { echo: 0.25 });
+      playTone(f * 1.25, 'sawtooth', 0.22, 0.01, 0.08, f * 1.26, { filterType: 'bandpass', filterFreq: 1100, filterQ: 1.4 });
     } else if (soundMode === 'animal') {
-      // Cute bouncy duck/puppy pitch-chirp on the musical scale!
-      playTone(f * 1.15, 'triangle', 0.11, 0, 0.18, f * 1.55);
-      playTone(f * 1.45, 'sine', 0.14, 0.09, 0.18, f);
+      playTone(f * 1.12, 'triangle', 0.11, 0, 0.18, f * 1.56, { vibratoHz: 18, vibratoDepth: 12 });
+      playTone(f * 1.44, 'sine', 0.15, 0.085, 0.18, f, { echo: 0.25 });
     } else {
-      playWarmMarimba(f, 0, 0.22, 0.38);
+      playWarmMarimba(f, 0, 0.22, 0.42);
     }
   }
 
+  // Lush Celebration Brass + Sparkling Chime Fanfare!
   function playFanfare() {
     var notes = [523.25, 659.25, 783.99, 1046.5];
-    var delays = [0, 0.09, 0.18, 0.29];
-    var durs = [0.15, 0.15, 0.15, 0.44];
+    var delays = [0, 0.085, 0.17, 0.27];
+    var durs = [0.16, 0.16, 0.16, 0.56];
     for (var i = 0; i < notes.length; i++) {
       playWarmMarimba(notes[i], delays[i], 0.19, durs[i]);
+      playTone(notes[i] * 0.5, 'triangle', durs[i], delays[i], 0.09, null, { echo: 0.38 });
     }
+    // Final shimmering chord halo
+    playWarmMarimba(1318.51, 0.30, 0.13, 0.48);
+    playWarmMarimba(1567.98, 0.34, 0.12, 0.46);
   }
 
+  // Turbo Jet Whoosh + Rising Turbine + Celebration Sting!
   function playBoosterZoom() {
-    playTone(130, 'sawtooth', 0.36, 0, 0.13, 560);
+    playFilteredNoise(0.42, 0, 'bandpass', 320, 3200, 1.3, 0.18);
+    playTone(110, 'sawtooth', 0.38, 0, 0.12, 620, { filterType: 'lowpass', filterFreq: 1800, echo: 0.3 });
+    playTone(88, 'sine', 0.22, 0, 0.18, 42);
     playFanfare();
   }
 
   function playSunChime() {
     var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
     for (var i = 0; i < notes.length; i++) {
-      playWarmMarimba(notes[i], i * 0.06, 0.16, 0.24);
+      playWarmMarimba(notes[i], i * 0.055, 0.16, 0.28);
     }
   }
 
   function playCloudRain() {
     var drops = [880, 987.77, 783.99, 1174.66, 1046.5];
     for (var i = 0; i < drops.length; i++) {
-      playTone(drops[i], 'sine', 0.09, i * 0.055, 0.12, drops[i] * 1.18);
+      playTone(drops[i], 'sine', 0.09, i * 0.052, 0.12, drops[i] * 1.18, { echo: 0.35 });
     }
   }
 
   function playTrafficDing(isGreen) {
     if (isGreen) {
-      playWarmMarimba(659.25, 0, 0.2, 0.16);
-      playWarmMarimba(880.0, 0.11, 0.22, 0.26);
+      playWarmMarimba(659.25, 0, 0.2, 0.18);
+      playWarmMarimba(880.0, 0.11, 0.22, 0.30);
     } else {
-      playWarmMarimba(493.88, 0, 0.18, 0.18);
-      playWarmMarimba(392.0, 0.12, 0.18, 0.24);
+      playWarmMarimba(493.88, 0, 0.18, 0.20);
+      playWarmMarimba(392.0, 0.12, 0.18, 0.28);
     }
   }
 
   function playFruitPluck() {
-    playTone(340, 'triangle', 0.12, 0, 0.18, 620);
-    playWarmMarimba(659.25, 0.07, 0.16, 0.18);
+    playTone(340, 'triangle', 0.12, 0, 0.18, 660, { echo: 0.22 });
+    playWarmMarimba(659.25, 0.065, 0.16, 0.20);
+  }
+
+  // =========================================================================
+  // STUDIO CUTE-SPOOKY DOKKAEBI / BOO / ENDERMAN THRILL SOUND PACK
+  // =========================================================================
+
+  // Warm Sub-Bass Chest "Lub-DUB" Heartbeat (scales smoothly with proximity!)
+  function playHeartbeat(intensity) {
+    var lvl = Math.max(0.25, Math.min(1, typeof intensity === 'number' ? intensity : 0.65));
+    playTone(74, 'sine', 0.13, 0, 0.24 * lvl, 36, { filterType: 'lowpass', filterFreq: 180, attackSec: 0.008 });
+    playTone(58, 'sine', 0.15, 0.15, 0.19 * lvl, 32, { filterType: 'lowpass', filterFreq: 160, attackSec: 0.008 });
+  }
+
+  // Luigi's-Mansion / Boo Haunted House LFO-Vibrato Ghost Theremin ("Oooooh~")
+  function playSpookyCreep() {
+    playTone(415, 'sine', 0.28, 0, 0.13, 587, { vibratoHz: 6.5, vibratoDepth: 16, echo: 0.65, attackSec: 0.04 });
+    playTone(587, 'sine', 0.30, 0.24, 0.13, 370, { vibratoHz: 7.2, vibratoDepth: 18, echo: 0.65, attackSec: 0.03 });
+    playTone(370, 'triangle', 0.28, 0.50, 0.09, 466, { vibratoHz: 6.0, vibratoDepth: 14, filterType: 'lowpass', filterFreq: 1200, echo: 0.6 });
+  }
+
+  // Enderman-Inspired Spectral Violet Teleport ("Vwoop-Bzzzt!" + Crystal Sparkle)
+  function playEnderWarp() {
+    playFilteredNoise(0.20, 0, 'bandpass', 380, 2600, 3.2, 0.16, true);
+    playTone(210, 'sawtooth', 0.16, 0, 0.10, 980, { filterType: 'bandpass', filterFreq: 1350, filterQ: 2.6, vibratoHz: 32, vibratoDepth: 22, echo: 0.55 });
+    playTone(980, 'triangle', 0.22, 0.12, 0.14, 185, { echo: 0.6 });
+    playWarmMarimba(1174.66, 0.16, 0.13, 0.24);
+    playWarmMarimba(1567.98, 0.21, 0.11, 0.24);
+  }
+
+  // Stick-Slip Wooden Haunted Door Creak ("Kiii-iiik...")
+  function playCreakDoor() {
+    var pulses = [
+      { t: 0, f1: 195, f2: 265, d: 0.09 },
+      { t: 0.08, f1: 265, f2: 340, d: 0.10 },
+      { t: 0.17, f1: 315, f2: 215, d: 0.12 },
+      { t: 0.27, f1: 225, f2: 175, d: 0.11 }
+    ];
+    for (var i = 0; i < pulses.length; i++) {
+      var p = pulses[i];
+      playTone(p.f1, 'sawtooth', p.d, p.t, 0.075, p.f2, {
+        filterType: 'bandpass', filterFreq: 760, filterQ: 3.4, vibratoHz: 26, vibratoDepth: 14, echo: 0.35
+      });
+    }
+  }
+
+  // Thrilling Yet Toddler-Safe Thunder Rumble + Spooky Organ Boo Sting ("Boo!!")
+  function playThunderBoo() {
+    playTone(95, 'sine', 0.36, 0, 0.22, 34, { attackSec: 0.01 });
+    playFilteredNoise(0.46, 0, 'lowpass', 420, 120, 0.9, 0.24);
+    // Playful diminished mystery sting -> upward giggle pop!
+    var sting = [311.13, 369.99, 440.00, 622.25];
+    for (var s = 0; s < sting.length; s++) {
+      playTone(sting[s], 'triangle', 0.22, 0.04 + s * 0.018, 0.11, sting[s] * 1.02, { echo: 0.5 });
+    }
+    playTone(460, 'sine', 0.14, 0.20, 0.15, 760, { echo: 0.3 });
+  }
+
+  // "Geum Nawara Ttukttak!" Korean Jing/Gong Shimmer + Golden Treasure Harp!
+  function playDokkaebiClub() {
+    playTone(174.61, 'triangle', 0.42, 0, 0.20, 146.83, { echo: 0.55 });
+    playTone(261.63, 'sawtooth', 0.28, 0, 0.07, 255, { filterType: 'bandpass', filterFreq: 880, filterQ: 3.0, echo: 0.5 });
+    playFilteredNoise(0.14, 0, 'highpass', 2400, 1800, 1.2, 0.09);
+    var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+    for (var i = 0; i < notes.length; i++) {
+      playWarmMarimba(notes[i], 0.04 + i * 0.042, 0.16, 0.26);
+    }
+  }
+
+  // Crisp Eggshell Crack Transient + Rising Hollow Shell Knock (Stages 1 -> 2 -> 3!)
+  function playEggCrack(stage) {
+    var s = Math.max(1, Math.min(3, stage || 1));
+    var f = 310 + s * 145;
+    playFilteredNoise(0.055, 0, 'highpass', 2200 + s * 400, 1400, 1.8, 0.18);
+    playTone(f, 'triangle', 0.08, 0, 0.19, f * 1.55, { attackSec: 0.004, echo: 0.25 });
+    playWarmMarimba(f * 1.25, 0.035, 0.16, 0.16);
+  }
+
+  // Wooden Temple-Block (Moktak) + Marimba Chant Beat ("무-궁-화-꽃-이!")
+  function playRedLightChantStep(stepIdx) {
+    var scale = [329.63, 392.00, 440.00, 493.88, 587.33];
+    var f = scale[Math.max(0, Math.min(scale.length - 1, stepIdx || 0))];
+    playFilteredNoise(0.028, 0, 'bandpass', 1750, 1100, 3.2, 0.12);
+    playWarmMarimba(f, 0, 0.19, 0.24);
+  }
+
+  // Whip-Turn Swoosh + Spotlight Lock Sting ("피었습니다! 얼음!")
+  function playRedLightFreeze() {
+    playFilteredNoise(0.14, 0, 'bandpass', 1800, 480, 1.8, 0.16);
+    playTone(740, 'sawtooth', 0.14, 0, 0.11, 220, { filterType: 'lowpass', filterFreq: 1600, echo: 0.45 });
+    playTone(220, 'triangle', 0.26, 0.08, 0.17, 196, { echo: 0.45 });
   }
 
   var BGM_PATTERNS = {
@@ -447,6 +680,24 @@
       { mel: 698.46, bass: 174.61 }, { mel: 880.00, bass: 0 },
       { mel: 783.99, bass: 196.00 }, { mel: 659.25, bass: 0 },
       { mel: 587.33, bass: 146.83 }, { mel: 523.25, bass: 0 }
+    ],
+    spooky_flashlight: [
+      { mel: 440.00, bass: 110.00 }, { mel: 523.25, bass: 0 },
+      { mel: 493.88, bass: 123.47 }, { mel: 415.30, bass: 0 },
+      { mel: 440.00, bass: 110.00 }, { mel: 0, bass: 164.81 },
+      { mel: 392.00, bass: 130.81 }, { mel: 329.63, bass: 0 }
+    ],
+    dokkaebi_redlight: [
+      { mel: 440.00, bass: 110.00 }, { mel: 0, bass: 0 },
+      { mel: 493.88, bass: 123.47 }, { mel: 523.25, bass: 0 },
+      { mel: 440.00, bass: 110.00 }, { mel: 0, bass: 164.81 },
+      { mel: 392.00, bass: 130.81 }, { mel: 0, bass: 0 }
+    ],
+    dokkaebi_magic: [
+      { mel: 440.00, bass: 110.00 }, { mel: 587.33, bass: 0 },
+      { mel: 659.25, bass: 146.83 }, { mel: 587.33, bass: 0 },
+      { mel: 523.25, bass: 130.81 }, { mel: 440.00, bass: 0 },
+      { mel: 392.00, bass: 164.81 }, { mel: 440.00, bass: 0 }
     ]
   };
 
@@ -630,6 +881,15 @@
     playCloudRain: playCloudRain,
     playTrafficDing: playTrafficDing,
     playFruitPluck: playFruitPluck,
+    playHeartbeat: playHeartbeat,
+    playSpookyCreep: playSpookyCreep,
+    playEnderWarp: playEnderWarp,
+    playCreakDoor: playCreakDoor,
+    playThunderBoo: playThunderBoo,
+    playDokkaebiClub: playDokkaebiClub,
+    playEggCrack: playEggCrack,
+    playRedLightChantStep: playRedLightChantStep,
+    playRedLightFreeze: playRedLightFreeze,
     setBgmMode: setBgmMode,
     startHappyBgm: startHappyBgm,
     stopBgm: stopBgm,
