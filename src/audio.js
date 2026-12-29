@@ -101,7 +101,17 @@
     redlight_go: { en: 'Green Light! Sneak!', ko: '무궁화 꽃이 피었습니다! 살금살금!' },
     redlight_freeze: { en: 'Red Light! Freeze!', ko: '피었습니다! 얼음! 움직이지 마!' },
     redlight_caught: { en: 'Aha! You moved! Boo!', ko: '어흥! 움직였다! 들켰다~ 까꿍!' },
-    redlight_win: { en: 'You made it! Hooray!', ko: '우와! 도깨비 등 터치 성공! 보물이다!' }
+    redlight_win: { en: 'You made it! Hooray!', ko: '우와! 도깨비 등 터치 성공! 보물이다!' },
+    spooky_spider: { en: 'Fuzzy Spider!', ko: '오싹오싹 보라 거미!' },
+    spooky_bat: { en: 'Midnight Bat!', ko: '파닥파닥 꼬마 박쥐!' },
+    spooky_pumpkin: { en: 'Pumpkin Ghost!', ko: '반짝반짝 호박 유령!' },
+    spooky_skeleton: { en: 'Rattle Skeleton!', ko: '달그락달그락 해골 친구!' },
+    spooky_mummy: { en: 'Bandage Mummy!', ko: '붕대 감은 꼬마 미라!' },
+    spooky_skeleton_king: { en: 'Skeleton King!', ko: '황금왕관 해골 대왕님!' },
+    door_slam: { en: 'Slam! Closed tight!', ko: '쾅! 문 틈을 꽉 막았어요!' },
+    door_watch_dawn: { en: 'Morning Sun! We did it!', ko: '우와! 아침 해가 떴어요! 귀신의 집 방어 성공!' },
+    cobweb_clear: { en: 'Rip! Cobweb cleared!', ko: '찌익! 거미줄을 찢었어요!' },
+    crypt_rattle: { en: 'Clatter! Rattle bones!', ko: '와장창 달그락! 해골이 놀랐어요!' }
   };
 
   var ctx = null;
@@ -138,21 +148,52 @@
     return nameStr;
   }
 
+  var MALE_VOICE_KEYWORDS = [
+    'david', 'mark', 'george', 'daniel', 'alex', 'guy', 'andrew', 'brian',
+    'christopher', 'eric', 'roger', 'ryan', 'steffan', 'thomas', 'james',
+    'injoon', 'hyunsu', 'bongjin', 'gookmin'
+  ];
+  var KO_FEMALE_KEYWORDS = ['sunhi', 'yuna', 'heami', 'sora', 'google 한국의', 'female'];
+  var EN_FEMALE_KEYWORDS = ['aria', 'jenny', 'samantha', 'victoria', 'zira', 'karen', 'moira', 'tessa', 'female'];
+
+  function isMaleVoiceName(nameLower) {
+    if (/\bmale\b/.test(nameLower)) return true;
+    for (var i = 0; i < MALE_VOICE_KEYWORDS.length; i++) {
+      if (nameLower.indexOf(MALE_VOICE_KEYWORDS[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function hasAnyKeyword(nameLower, list) {
+    for (var i = 0; i < list.length; i++) {
+      if (nameLower.indexOf(list[i]) !== -1) return true;
+    }
+    return false;
+  }
+
   function refreshPreferredVoices() {
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
     try {
       var voices = window.speechSynthesis.getVoices() || [];
+      cachedKoVoice = null;
+      cachedEnVoice = null;
       for (var i = 0; i < voices.length; i++) {
         var v = voices[i];
         var lang = (v.lang || '').toLowerCase();
         var name = (v.name || '').toLowerCase();
-        if (lang.indexOf('en') === 0) {
-          if (!cachedEnVoice || name.indexOf('natural') !== -1 || name.indexOf('google') !== -1 || name.indexOf('aria') !== -1 || name.indexOf('jenny') !== -1) {
-            cachedEnVoice = v;
-          }
-        } else if (lang.indexOf('ko') === 0) {
-          if (!cachedKoVoice || name.indexOf('natural') !== -1 || name.indexOf('sunhi') !== -1 || name.indexOf('google') !== -1) {
+        if (isMaleVoiceName(name)) continue;
+
+        if (lang.indexOf('ko') === 0) {
+          var isPrefKo = hasAnyKeyword(name, KO_FEMALE_KEYWORDS);
+          if (!cachedKoVoice || isPrefKo) {
             cachedKoVoice = v;
+          }
+        } else if (lang.indexOf('en') === 0) {
+          // Only cache explicitly verified non-male female English voices (never fallback male!)
+          if (hasAnyKeyword(name, EN_FEMALE_KEYWORDS)) {
+            if (!cachedEnVoice || name.indexOf('natural') !== -1 || name.indexOf('aria') !== -1 || name.indexOf('jenny') !== -1 || name.indexOf('samantha') !== -1) {
+              cachedEnVoice = v;
+            }
           }
         }
       }
@@ -622,6 +663,105 @@
     playTone(220, 'triangle', 0.26, 0.08, 0.17, 196, { echo: 0.45 });
   }
 
+  // Heavy Wooden Haunted Door Slam + Golden Talisman Bell Ding!
+  function playDoorSlam() {
+    playTone(132, 'sine', 0.16, 0, 0.26, 38, { attackSec: 0.004 });
+    playFilteredNoise(0.14, 0, 'lowpass', 920, 180, 1.2, 0.24);
+    playWarmMarimba(1046.5, 0.04, 0.15, 0.30);
+    playWarmMarimba(1567.98, 0.09, 0.11, 0.26);
+  }
+
+  // Comic Wooden/Bone Xylophone Clatter ("Dal-geu-rak!")
+  function playBoneRattle() {
+    var freqs = [620, 840, 720, 1080, 560, 960];
+    for (var i = 0; i < freqs.length; i++) {
+      playFilteredNoise(0.022, i * 0.042, 'bandpass', 2100 + i * 180, 1400, 2.8, 0.14);
+      playWarmMarimba(freqs[i], i * 0.042, 0.14, 0.09);
+    }
+  }
+
+  // Silky Descending Spider Web Zip + Tiny Pluck
+  function playSpiderDrop() {
+    playTone(880, 'sine', 0.22, 0, 0.13, 260, { vibratoHz: 14, vibratoDepth: 12, echo: 0.35 });
+    playTone(520, 'triangle', 0.08, 0.18, 0.12, 680);
+  }
+
+  // Crisp Lightning Flash Crack + Soft Rumble
+  function playLightningStrike() {
+    playFilteredNoise(0.12, 0, 'highpass', 2600, 900, 1.1, 0.22);
+    playTone(1350, 'sawtooth', 0.08, 0, 0.11, 210, { filterType: 'bandpass', filterFreq: 1800, filterQ: 1.5 });
+    playTone(88, 'sine', 0.38, 0.04, 0.22, 32, { attackSec: 0.01 });
+    playFilteredNoise(0.42, 0.05, 'lowpass', 520, 140, 0.9, 0.20);
+  }
+
+  // Wing-Flap Swoop ("Pudduk! Shuung!")
+  function playBatSwoop() {
+    playFilteredNoise(0.11, 0, 'bandpass', 620, 1650, 1.6, 0.15);
+    playFilteredNoise(0.11, 0.09, 'bandpass', 1550, 520, 1.6, 0.13);
+    playTone(760, 'sine', 0.12, 0.02, 0.08, 1280, { vibratoHz: 20, vibratoDepth: 18, echo: 0.3 });
+  }
+
+  // Playful Sneaking Tiptoe Pizzicato Step
+  function playTiptoeStep() {
+    var f = 320 + Math.random() * 140;
+    playTone(f, 'triangle', 0.055, 0, 0.14, f * 1.42, { attackSec: 0.004 });
+    playFilteredNoise(0.025, 0, 'bandpass', 1200, 800, 2.2, 0.06);
+  }
+
+  // Creaky Treasure Chest Lid Pop + Sparkling Candy/Coin Fanfare!
+  function playChestOpen() {
+    playCreakDoor();
+    playTone(165, 'sine', 0.14, 0.12, 0.16, 440, { echo: 0.3 });
+    var notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+    for (var i = 0; i < notes.length; i++) {
+      playWarmMarimba(notes[i], 0.16 + i * 0.048, 0.17, 0.28);
+    }
+  }
+
+  // Heavy Bass Thud for Skeleton King Stomps & Door Banging (95Hz -> 34Hz + Low Noise Punch)
+  function playHeavyStomp() {
+    playTone(95, 'sine', 0.26, 0, 0.30, 34, { attackSec: 0.004 });
+    playTone(62, 'triangle', 0.22, 0.01, 0.18, 28, { filterType: 'lowpass', filterFreq: 240 });
+    playFilteredNoise(0.19, 0, 'lowpass', 360, 80, 1.0, 0.24);
+  }
+
+  // Crackle Electric Zap for Live Swipe Lightning Chain (Bandpass Noise + 1400Hz -> 320Hz Sawtooth)
+  function playLightningZap() {
+    playFilteredNoise(0.09, 0, 'bandpass', 2800, 950, 2.2, 0.20);
+    playTone(1400, 'sawtooth', 0.085, 0, 0.13, 320, { filterType: 'bandpass', filterFreq: 1900, filterQ: 1.8, attackSec: 0.002 });
+    playTone(920, 'triangle', 0.06, 0.025, 0.10, 480);
+  }
+
+  // Playful Cartoon-Thrill JumpScare-Lite Sting (Tense Chord + Bass Punch -> Cheeky Giggle Lift)
+  function playJumpScareSting() {
+    playTone(108, 'sine', 0.24, 0, 0.28, 36, { attackSec: 0.003 });
+    playFilteredNoise(0.18, 0, 'bandpass', 1400, 420, 1.4, 0.22);
+    var chord = [277.18, 329.63, 415.30, 587.33];
+    for (var i = 0; i < chord.length; i++) {
+      playTone(chord[i], 'sawtooth', 0.22, i * 0.012, 0.085, chord[i] * 1.06, { filterType: 'lowpass', filterFreq: 1900, echo: 0.35 });
+    }
+    playWarmMarimba(783.99, 0.18, 0.14, 0.18);
+    playWarmMarimba(1046.5, 0.24, 0.12, 0.22);
+  }
+
+  // Punchy Arcade Magic Rail-Gun Shot (Noise Punch + 780Hz -> 140Hz Square/Triangle Kick)
+  function playArcadeShot() {
+    playFilteredNoise(0.085, 0, 'bandpass', 2400, 520, 1.1, 0.26);
+    playFilteredNoise(0.06, 0, 'lowpass', 620, 110, 0.8, 0.22);
+    playTone(780, 'square', 0.095, 0, 0.15, 140, { filterType: 'lowpass', filterFreq: 2600, attackSec: 0.002 });
+    playTone(680, 'triangle', 0.11, 0.004, 0.18, 110, { attackSec: 0.002 });
+  }
+
+  // Crisp 2-Stage Arcade Reload ("Chak! Chulkuk!" Metallic Clicks + Rising Chime)
+  function playArcadeReload() {
+    playFilteredNoise(0.045, 0, 'bandpass', 3600, 1800, 3.0, 0.20);
+    playTone(1480, 'square', 0.04, 0, 0.085, 920, { filterType: 'bandpass', filterFreq: 2200, filterQ: 2.0, attackSec: 0.002 });
+    playFilteredNoise(0.055, 0.11, 'bandpass', 2900, 1250, 2.4, 0.22);
+    playTone(1120, 'triangle', 0.055, 0.11, 0.11, 720, { attackSec: 0.002 });
+    playWarmMarimba(880.00, 0.16, 0.14, 0.14);
+    playWarmMarimba(1174.66, 0.22, 0.15, 0.20);
+  }
+
   var BGM_PATTERNS = {
     town_hub: [
       { mel: 523.25, bass: 130.81 }, { mel: 659.25, bass: 0 },
@@ -698,6 +838,24 @@
       { mel: 659.25, bass: 146.83 }, { mel: 587.33, bass: 0 },
       { mel: 523.25, bass: 130.81 }, { mel: 440.00, bass: 0 },
       { mel: 392.00, bass: 164.81 }, { mel: 440.00, bass: 0 }
+    ],
+    spooky_door_watch: [
+      { mel: 329.63, bass: 110.00 }, { mel: 0, bass: 0 },
+      { mel: 392.00, bass: 130.81 }, { mel: 440.00, bass: 0 },
+      { mel: 415.30, bass: 123.47 }, { mel: 0, bass: 0 },
+      { mel: 329.63, bass: 110.00 }, { mel: 293.66, bass: 0 }
+    ],
+    spooky_cobweb_forest: [
+      { mel: 392.00, bass: 146.83 }, { mel: 466.16, bass: 0 },
+      { mel: 523.25, bass: 130.81 }, { mel: 440.00, bass: 0 },
+      { mel: 392.00, bass: 146.83 }, { mel: 587.33, bass: 0 },
+      { mel: 523.25, bass: 164.81 }, { mel: 466.16, bass: 0 }
+    ],
+    spooky_skeleton_crypt: [
+      { mel: 293.66, bass: 98.00 }, { mel: 349.23, bass: 0 },
+      { mel: 440.00, bass: 110.00 }, { mel: 392.00, bass: 0 },
+      { mel: 329.63, bass: 130.81 }, { mel: 293.66, bass: 0 },
+      { mel: 261.63, bass: 98.00 }, { mel: 329.63, bass: 0 }
     ]
   };
 
@@ -757,8 +915,8 @@
     }
     var opts = options || {};
     var now = Date.now();
-    // Throttle rapid toddler mashing (< 550ms) unless priority cheer/greeting
-    if (!opts.priority && now - lastSpeakTimestamp < 550) {
+    // Throttle rapid toddler mashing (< 750ms) unless priority cheer/greeting
+    if (!opts.priority && now - lastSpeakTimestamp < 750) {
       return false;
     }
     lastSpeakTimestamp = now;
@@ -776,10 +934,11 @@
         refreshPreferredVoices();
       }
       window.speechSynthesis.cancel();
-      if (en) {
+      // Only speak English when explicitly allowed (e.g., Phonics) AND a verified female English voice is available
+      if (opts.allowEnglish === true && en && cachedEnVoice) {
         var uEn = new window.SpeechSynthesisUtterance(en);
         uEn.lang = 'en-US';
-        if (cachedEnVoice) uEn.voice = cachedEnVoice;
+        uEn.voice = cachedEnVoice;
         uEn.pitch = 1.15;
         uEn.rate = 0.98;
         uEn.volume = 0.95;
@@ -841,9 +1000,9 @@
     return speakBilingual(en, ko);
   }
 
-  function speakByKey(voiceKey) {
+  function speakByKey(voiceKey, options) {
     var item = BILINGUAL_PHRASES[voiceKey] || BILINGUAL_PHRASES.red_car;
-    return speakBilingual(item.en, item.ko);
+    return speakBilingual(item.en, item.ko, options);
   }
 
   function playPhonicsChant(letter, soundMode) {
@@ -853,7 +1012,7 @@
     playXylophoneNote(noteIdx, soundMode || 'xylophone');
     playWarmMarimba(NOTE_FREQS[noteIdx] * 1.25, 0.13, 0.15, 0.16);
     playWarmMarimba(NOTE_FREQS[noteIdx] * 1.5, 0.25, 0.17, 0.24);
-    return speakByKey('phonics_' + upper);
+    return speakByKey('phonics_' + upper, { allowEnglish: true });
   }
 
   return {
@@ -890,6 +1049,18 @@
     playEggCrack: playEggCrack,
     playRedLightChantStep: playRedLightChantStep,
     playRedLightFreeze: playRedLightFreeze,
+    playDoorSlam: playDoorSlam,
+    playBoneRattle: playBoneRattle,
+    playSpiderDrop: playSpiderDrop,
+    playLightningStrike: playLightningStrike,
+    playBatSwoop: playBatSwoop,
+    playTiptoeStep: playTiptoeStep,
+    playChestOpen: playChestOpen,
+    playHeavyStomp: playHeavyStomp,
+    playLightningZap: playLightningZap,
+    playJumpScareSting: playJumpScareSting,
+    playArcadeShot: playArcadeShot,
+    playArcadeReload: playArcadeReload,
     setBgmMode: setBgmMode,
     startHappyBgm: startHappyBgm,
     stopBgm: stopBgm,

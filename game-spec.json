@@ -108,9 +108,14 @@
     "bg_dokkaebi_road": "assets/bg_dokkaebi_road.png",
     "bg_dokkaebi_house": "assets/bg_dokkaebi_house.png",
     "spooky_props_sheet_clean": "assets/spooky_props_sheet_clean.png",
+    "spooky_night_sheet_clean": "assets/spooky_night_sheet_clean.png",
+    "bg_spooky_attic": "assets/bg_spooky_attic.png",
+    "bg_spooky_forest": "assets/bg_spooky_forest.png",
+    "bg_spooky_crypt": "assets/bg_spooky_crypt.png",
     "dokkaebi_back_clean": "assets/dokkaebi_back_clean.png",
     "boo_ghost_back_clean": "assets/boo_ghost_back_clean.png",
     "dokkaebi_king_back_clean": "assets/dokkaebi_king_back_clean.png",
+    "shadow_ender_back_clean": "assets/shadow_ender_back_clean.png",
     "atlasConfig": {
       "frameWidth": 256,
       "frameHeight": 256,
@@ -358,11 +363,38 @@
     },
     {
       "id": "dokkaebi_magic",
-      "titleEn": "Dokkaebi Magic Club & Boo House",
-      "titleKo": "도깨비 방망이 까꿍집",
+      "titleEn": "Haunted Hanok Peekaboo Mansion",
+      "titleKo": "도깨비 까꿍집",
       "domain": "cause_effect_play",
       "iconKey": "dokkaebi_egg_clean",
-      "description": "삐걱이는 한옥 방의 장독대·보물함·커튼을 두드려 숨은 도깨비·유령을 까꿍 찾고, 도깨비 방망이 뚝딱 마법과 코믹 간식으로 웃음 폭탄을 터뜨리는 역할놀이 (Lv.1→5+)"
+      "description": "어두운 한옥 방 창문·장롱·장독대·병풍 뒤에서 흔들리고 엿보는 도깨비·유령을 2단계 똑똑→까꿍 연출과 정전 번개 라운드로 찾아내는 공포 까꿍집 (Lv.1→4+)"
+    },
+    {
+      "id": "spooky_door_watch",
+      "titleEn": "Spooky Attic Night Watch",
+      "titleKo": "귀신의 집 문 지키기",
+      "domain": "reaction_courage",
+      "iconSheet": "spooky_night_sheet",
+      "iconFrame": 8,
+      "description": "한밤중 다락방 창문·나무문·벽장 틈으로 살금살금 기웃거리는 유령·박쥐·도깨비를 타이밍 맞춰 쾅 닫고 랜턴으로 물리쳐 새벽을 맞이하는 스릴 디펜스 (Lv.1→4+)"
+    },
+    {
+      "id": "spooky_cobweb_forest",
+      "titleEn": "Cobweb Forest Night Chase",
+      "titleKo": "거미줄 숲밤 탐험",
+      "domain": "motor_courage",
+      "iconSheet": "spooky_night_sheet",
+      "iconFrame": 0,
+      "description": "안개 낀 한밤중 대나무·호박 숲에서 거미줄을 타고 내려오는 거미와 날아드는 박쥐·호박유령을 번개 터치와 거미줄 걷어내기로 퇴치하는 스릴 액션 (Lv.1→4+)"
+    },
+    {
+      "id": "spooky_skeleton_crypt",
+      "titleEn": "Rattling Skeleton Crypt",
+      "titleKo": "해골 쿵쿵 지하실",
+      "domain": "rhythm_courage",
+      "iconSheet": "spooky_night_sheet",
+      "iconFrame": 3,
+      "description": "번개가 치고 정전되는 으스스한 지하실 석관·마녀 솥에서 달그락거리며 튀어나오는 해골·미라·해골대왕을 빛나는 눈을 노려 와장창 무너뜨리는 스릴 놀이 (Lv.1→4+)"
     }
   ],
   "colorMixing": {
@@ -579,6 +611,12 @@
     { "id": "sticker_boo_ghost", "nameEn": "Shy Boo Ghost", "nameKo": "부끄 꼬마유령", "textureKey": "boo_ghost_creep_clean", "frameName": null, "voiceKey": "spooky_boo" },
     { "id": "sticker_boo_ghost_shy", "nameEn": "Blushing Boo", "nameKo": "앗 들켰다 유령", "textureKey": "boo_ghost_shy_clean", "frameName": null, "voiceKey": "spooky_caught" },
     { "id": "sticker_dokkaebi_flame", "nameEn": "Blue Spirit Flame", "nameKo": "푸른 도깨비불", "textureKey": "dokkaebi_flame_clean", "frameName": null, "voiceKey": "spooky_flame" },
-    { "id": "sticker_dokkaebi_egg", "nameEn": "Mystery Dokkaebi Egg", "nameKo": "미스터리 도깨비 알", "textureKey": "dokkaebi_egg_clean", "frameName": null, "voiceKey": "spooky_egg" }
+    { "id": "sticker_dokkaebi_egg", "nameEn": "Mystery Dokkaebi Egg", "nameKo": "미스터리 도깨비 알", "textureKey": "dokkaebi_egg_clean", "frameName": null, "voiceKey": "spooky_egg" },
+    { "id": "sticker_spooky_spider", "nameEn": "Fuzzy Night Spider", "nameKo": "거미줄 왕거미", "textureKey": "spooky_night_sheet", "frameIndex": 0, "voiceKey": "spooky_spider" },
+    { "id": "sticker_spooky_bat", "nameEn": "Midnight Bat", "nameKo": "한밤중 박쥐", "textureKey": "spooky_night_sheet", "frameIndex": 1, "voiceKey": "spooky_bat" },
+    { "id": "sticker_spooky_pumpkin", "nameEn": "Pumpkin Ghost", "nameKo": "호박 도깨비유령", "textureKey": "spooky_night_sheet", "frameIndex": 2, "voiceKey": "spooky_pumpkin" },
+    { "id": "sticker_spooky_skeleton", "nameEn": "Rattling Skeleton", "nameKo": "달그락 해골", "textureKey": "spooky_night_sheet", "frameIndex": 3, "voiceKey": "spooky_skeleton" },
+    { "id": "sticker_spooky_mummy", "nameEn": "Bandaged Mummy", "nameKo": "붕대 꼬마미라", "textureKey": "spooky_night_sheet", "frameIndex": 4, "voiceKey": "spooky_mummy" },
+    { "id": "sticker_spooky_skeleton_king", "nameEn": "Skeleton King", "nameKo": "황금왕관 해골대왕", "textureKey": "spooky_night_sheet", "frameIndex": 5, "voiceKey": "spooky_skeleton_king" }
   ]
 }

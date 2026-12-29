@@ -519,7 +519,7 @@ html, body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 220;
   background: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -582,12 +582,91 @@ html, body {
 }
 
 /* Sticker Sandbox */
+.sticker-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sticker-category-tabs,
+.sticker-bg-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 999px;
+  border: 2px solid #e2e8f0;
+}
+
+.sticker-cat-btn,
+.sticker-bg-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: transparent;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.16s, color 0.16s, transform 0.14s;
+}
+
+.sticker-cat-btn:active,
+.sticker-bg-btn:active {
+  transform: scale(0.95);
+}
+
+.sticker-cat-btn.active {
+  background: linear-gradient(135deg, #6d28d9, #9333ea);
+  color: #fef08a;
+  box-shadow: 0 2px 8px rgba(109, 40, 217, 0.35);
+}
+
+.sticker-cat-btn[data-sticker-cat="playground"].active {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+}
+
+.sticker-bg-btn.active {
+  background: #0f172a;
+  color: #fef08a;
+}
+
+.toy-pill.dance-btn {
+  height: 38px;
+  font-size: 0.86rem;
+  padding: 0 14px;
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+  border-color: #d97706;
+  box-shadow: 0 3px 0 #b45309;
+  color: #78350f;
+}
+
+@keyframes stickerDanceParty {
+  0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  20% { transform: translate(-50%, -72%) scale(1.2, 0.84) rotate(-16deg); }
+  45% { transform: translate(-50%, -44%) scale(0.9, 1.18) rotate(16deg); }
+  70% { transform: translate(-50%, -66%) scale(1.16, 0.88) rotate(-12deg); }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+}
+
+.placed-sandbox-sticker.dancing {
+  animation: stickerDanceParty 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 2;
+}
+
 .sticker-sandbox-stage {
   position: relative;
   width: 100%;
-  height: 168px;
+  height: 192px;
   border-radius: 22px;
-  background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #bbf7d0 58%, #86efac 100%);
+  background-color: #1e1b4b;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border: 2.5px solid #38bdf8;
   overflow: hidden;
   touch-action: none;
@@ -1516,14 +1595,6 @@ body {
   height: 100%;
   object-fit: contain;
 }
-.world-tab-arrow {
-  display: inline-block;
-  font-weight: 900;
-  animation: portalNudgeX 1.5s ease-in-out infinite;
-}
-.world-tab-btn.spooky-tab.active .world-tab-arrow {
-  display: none;
-}
 
 .main-menu-actions {
   display: flex;
@@ -1550,6 +1621,12 @@ body {
 .menu-util-pill.sticker {
   background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
   color: #ffffff;
+}
+.menu-util-pill.sticker.spooky-sticker-pill {
+  background: linear-gradient(180deg, #7c3aed 0%, #4c1d95 100%);
+  border-color: #facc15;
+  color: #fef08a;
+  box-shadow: 0 3px 14px rgba(124, 58, 237, 0.45);
 }
 .menu-util-pill.parent {
   background: #1e293b;
@@ -1586,71 +1663,6 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Edge Portal Buttons that clearly telegraph Page 2 from Page 1 & Return from Page 2 */
-.world-edge-portal {
-  -webkit-appearance: none;
-  appearance: none;
-  flex: 0 0 74px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 6px;
-  border-radius: 22px;
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.16s ease, box-shadow 0.2s ease;
-}
-.world-edge-portal:active {
-  transform: scale(0.95);
-}
-.world-edge-portal.right-portal {
-  background: linear-gradient(180deg, #1e1b4b 0%, #4c1d95 55%, #6d28d9 100%);
-  border: 3px solid #facc15;
-  color: #fef08a;
-  box-shadow: 0 8px 22px rgba(88, 28, 135, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-.world-edge-portal.left-portal {
-  background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%);
-  border: 3px solid #fef08a;
-  color: #ffffff;
-  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.portal-peek-icon {
-  width: 52px;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: portalFloatY 2.2s ease-in-out infinite;
-}
-.portal-peek-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.4));
-}
-.portal-label {
-  font-size: 12px;
-  font-weight: 900;
-  line-height: 1.2;
-}
-.portal-chevron {
-  font-size: 20px;
-  font-weight: 900;
-  line-height: 1;
-  animation: portalNudgeX 1.4s ease-in-out infinite;
-}
-@keyframes portalNudgeX {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(4px); }
-}
-@keyframes portalFloatY {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
 .main-menu-grid.playground-grid {
   flex: 1 1 auto;
   min-height: 0;
@@ -1665,55 +1677,13 @@ body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-.spooky-world-banner {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, rgba(49, 46, 129, 0.88) 0%, rgba(88, 28, 135, 0.88) 100%);
-  border: 2px solid rgba(250, 204, 21, 0.55);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
-}
-.spooky-banner-moon {
-  font-size: 28px;
-  line-height: 1;
-}
-.spooky-banner-copy {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.spooky-banner-copy strong {
-  font-size: 16px;
-  font-weight: 900;
-  color: #fef08a;
-}
-.spooky-banner-copy span {
-  font-size: 12px;
-  font-weight: 700;
-  color: #ddd6fe;
-}
-.spooky-banner-pill {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(250, 204, 21, 0.18);
-  border: 1.5px solid #facc15;
-  color: #fef08a;
-  font-size: 12px;
-  font-weight: 900;
-  white-space: nowrap;
 }
 
 .main-menu-grid.spooky-grid {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
@@ -1756,8 +1726,8 @@ body {
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .menu-game-card.spooky-card.featured .mode-icon-slot {
-  width: clamp(68px, 17vh, 132px);
-  height: clamp(68px, 17vh, 132px);
+  width: clamp(64px, 14.5vh, 118px);
+  height: clamp(64px, 14.5vh, 118px);
 }
 .menu-game-card.spooky-card .card-title {
   color: #fef08a;
@@ -1769,19 +1739,6 @@ body {
   font-weight: 700;
   color: #ddd6fe;
   text-align: center;
-}
-.spooky-new-badge {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
 }
 .menu-game-card .mode-icon-slot img {
   width: 100%;
@@ -1851,19 +1808,6 @@ body {
 @media (max-width: 680px) and (orientation: portrait) {
   .world-page-pane {
     flex-direction: column;
-  }
-  .world-edge-portal {
-    flex: 0 0 auto;
-    flex-direction: row;
-    padding: 8px 14px;
-    border-radius: 16px;
-  }
-  .portal-label br {
-    display: none;
-  }
-  .portal-peek-icon {
-    width: 34px;
-    height: 34px;
   }
   .main-menu-grid.playground-grid,
   .main-menu-grid.spooky-grid {

@@ -40,10 +40,20 @@
     good_habits: 'playworld_bg',
     spooky_flashlight: 'bg_dokkaebi_yard',
     dokkaebi_redlight: 'bg_dokkaebi_road',
-    dokkaebi_magic: 'bg_dokkaebi_house'
+    dokkaebi_magic: 'bg_dokkaebi_house',
+    spooky_door_watch: 'bg_spooky_attic',
+    spooky_cobweb_forest: 'bg_spooky_forest',
+    spooky_skeleton_crypt: 'bg_spooky_crypt'
   };
 
-  var SPOOKY_WORLD_MODES = ['spooky_flashlight', 'dokkaebi_redlight', 'dokkaebi_magic'];
+  var SPOOKY_WORLD_MODES = [
+    'spooky_flashlight',
+    'dokkaebi_redlight',
+    'dokkaebi_magic',
+    'spooky_door_watch',
+    'spooky_cobweb_forest',
+    'spooky_skeleton_crypt'
+  ];
 
   function isSpookyWorldMode(modeId) {
     return SPOOKY_WORLD_MODES.indexOf(modeId) !== -1;
@@ -84,30 +94,36 @@
   var TWINKLE_MELODY = [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0];
 
   var STICKER_META = [
-    { id: 'sticker_vroomy_red', nameKo: '빨간 부릉이', nameEn: 'Red Vroomy', frameIdx: 0, voiceKey: 'red_car' },
-    { id: 'sticker_fire_truck', nameKo: '용감한 소방차', nameEn: 'Fire Truck', frameIdx: 1, voiceKey: 'fire_truck' },
-    { id: 'sticker_police_car', nameKo: '폴리 경찰차', nameEn: 'Police Car', frameIdx: 2, voiceKey: 'police_car' },
-    { id: 'sticker_dump_truck', nameKo: '힘센 덤프트럭', nameEn: 'Dump Truck', frameIdx: 3, voiceKey: 'dump_truck' },
-    { id: 'sticker_rainbow_racer', nameKo: '무지개 레이서', nameEn: 'Rainbow Racer', frameIdx: 4, voiceKey: 'rainbow_car' },
-    { id: 'sticker_lupa_bubble', nameKo: '핑크 루파', nameEn: 'Artist Lupa', singleKey: 'lupa_clean', voiceKey: 'friend_lupa' },
-    { id: 'sticker_mossi_smash', nameKo: '강아지 모시', nameEn: 'Hero Mossi', singleKey: 'mossi_clean', voiceKey: 'friend_mossi' },
-    { id: 'sticker_bubble_sponge', nameKo: '보글 스펀지', nameEn: 'Bubble Sponge', frameIdx: 5, voiceKey: 'color_blue' },
-    { id: 'sticker_paint_palette', nameKo: '무지개 팔레트', nameEn: 'Magic Palette', frameIdx: 6, voiceKey: 'color_rainbow' },
-    { id: 'sticker_golden_trophy', nameKo: '별 트로피', nameEn: 'Star Trophy', frameIdx: 7, voiceKey: 'shape_star' },
-    { id: 'sticker_fruit_fuel_pump', nameKo: '과일 주유기', nameEn: 'Fruit Pump', frameIdx: 8, voiceKey: 'count_5' },
-    { id: 'sticker_happy_apple', nameKo: '방긋 사과', nameEn: 'Happy Apple', frameIdx: 9, voiceKey: 'count_1' },
-    { id: 'sticker_sunny_banana', nameKo: '달콤 바나나', nameEn: 'Sunny Banana', frameIdx: 10, voiceKey: 'count_2' },
-    { id: 'sticker_sweet_strawberry', nameKo: '새콤 딸기', nameEn: 'Strawberry', frameIdx: 11, voiceKey: 'count_3' },
-    { id: 'sticker_circle_wheel', nameKo: '동그라미 바퀴', nameEn: 'Rainbow Wheel', frameIdx: 12, voiceKey: 'shape_circle' },
-    { id: 'sticker_star_booster', nameKo: '별빛 부스터', nameEn: 'Star Booster', frameIdx: 15, voiceKey: 'shape_star' },
-    { id: 'sticker_dokkaebi_creep', nameKo: '장난 청도깨비', nameEn: 'Sneaky Dokkaebi', singleKey: 'dokkaebi_creep_clean', voiceKey: 'spooky_dokkaebi_boo' },
-    { id: 'sticker_dokkaebi_shy', nameKo: '앗 들켰다 도깨비', nameEn: 'Shy Dokkaebi', singleKey: 'dokkaebi_shy_clean', voiceKey: 'spooky_caught' },
-    { id: 'sticker_dokkaebi_king', nameKo: '대왕 적도깨비', nameEn: 'Dokkaebi King', singleKey: 'dokkaebi_king_clean', voiceKey: 'spooky_king' },
-    { id: 'sticker_shadow_ender', nameKo: '보라눈 그림자', nameEn: 'Purple Shadow', singleKey: 'shadow_ender_clean', voiceKey: 'spooky_warp' },
-    { id: 'sticker_boo_ghost', nameKo: '부끄 꼬마유령', nameEn: 'Shy Boo Ghost', singleKey: 'boo_ghost_creep_clean', voiceKey: 'spooky_boo' },
-    { id: 'sticker_boo_ghost_shy', nameKo: '앗 들켰다 유령', nameEn: 'Blushing Boo', singleKey: 'boo_ghost_shy_clean', voiceKey: 'spooky_caught' },
-    { id: 'sticker_dokkaebi_flame', nameKo: '푸른 도깨비불', nameEn: 'Spirit Flame', singleKey: 'dokkaebi_flame_clean', voiceKey: 'spooky_flame' },
-    { id: 'sticker_dokkaebi_egg', nameKo: '미스터리 도깨비 알', nameEn: 'Mystery Egg', singleKey: 'dokkaebi_egg_clean', voiceKey: 'spooky_egg' }
+    { id: 'sticker_vroomy_red', nameKo: '빨간 부릉이', nameEn: 'Red Vroomy', frameIdx: 0, voiceKey: 'red_car', category: 'playground' },
+    { id: 'sticker_fire_truck', nameKo: '용감한 소방차', nameEn: 'Fire Truck', frameIdx: 1, voiceKey: 'fire_truck', category: 'playground' },
+    { id: 'sticker_police_car', nameKo: '폴리 경찰차', nameEn: 'Police Car', frameIdx: 2, voiceKey: 'police_car', category: 'playground' },
+    { id: 'sticker_dump_truck', nameKo: '힘센 덤프트럭', nameEn: 'Dump Truck', frameIdx: 3, voiceKey: 'dump_truck', category: 'playground' },
+    { id: 'sticker_rainbow_racer', nameKo: '무지개 레이서', nameEn: 'Rainbow Racer', frameIdx: 4, voiceKey: 'rainbow_car', category: 'playground' },
+    { id: 'sticker_lupa_bubble', nameKo: '핑크 루파', nameEn: 'Artist Lupa', singleKey: 'lupa_clean', voiceKey: 'friend_lupa', category: 'playground' },
+    { id: 'sticker_mossi_smash', nameKo: '강아지 모시', nameEn: 'Hero Mossi', singleKey: 'mossi_clean', voiceKey: 'friend_mossi', category: 'playground' },
+    { id: 'sticker_bubble_sponge', nameKo: '보글 스펀지', nameEn: 'Bubble Sponge', frameIdx: 5, voiceKey: 'color_blue', category: 'playground' },
+    { id: 'sticker_paint_palette', nameKo: '무지개 팔레트', nameEn: 'Magic Palette', frameIdx: 6, voiceKey: 'color_rainbow', category: 'playground' },
+    { id: 'sticker_golden_trophy', nameKo: '별 트로피', nameEn: 'Star Trophy', frameIdx: 7, voiceKey: 'shape_star', category: 'playground' },
+    { id: 'sticker_fruit_fuel_pump', nameKo: '과일 주유기', nameEn: 'Fruit Pump', frameIdx: 8, voiceKey: 'count_5', category: 'playground' },
+    { id: 'sticker_happy_apple', nameKo: '방긋 사과', nameEn: 'Happy Apple', frameIdx: 9, voiceKey: 'count_1', category: 'playground' },
+    { id: 'sticker_sunny_banana', nameKo: '달콤 바나나', nameEn: 'Sunny Banana', frameIdx: 10, voiceKey: 'count_2', category: 'playground' },
+    { id: 'sticker_sweet_strawberry', nameKo: '새콤 딸기', nameEn: 'Strawberry', frameIdx: 11, voiceKey: 'count_3', category: 'playground' },
+    { id: 'sticker_circle_wheel', nameKo: '동그라미 바퀴', nameEn: 'Rainbow Wheel', frameIdx: 12, voiceKey: 'shape_circle', category: 'playground' },
+    { id: 'sticker_star_booster', nameKo: '별빛 부스터', nameEn: 'Star Booster', frameIdx: 15, voiceKey: 'shape_star', category: 'playground' },
+    { id: 'sticker_dokkaebi_creep', nameKo: '장난 청도깨비', nameEn: 'Sneaky Dokkaebi', singleKey: 'dokkaebi_creep_clean', voiceKey: 'spooky_dokkaebi_boo', category: 'spooky' },
+    { id: 'sticker_dokkaebi_shy', nameKo: '앗 들켰다 도깨비', nameEn: 'Shy Dokkaebi', singleKey: 'dokkaebi_shy_clean', voiceKey: 'spooky_caught', category: 'spooky' },
+    { id: 'sticker_dokkaebi_king', nameKo: '대왕 적도깨비', nameEn: 'Dokkaebi King', singleKey: 'dokkaebi_king_clean', voiceKey: 'spooky_king', category: 'spooky' },
+    { id: 'sticker_shadow_ender', nameKo: '보라눈 그림자', nameEn: 'Purple Shadow', singleKey: 'shadow_ender_clean', voiceKey: 'spooky_warp', category: 'spooky' },
+    { id: 'sticker_boo_ghost', nameKo: '부끄 꼬마유령', nameEn: 'Shy Boo Ghost', singleKey: 'boo_ghost_creep_clean', voiceKey: 'spooky_boo', category: 'spooky' },
+    { id: 'sticker_boo_ghost_shy', nameKo: '앗 들켰다 유령', nameEn: 'Blushing Boo', singleKey: 'boo_ghost_shy_clean', voiceKey: 'spooky_caught', category: 'spooky' },
+    { id: 'sticker_dokkaebi_flame', nameKo: '푸른 도깨비불', nameEn: 'Spirit Flame', singleKey: 'dokkaebi_flame_clean', voiceKey: 'spooky_flame', category: 'spooky' },
+    { id: 'sticker_dokkaebi_egg', nameKo: '미스터리 도깨비 알', nameEn: 'Mystery Egg', singleKey: 'dokkaebi_egg_clean', voiceKey: 'spooky_egg', category: 'spooky' },
+    { id: 'sticker_spooky_spider', nameKo: '보라 왕거미', nameEn: 'Fuzzy Spider', spookyNightFrame: 0, voiceKey: 'spooky_spider', category: 'spooky' },
+    { id: 'sticker_spooky_bat', nameKo: '밤하늘 박쥐', nameEn: 'Midnight Bat', spookyNightFrame: 1, voiceKey: 'spooky_bat', category: 'spooky' },
+    { id: 'sticker_spooky_pumpkin', nameKo: '호박 유령', nameEn: 'Pumpkin Ghost', spookyNightFrame: 2, voiceKey: 'spooky_pumpkin', category: 'spooky' },
+    { id: 'sticker_spooky_skeleton', nameKo: '달그락 해골', nameEn: 'Rattle Skeleton', spookyNightFrame: 3, voiceKey: 'spooky_skeleton', category: 'spooky' },
+    { id: 'sticker_spooky_mummy', nameKo: '붕대 미라', nameEn: 'Bandage Mummy', spookyNightFrame: 4, voiceKey: 'spooky_mummy', category: 'spooky' },
+    { id: 'sticker_spooky_skeleton_king', nameKo: '해골 대왕님', nameEn: 'Skeleton King', spookyNightFrame: 5, voiceKey: 'spooky_skeleton_king', category: 'spooky' }
   ];
 
   // Oval Asphalt Road Track Parameters matching playworld_bg.png road loop
@@ -125,6 +141,9 @@
   var popupTimer = null;
   var croppedFrameDataUris = {};
   var croppedToyDataUris = {};
+  var croppedSpookyNightDataUris = {};
+  var activeStickerCategory = 'spooky';
+  var activeStickerBgKey = 'bg_dokkaebi_yard';
   var rawCarsSheetImage = null;
   var paintedCarTexCache = {};
 
@@ -348,6 +367,14 @@
     if (stickerCountEl) {
       stickerCountEl.textContent = appState.unlockedStickers.length + '/' + STICKER_META.length;
     }
+    var menuStickerCountEl = document.getElementById('menu-sticker-count');
+    if (menuStickerCountEl) {
+      menuStickerCountEl.textContent = appState.unlockedStickers.length + '/' + STICKER_META.length;
+    }
+    var menuStarCountEl = document.getElementById('menu-star-count');
+    if (menuStarCountEl) {
+      menuStarCountEl.textContent = String(appState.stars);
+    }
 
     var modeBtns = document.querySelectorAll('.mode-giant-btn');
     for (var i = 0; i < modeBtns.length; i++) {
@@ -457,7 +484,7 @@
     }
 
     var bundle = typeof window !== 'undefined' ? window.SnowmanAssetBundle : null;
-    var dockSlots = document.querySelectorAll('.mode-icon-slot, .world-tab-icon-mini, .portal-peek-icon');
+    var dockSlots = document.querySelectorAll('.mode-icon-slot, .world-tab-icon-mini');
     for (var k = 0; k < dockSlots.length; k++) {
       var slot = dockSlots[k];
       var singleKeyAttr = slot.getAttribute('data-single-key');
@@ -562,15 +589,109 @@
     } catch (err) {}
   }
 
+  function getStickerDataUri(item) {
+    if (!item) return null;
+    var bundle = typeof window !== 'undefined' ? window.SnowmanAssetBundle : null;
+    if (typeof item.spookyNightFrame === 'number' && croppedSpookyNightDataUris[item.spookyNightFrame]) {
+      return croppedSpookyNightDataUris[item.spookyNightFrame];
+    }
+    if (item.singleKey && bundle && bundle.PNG_TEXTURES && bundle.PNG_TEXTURES[item.singleKey]) {
+      return bundle.PNG_TEXTURES[item.singleKey].dataUri;
+    }
+    if (typeof item.frameIdx === 'number' && croppedFrameDataUris[item.frameIdx]) {
+      return croppedFrameDataUris[item.frameIdx];
+    }
+    return null;
+  }
+
+  function applyStickerSandboxBg(bgKey) {
+    var stage = typeof document !== 'undefined' ? document.getElementById('sticker-sandbox-stage') : null;
+    var bundle = typeof window !== 'undefined' ? window.SnowmanAssetBundle : null;
+    var resolvedKey = bgKey || activeStickerBgKey || 'bg_dokkaebi_yard';
+    activeStickerBgKey = resolvedKey;
+    if (stage && bundle && bundle.PNG_TEXTURES && bundle.PNG_TEXTURES[resolvedKey]) {
+      stage.style.backgroundImage = 'url("' + bundle.PNG_TEXTURES[resolvedKey].dataUri + '")';
+    }
+    if (typeof document !== 'undefined') {
+      var bgBtns = document.querySelectorAll('.sticker-bg-btn');
+      for (var i = 0; i < bgBtns.length; i++) {
+        bgBtns[i].classList.toggle('active', bgBtns[i].getAttribute('data-bg-key') === resolvedKey);
+      }
+    }
+  }
+
+  function setStickerCategory(cat) {
+    activeStickerCategory = cat === 'playground' ? 'playground' : 'spooky';
+    if (typeof document !== 'undefined') {
+      var catBtns = document.querySelectorAll('.sticker-cat-btn');
+      for (var i = 0; i < catBtns.length; i++) {
+        var isActive = catBtns[i].getAttribute('data-sticker-cat') === activeStickerCategory;
+        catBtns[i].classList.toggle('active', isActive);
+        catBtns[i].setAttribute('aria-selected', isActive ? 'true' : 'false');
+      }
+    }
+    renderStickerBookGrid();
+  }
+
+  function openStickerRoom(preferredTab) {
+    var Types = getTypes();
+    var Audio = getAudio();
+    if (preferredTab === 'spooky' || preferredTab === 'playground') {
+      activeStickerCategory = preferredTab;
+      if (preferredTab === 'spooky' && activeStickerBgKey === 'playworld_bg') {
+        activeStickerBgKey = 'bg_dokkaebi_yard';
+      } else if (preferredTab === 'playground' && activeStickerBgKey !== 'playworld_bg') {
+        activeStickerBgKey = 'playworld_bg';
+      }
+    }
+    if (Types) {
+      dispatchAction({ type: Types.ACTIONS.OPEN_STICKER_BOOK }, { silent: true });
+    }
+    if (typeof document !== 'undefined') {
+      var modal = document.getElementById('sticker-book-modal');
+      if (modal) modal.classList.remove('hidden');
+      setStickerCategory(activeStickerCategory);
+      applyStickerSandboxBg(activeStickerBgKey);
+    }
+    if (Audio) Audio.playPop();
+  }
+
+  function closeStickerRoom() {
+    var Types = getTypes();
+    var Audio = getAudio();
+    if (Types) {
+      dispatchAction({ type: Types.ACTIONS.CLOSE_STICKER_BOOK }, { silent: true });
+    }
+    if (typeof document !== 'undefined') {
+      var modal = document.getElementById('sticker-book-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+    if (Audio) Audio.playPop();
+  }
+
+  function danceAllSandboxStickers() {
+    var Audio = getAudio();
+    var stage = typeof document !== 'undefined' ? document.getElementById('sticker-sandbox-stage') : null;
+    if (stage) {
+      var nodes = stage.querySelectorAll('.placed-sandbox-sticker');
+      for (var i = 0; i < nodes.length; i++) {
+        (function (el, idx) {
+          el.classList.remove('dancing');
+          void el.offsetWidth;
+          el.style.animationDelay = (idx * 0.05) + 's';
+          el.classList.add('dancing');
+        })(nodes[i], i);
+      }
+    }
+    if (Audio) {
+      Audio.playGiggle();
+      Audio.playFanfare();
+    }
+  }
+
   function spawnStickerInSandboxAndWorld(item, presetLeft, presetTop, skipSave, sandboxOnly) {
     var Audio = getAudio();
-    var bundle = window.SnowmanAssetBundle;
-    var imgSrc = null;
-    if (item.singleKey && bundle && bundle.PNG_TEXTURES[item.singleKey]) {
-      imgSrc = bundle.PNG_TEXTURES[item.singleKey].dataUri;
-    } else if (typeof item.frameIdx === 'number' && croppedFrameDataUris[item.frameIdx]) {
-      imgSrc = croppedFrameDataUris[item.frameIdx];
-    }
+    var imgSrc = getStickerDataUri(item);
 
     var stage = typeof document !== 'undefined' ? document.getElementById('sticker-sandbox-stage') : null;
     if (stage && imgSrc) {
@@ -672,12 +793,16 @@
     if (typeof document === 'undefined' || !appState) return;
     var grid = document.getElementById('sticker-grid');
     if (!grid) return;
-    var bundle = window.SnowmanAssetBundle;
     var Audio = getAudio();
     var Types = getTypes();
     grid.innerHTML = '';
 
-    STICKER_META.forEach(function (item) {
+    var filtered = STICKER_META.filter(function (item) {
+      var cat = item.category || 'playground';
+      return cat === activeStickerCategory;
+    });
+
+    filtered.forEach(function (item) {
       var isUnlocked = appState.unlockedStickers.indexOf(item.id) !== -1;
       var cell = document.createElement('div');
       cell.className = 'sticker-cell ' + (isUnlocked ? 'unlocked' : 'locked');
@@ -685,22 +810,18 @@
       var img = document.createElement('img');
       img.className = 'sticker-thumb';
       img.draggable = false;
-      if (item.singleKey && bundle && bundle.PNG_TEXTURES[item.singleKey]) {
-        img.src = bundle.PNG_TEXTURES[item.singleKey].dataUri;
-      } else if (typeof item.frameIdx === 'number' && croppedFrameDataUris[item.frameIdx]) {
-        img.src = croppedFrameDataUris[item.frameIdx];
-      }
+      var src = getStickerDataUri(item);
+      if (src) img.src = src;
       img.alt = item.nameKo;
 
       var label = document.createElement('div');
       label.className = 'sticker-name';
-      label.textContent = isUnlocked ? (item.nameKo) : '터치해서 꺼내기!';
+      label.textContent = isUnlocked ? item.nameKo : '터치해서 꺼내기!';
 
       cell.appendChild(img);
       cell.appendChild(label);
 
-      cell.addEventListener('pointerdown', function (e) {
-        e.preventDefault();
+      cell.addEventListener('click', function () {
         applyDomJellyBounce(cell);
         if (!isUnlocked && Types) {
           dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: item.id }, { silent: true });
@@ -756,6 +877,7 @@
           'dokkaebi_back_clean',
           'boo_ghost_back_clean',
           'dokkaebi_king_back_clean',
+          'shadow_ender_back_clean',
           'bg_dokkaebi_yard',
           'bg_dokkaebi_road',
           'bg_dokkaebi_house'
@@ -798,6 +920,10 @@
                     if (bundle.new_modes_sheet_clean) extraList.push({ key: 'new_modes_sheet', uri: bundle.new_modes_sheet_clean, sheet: true });
                     if (bundle.good_habits_sheet_clean) extraList.push({ key: 'good_habits_sheet', uri: bundle.good_habits_sheet_clean, sheet: true });
                     if (bundle.spooky_props_sheet_clean) extraList.push({ key: 'spooky_props_sheet', uri: bundle.spooky_props_sheet_clean, sheet: true });
+                    if (bundle.bg_spooky_attic) extraList.push({ key: 'bg_spooky_attic', uri: bundle.bg_spooky_attic, sheet: false });
+                    if (bundle.bg_spooky_forest) extraList.push({ key: 'bg_spooky_forest', uri: bundle.bg_spooky_forest, sheet: false });
+                    if (bundle.bg_spooky_crypt) extraList.push({ key: 'bg_spooky_crypt', uri: bundle.bg_spooky_crypt, sheet: false });
+                    if (bundle.spooky_night_sheet_clean) extraList.push({ key: 'spooky_night_sheet', uri: bundle.spooky_night_sheet_clean, sheet: true });
                     if (bundle.house_fire_clean) extraList.push({ key: 'house_fire_clean', uri: bundle.house_fire_clean, sheet: false });
                     if (bundle.paper_sheet_clean) extraList.push({ key: 'paper_sheet_clean', uri: bundle.paper_sheet_clean, sheet: false });
                     if (bundle.crosswalk_road_clean) extraList.push({ key: 'crosswalk_road_clean', uri: bundle.crosswalk_road_clean, sheet: false });
@@ -834,6 +960,28 @@
                                       var sy = Math.floor(fIdx / 4) * 256;
                                       g.drawImage(exImg, sx, sy, 256, 256, 0, 0, 96, 96);
                                       newSlots[n].innerHTML = '<img src="' + c.toDataURL('image/png') + '" alt="" />';
+                                    }
+                                  }
+                                } catch (e) {}
+                              }
+                              // Dedicated namespace hydration for [data-spooky-night-frame] ONLY from spooky_night_sheet!
+                              if (item.key === 'spooky_night_sheet') {
+                                try {
+                                  for (var sn = 0; sn < 16; sn++) {
+                                    var snc = document.createElement('canvas');
+                                    snc.width = 96;
+                                    snc.height = 96;
+                                    var sng = snc.getContext('2d');
+                                    var snsx = (sn % 4) * 256;
+                                    var snsy = Math.floor(sn / 4) * 256;
+                                    sng.drawImage(exImg, snsx, snsy, 256, 256, 0, 0, 96, 96);
+                                    croppedSpookyNightDataUris[sn] = snc.toDataURL('image/png');
+                                  }
+                                  var snSlots = document.querySelectorAll('.mode-icon-slot[data-spooky-night-frame]');
+                                  for (var si = 0; si < snSlots.length; si++) {
+                                    var snIdx = parseInt(snSlots[si].getAttribute('data-spooky-night-frame'), 10);
+                                    if (!isNaN(snIdx) && croppedSpookyNightDataUris[snIdx]) {
+                                      snSlots[si].innerHTML = '<img src="' + croppedSpookyNightDataUris[snIdx] + '" alt="" />';
                                     }
                                   }
                                 } catch (e) {}
@@ -1011,6 +1159,8 @@
 
         scene.vroomy.setInteractive({ useHandCursor: true });
         scene.vroomy.on('pointerdown', function (pointer, lx, ly, event) {
+          // Let Dokkaebi Red Light receive direct taps on the car so tapping Vroomy drives it forward!
+          if (appState && appState.mode === 'dokkaebi_redlight') return;
           if (event && event.stopPropagation) event.stopPropagation();
           if (appState && appState.mode === 'art_carwash') {
             scene.playSquashStretch(scene.vroomy, 232, 232);
@@ -1093,9 +1243,9 @@
         if (typeof this.activeSpookyTick === 'function') {
           this.activeSpookyTick(time, delta);
         }
-        var isIdleBusy = Boolean(this.isFuelLaunching || this.isSmashingTower || this.isXyloAutoPlaying || this.isBoardingAnim || this.isEggModalOpen);
+        var isIdleBusy = Boolean(this.isFuelLaunching || this.isSmashingTower || this.isXyloAutoPlaying || this.isBoardingAnim);
         var isModalOpen = Boolean(appState && (appState.stickerBookOpen || appState.parentalReportOpen));
-        var isNewLogicMode = Boolean(appState && ['peekaboo_safari', 'kitchen_treats', 'car_assembly', 'picture_puzzle', 'color_sort', 'size_order', 'memory_cards', 'hangul_play', 'alphabet_play', 'number_play', 'good_habits', 'spooky_flashlight', 'dokkaebi_redlight', 'dokkaebi_magic'].indexOf(appState.mode) !== -1);
+        var isNewLogicMode = Boolean(appState && ['peekaboo_safari', 'kitchen_treats', 'car_assembly', 'picture_puzzle', 'color_sort', 'size_order', 'memory_cards', 'hangul_play', 'alphabet_play', 'number_play', 'good_habits', 'spooky_flashlight', 'dokkaebi_redlight', 'dokkaebi_magic', 'spooky_door_watch', 'spooky_cobweb_forest', 'spooky_skeleton_crypt'].indexOf(appState.mode) !== -1);
         if (isIdleBusy || isModalOpen || isNewLogicMode) {
           this.lastInputTime = time;
           if (this.guideHandVisible) {
@@ -1464,237 +1614,19 @@
             onComplete: function () { piece.destroy(); }
           });
         }
-        // Trigger Mystery Dokkaebi Egg Surprise ONLY inside Page-2 Spooky World modes!
-        // (Zero spooky contamination & ZERO nagging next-mode recommendations in Page-1 Playground!)
-        if (!this.isEggModalOpen && appState && isSpookyWorldMode(appState.mode)) {
-          this.roundClearsSinceEgg = (this.roundClearsSinceEgg || 0) + 1;
-          if (typeof this.updateEggProgressHud === 'function') {
-            this.updateEggProgressHud();
-          }
-          if (this.roundClearsSinceEgg >= 2 && typeof this.showMysteryEggReward === 'function') {
-            this.roundClearsSinceEgg = 0;
-            if (typeof this.updateEggProgressHud === 'function') this.updateEggProgressHud();
-            var eggScene = this;
-            this.time.delayedCall(1250, function () {
-              if (eggScene && !eggScene.isEggModalOpen && appState && isSpookyWorldMode(appState.mode)) {
-                eggScene.showMysteryEggReward();
-              }
-            });
-          }
-        }
-      },
-
-      // Persistent Top-Right Mini Mystery Egg Gauge (STRICTLY scoped to Page-2 Spooky World modes!)
-      updateEggProgressHud: function () {
-        var scene = this;
-        var Audio = getAudio();
-        var inSpookyWorld = Boolean(appState && isSpookyWorldMode(appState.mode));
-        if (!inSpookyWorld) {
-          if (scene.eggHudWrap && scene.eggHudWrap.active) {
-            scene.eggHudWrap.setVisible(false);
-          }
-          return;
-        }
-        if (!scene.textures || !scene.textures.exists('dokkaebi_egg_clean')) return;
-        if (!scene.eggHudWrap || !scene.eggHudWrap.active) {
-          var wrap = scene.add.container(896, 52).setDepth(118);
-          var bg = drawRoundedCard(scene, 0, 0, 102, 48, 22, 0x1e1b4b, 0.86, 0xa855f7, 2.5);
-          var icon = scene.add.image(-24, 0, 'dokkaebi_egg_clean').setDisplaySize(36, 36);
-          var txt = scene.add.text(20, 0, '0/2', {
-            fontFamily: FONT_STACK, fontSize: '16px', fontStyle: '900', color: '#FEF08A'
-          }).setOrigin(0.5);
-          var hit = scene.add.rectangle(0, 0, 102, 48, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-          wrap.add([bg, icon, txt, hit]);
-          hit.on('pointerdown', function (p, lx, ly, ev) {
-            if (ev && ev.stopPropagation) ev.stopPropagation();
-            if (Audio) Audio.playEggCrack(1);
-            scene.tweens.add({ targets: icon, angle: { from: -14, to: 14 }, duration: 85, yoyo: true, repeat: 2, onComplete: function () { icon.setAngle(0); } });
-          });
-          scene.eggHudWrap = wrap;
-          scene.eggHudIcon = icon;
-          scene.eggHudTxt = txt;
-        }
-        scene.eggHudWrap.setVisible(true);
-        var count = Math.min(2, scene.roundClearsSinceEgg || 0);
-        if (scene.eggHudTxt && scene.eggHudTxt.active) {
-          scene.eggHudTxt.setText(count + '/2');
-        }
-        if (count === 1 && scene.eggHudIcon && scene.eggHudIcon.active) {
-          scene.tweens.add({ targets: scene.eggHudIcon, scale: 1.24, duration: 180, yoyo: true, ease: 'Back.easeOut' });
-        }
-      },
-
-      // =========================================================================
-      // SPOOKY WORLD REWARD LOOP: MYSTERY DOKKAEBI EGG (Page-2 Spooky Modes Only!)
-      // =========================================================================
-      showMysteryEggReward: function () {
-        var scene = this;
-        var Audio = getAudio();
-        var Types = getTypes();
-        if (scene.isEggModalOpen) return;
-        scene.isEggModalOpen = true;
-
-        var overlay = scene.add.container(0, 0).setDepth(160);
-        scene.eggOverlayContainer = overlay;
-
-        var dim = scene.add.rectangle(480, 270, 960, 540, 0x090b22, 0.78).setInteractive();
-        var titleBg = drawRoundedCard(scene, 480, 74, 440, 58, 26, 0x312e81, 0.96, 0xfbbf24, 4);
-        var titleTxt = scene.add.text(480, 74, '미스터리 도깨비 알! 톡! 톡! 톡!', {
-          fontFamily: FONT_STACK,
-          fontSize: '23px',
-          fontStyle: '900',
-          color: '#FEF08A'
-        }).setOrigin(0.5);
-
-        // Giant Wobbling Mystery Dokkaebi Egg (HD AI Sprite!)
-        var eggGlow = scene.add.circle(480, 286, 118, 0x38bdf8, 0.24);
-        var eggSpr = scene.add.image(480, 286, 'dokkaebi_egg_clean').setDisplaySize(224, 224).setInteractive({ useHandCursor: true });
-        var tapMeterTxt = scene.add.text(480, 440, '0 / 3', {
-          fontFamily: FONT_STACK,
-          fontSize: '30px',
-          fontStyle: '900',
-          color: '#7DD3FC',
-          stroke: '#0F172A',
-          strokeThickness: 6
-        }).setOrigin(0.5);
-
-        overlay.add([dim, titleBg, titleTxt, eggGlow, eggSpr, tapMeterTxt]);
-
-        scene.tweens.add({
-          targets: eggSpr,
-          angle: { from: -7, to: 7 },
-          duration: 360,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut'
-        });
-        scene.tweens.add({
-          targets: eggGlow,
-          scale: { from: 0.92, to: 1.15 },
-          alpha: { from: 0.16, to: 0.36 },
-          duration: 620,
-          yoyo: true,
-          repeat: -1
-        });
-
-        if (Audio) {
-          Audio.playSpookyCreep();
-          Audio.speakByKey('spooky_egg');
-        }
-
-        var taps = 0;
-        var hatched = false;
-
-        function handleEggTap() {
-          if (hatched) return;
-          taps += 1;
-          tapMeterTxt.setText(taps + ' / 3');
-          if (Audio) Audio.playEggCrack(taps);
-          scene.spawnStarburst(480, 286, 10 + taps * 4);
-          scene.cameras.main.shake(120, 0.006 + taps * 0.002);
-          scene.tweens.add({
-            targets: eggSpr,
-            scaleX: 1.24,
-            scaleY: 0.82,
-            duration: 110,
-            yoyo: true,
-            ease: 'Back.easeOut'
-          });
-
-          if (taps >= 3) {
-            hatched = true;
-            eggSpr.disableInteractive();
-            if (Audio) {
-              Audio.playDokkaebiClub();
-              Audio.playFanfare();
-            }
-
-            // Prefer unlocking Spooky World stickers first!
-            var spookyStickers = STICKER_META.filter(function (sm) {
-              return sm.id.indexOf('dokkaebi') !== -1 || sm.id.indexOf('boo') !== -1 || sm.id.indexOf('shadow') !== -1;
-            });
-            var pool = spookyStickers.length > 0 ? spookyStickers : STICKER_META;
-            var chosenMeta = pool[Phaser.Math.Between(0, pool.length - 1)];
-            if (appState && Array.isArray(appState.unlockedStickers)) {
-              for (var si = 0; si < pool.length; si++) {
-                if (appState.unlockedStickers.indexOf(pool[si].id) === -1) {
-                  chosenMeta = pool[si];
-                  break;
-                }
+        // Silently unlock the next Spooky World sticker on round clear (no interrupting egg modal!)
+        if (appState && isSpookyWorldMode(appState.mode)) {
+          var Types = getTypes();
+          if (Types && Array.isArray(appState.unlockedStickers)) {
+            var spookyPool = STICKER_META.filter(function (sm) { return sm.category === 'spooky'; });
+            for (var si = 0; si < spookyPool.length; si++) {
+              if (appState.unlockedStickers.indexOf(spookyPool[si].id) === -1) {
+                dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: spookyPool[si].id }, { silent: true });
+                break;
               }
             }
-            if (Types) {
-              dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: chosenMeta.id }, { silent: true });
-            }
-
-            eggSpr.setVisible(false);
-            tapMeterTxt.setVisible(false);
-            titleTxt.setText('짜잔! ' + chosenMeta.nameKo + ' 획득!');
-            if (Audio) Audio.speakByKey(chosenMeta.voiceKey || 'spooky_treasure');
-
-            var rewardSpr = chosenMeta.singleKey && scene.textures.exists(chosenMeta.singleKey)
-              ? scene.add.image(480, 232, chosenMeta.singleKey).setDisplaySize(180, 180).setScale(0.1)
-              : scene.add.sprite(480, 232, 'cars_sheet', chosenMeta.frameIdx || 0).setDisplaySize(172, 172).setScale(0.1);
-            overlay.add(rewardSpr);
-            scene.tweens.add({
-              targets: rewardSpr,
-              scale: 1,
-              duration: 420,
-              ease: 'Back.easeOut'
-            });
-            scene.spawnStarburst(480, 232, 24);
-
-            // Clean Two-Button Choice: Keep Playing Current Spooky Mode OR Return to Page-2 Spooky Menu (NEVER pushes Town Drive!)
-            var keepWrap = scene.add.container(312, 424);
-            var keepBg = drawRoundedCard(scene, 0, 0, 272, 108, 28, 0x0ea5e9, 0.96, 0xffffff, 4);
-            var keepIcon = scene.add.image(-78, 0, 'dokkaebi_creep_clean').setDisplaySize(72, 72);
-            var keepLbl = scene.add.text(32, 0, '계속 놀기!', {
-              fontFamily: FONT_STACK, fontSize: '23px', fontStyle: '900', color: '#FFFFFF'
-            }).setOrigin(0.5);
-            var keepHit = scene.add.rectangle(0, 0, 272, 108, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-            keepWrap.add([keepBg, keepIcon, keepLbl, keepHit]);
-
-            var hubWrap = scene.add.container(648, 424);
-            var hubBg = drawRoundedCard(scene, 0, 0, 272, 108, 28, 0x7c3aed, 0.96, 0xfbbf24, 4);
-            var hubIcon = scene.add.image(-80, 0, 'dokkaebi_egg_clean').setDisplaySize(70, 70);
-            var hubLbl = scene.add.text(34, 0, '으스스 메뉴', {
-              fontFamily: FONT_STACK, fontSize: '22px', fontStyle: '900', color: '#FEF08A'
-            }).setOrigin(0.5);
-            var hubHit = scene.add.rectangle(0, 0, 272, 108, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-            hubWrap.add([hubBg, hubIcon, hubLbl, hubHit]);
-
-            overlay.add([keepWrap, hubWrap]);
-
-            function closeEggOverlay(returnToSpookyMenu) {
-              if (overlay && overlay.active) overlay.destroy();
-              scene.eggOverlayContainer = null;
-              scene.isEggModalOpen = false;
-              if (returnToSpookyMenu && typeof window !== 'undefined' && typeof window._openMainMenuPage === 'function') {
-                window._openMainMenuPage(1);
-              }
-            }
-
-            keepHit.on('pointerdown', function (p, lx, ly, ev) {
-              if (ev && ev.stopPropagation) ev.stopPropagation();
-              if (Audio) Audio.playPop();
-              closeEggOverlay(false);
-            });
-            hubHit.on('pointerdown', function (p, lx, ly, ev) {
-              if (ev && ev.stopPropagation) ev.stopPropagation();
-              if (Audio) Audio.playPop();
-              closeEggOverlay(true);
-            });
           }
         }
-
-        eggSpr.on('pointerdown', function (p, lx, ly, ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
-          handleEggTap();
-        });
-        dim.on('pointerdown', function (p, lx, ly, ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
-          if (!hatched) handleEggTap();
-        });
       },
 
       spawnInteractiveWorldSticker: function () {
@@ -1719,9 +1651,11 @@
         var holder = scene.add.container(sx, sy);
         holder._stickerId = item.id;
         var shadow = scene.add.ellipse(0, 34, 64, 16, 0x0f172a, 0.22);
-        var spr = item.singleKey
-          ? scene.add.image(0, 0, item.singleKey).setDisplaySize(84, 84)
-          : scene.add.sprite(0, 0, 'cars_sheet', item.frameIdx || 0).setDisplaySize(84, 84);
+        var spr = (typeof item.spookyNightFrame === 'number' && scene.textures.exists('spooky_night_sheet'))
+          ? scene.add.sprite(0, 0, 'spooky_night_sheet', item.spookyNightFrame).setDisplaySize(84, 84)
+          : (item.singleKey
+            ? scene.add.image(0, 0, item.singleKey).setDisplaySize(84, 84)
+            : scene.add.sprite(0, 0, 'cars_sheet', item.frameIdx || 0).setDisplaySize(84, 84));
 
         holder.add([shadow, spr]);
         holder.setSize(96, 96);
@@ -2124,14 +2058,6 @@
           scene.spookyCleanup = null;
         }
         scene.activeSpookyTick = null;
-        if (scene.eggOverlayContainer && scene.eggOverlayContainer.active) {
-          scene.eggOverlayContainer.destroy();
-          scene.eggOverlayContainer = null;
-          scene.isEggModalOpen = false;
-        }
-        if (typeof scene.updateEggProgressHud === 'function') {
-          scene.updateEggProgressHud();
-        }
         scene.tweens.killTweensOf(scene.vroomyContainer);
 
         var bgKey = MODE_BG_KEYS[modeId] || 'playworld_bg';
@@ -2215,6 +2141,15 @@
           } else if (modeId === 'dokkaebi_magic') {
             scene.vroomyContainer.setVisible(false);
             scene.buildDokkaebiMagicMode();
+          } else if (modeId === 'spooky_door_watch') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildSpookyDoorWatchMode();
+          } else if (modeId === 'spooky_cobweb_forest') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildSpookyCobwebForestMode();
+          } else if (modeId === 'spooky_skeleton_crypt') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildSpookySkeletonCryptMode();
           }
         }
 
@@ -4455,7 +4390,7 @@
 
       // =========================================================================
       // MODE 17: DOKKAEBI & BOO FLASHLIGHT HUNT (`spooky_flashlight`)
-      // Original Moonlit Hanok Courtyard + Layered Props + HD Toy Flashlight + Zero Fake Shapes!
+      // Original Moonlit Hanok Courtyard + Layered Props + 5-Stage Trophy + Animated Chest + Golden Flame Flash!
       // =========================================================================
       buildSpookyFlashlightMode: function () {
         var scene = this;
@@ -4468,6 +4403,7 @@
         scene.vroomy.setFlipX(true);
 
         var level = 1;
+        var trophiesEarned = 0;
         var lightX = 480;
         var lightY = 230;
         var lightRadius = 138;
@@ -4476,19 +4412,54 @@
         var totalToCatch = 0;
         var lastHeartbeatAt = 0;
         var roundTransitioning = false;
+        var flashActiveUntil = 0;
+        var goldenFlameObj = null;
+        var goldenFlameSpawnedThisRound = false;
+        var cleanedUp = false;
+        var trackedTimers = [];
+        function scheduleSafe(ms, fn) {
+          var ev = scene.time.delayedCall(ms, function () {
+            if (cleanedUp) return;
+            fn();
+          });
+          trackedTimers.push(ev);
+          return ev;
+        }
 
         // Authentic Moonlit Courtyard Cover Props (spooky_props_sheet: hollow tree, jangdok, treasure chest)
         var coverSpots = [
-          { x: 154, y: 318, frame: 3, size: 126 },
-          { x: 480, y: 186, frame: 0, size: 104 },
-          { x: 806, y: 318, frame: 1, size: 122 }
+          { x: 154, y: 318, frame: 3, size: 126, cooldownUntil: 0, spr: null },
+          { x: 480, y: 186, frame: 0, size: 104, cooldownUntil: 0, spr: null },
+          { x: 806, y: 318, frame: 1, size: 122, cooldownUntil: 0, spr: null }
         ];
         if (scene.textures.exists('spooky_props_sheet')) {
           coverSpots.forEach(function (cs) {
             var propSpr = scene.add.sprite(cs.x, cs.y, 'spooky_props_sheet', cs.frame)
               .setDisplaySize(cs.size, cs.size)
               .setDepth(38);
+            cs.spr = propSpr;
             scene.modeContainer.add(propSpr);
+          });
+        }
+
+        // Alive Treasure Chest in Bottom-Left (Receives flying gold coins -> Pops open on round clear!)
+        var chestHomeX = 112;
+        var chestHomeY = 452;
+        var chestClosedTex = scene.textures.exists('spooky_props_sheet') ? 'spooky_props_sheet' : null;
+        var chestSpr = chestClosedTex
+          ? scene.add.sprite(chestHomeX, chestHomeY, 'spooky_props_sheet', 1).setDisplaySize(108, 108).setDepth(58)
+          : null;
+        var chestBaseScaleX = chestSpr ? chestSpr.scaleX : 1;
+        var chestBaseScaleY = chestSpr ? chestSpr.scaleY : 1;
+        if (chestSpr) {
+          scene.foregroundFxContainer.add(chestSpr);
+          chestSpr.setInteractive({ useHandCursor: true });
+          chestSpr.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            if (Audio) Audio.playPop();
+            scene.tweens.killTweensOf(chestSpr);
+            chestSpr.setScale(chestBaseScaleX, chestBaseScaleY);
+            scene.tweens.add({ targets: chestSpr, scaleX: chestBaseScaleX * 1.15, scaleY: chestBaseScaleY * 0.88, duration: 110, yoyo: true, ease: 'Back.easeOut' });
           });
         }
 
@@ -4500,27 +4471,57 @@
         var maskCtx = maskCanvasTex.getContext();
 
         var darkOverlay = scene.add.image(480, 270, maskTexKey).setDepth(52);
-        var beamHalo = scene.add.circle(lightX, lightY, lightRadius - 8, 0xfef08a, 0.08)
-          .setStrokeStyle(3.5, 0xfef08a, 0.6)
-          .setDepth(54);
+        var beamHaloTexKey = 'spooky_beam_halo_tex';
+        if (!scene.textures.exists(beamHaloTexKey)) {
+          var hTex = scene.textures.createCanvas(beamHaloTexKey, 300, 300);
+          var hCtx = hTex.getContext();
+          var hGrad = hCtx.createRadialGradient(150, 150, 96, 150, 150, 146);
+          hGrad.addColorStop(0, 'rgba(254, 240, 138, 0.05)');
+          hGrad.addColorStop(0.75, 'rgba(254, 240, 138, 0.30)');
+          hGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          hCtx.fillStyle = hGrad;
+          hCtx.fillRect(0, 0, 300, 300);
+          hTex.refresh();
+        }
+        var beamHalo = scene.add.image(lightX, lightY, beamHaloTexKey).setDepth(54);
         var flashlightSpr = scene.textures.exists('spooky_props_sheet')
           ? scene.add.sprite(lightX + 76, lightY + 76, 'spooky_props_sheet', 7).setDisplaySize(76, 76).setDepth(66).setAlpha(0.92)
           : null;
         scene.foregroundFxContainer.add(flashlightSpr ? [darkOverlay, beamHalo, flashlightSpr] : [darkOverlay, beamHalo]);
 
-        // Zero-Text Visual Progress HUD (Level Pill + Glowing Flame/Coin Slots)
-        var hudBg = drawRoundedCard(scene, 480, 50, 340, 50, 24, 0x1e1b4b, 0.92, 0xfacc15, 3).setDepth(75);
-        var lvTxt = scene.add.text(352, 50, 'Lv.1', {
-          fontFamily: FONT_STACK, fontSize: '20px', fontStyle: '900', color: '#FEF08A'
-        }).setOrigin(0.5).setDepth(76);
-        var hudSlotsContainer = scene.add.container(500, 50).setDepth(76);
+        // 5-Stage Moonlight Trophy Progress Bar (Top-Left) + Current Round Progress Pill (Top-Center)
+        var trophyBarBg = drawRoundedCard(scene, 148, 50, 248, 48, 22, 0x1e1b4b, 0.92, 0xa855f7, 3).setDepth(75);
+        var trophyIcons = [];
+        for (var ti = 0; ti < 5; ti++) {
+          var tSpr = scene.textures.exists('cars_sheet')
+            ? scene.add.sprite(68 + ti * 40, 50, 'cars_sheet', 7).setDisplaySize(32, 32).setAlpha(0.24).setDepth(76)
+            : scene.add.image(68 + ti * 40, 50, 'dokkaebi_flame_clean').setDisplaySize(30, 30).setAlpha(0.24).setDepth(76);
+          trophyIcons.push(tSpr);
+          scene.foregroundFxContainer.add(tSpr);
+        }
+        scene.foregroundFxContainer.add(trophyBarBg);
+
+        var hudBg = drawRoundedCard(scene, 554, 50, 464, 50, 24, 0x1e1b4b, 0.92, 0xfacc15, 3).setDepth(75);
+        var lvTxt = scene.add.text(344, 50, 'Lv.1 달빛 한옥 마당', {
+          fontFamily: FONT_STACK, fontSize: '17px', fontStyle: '900', color: '#FEF08A'
+        }).setOrigin(0, 0.5).setDepth(76);
+        var hudSlotsContainer = scene.add.container(668, 50).setDepth(76);
         scene.foregroundFxContainer.add([hudBg, lvTxt, hudSlotsContainer]);
+
+        var STAGES = [
+          { bgKey: 'bg_dokkaebi_yard', nameKo: '달빛 한옥 마당', props: [3, 0, 1] },
+          { bgKey: 'bg_dokkaebi_road', nameKo: '청사초롱 돌담길', props: [0, 5, 1] },
+          { bgKey: 'bg_dokkaebi_house', nameKo: '으스스 한옥 방', props: [0, 2, 4] },
+          { bgKey: 'bg_spooky_forest', nameKo: '안개 낀 밤숲', props: [3, 0, 3] },
+          { bgKey: 'bg_spooky_attic', nameKo: '한밤중 다락방', props: [1, 4, 1] },
+          { bgKey: 'bg_spooky_crypt', nameKo: '고대 돌 지하실', props: [0, 1, 0] }
+        ];
 
         var hudIcons = [];
         function rebuildHudSlots(total) {
           hudSlotsContainer.removeAll(true);
           hudIcons = [];
-          var gap = 42;
+          var gap = 38;
           var startX = -((total - 1) * gap) / 2;
           for (var hi = 0; hi < total; hi++) {
             var ic = scene.add.image(startX + hi * gap, 0, 'dokkaebi_flame_clean')
@@ -4531,8 +4532,23 @@
           }
         }
 
+        function updateTrophyBar() {
+          for (var ti = 0; ti < 5; ti++) {
+            var earned = ti < trophiesEarned;
+            trophyIcons[ti].setAlpha(earned ? 1 : 0.24);
+            if (earned) {
+              trophyIcons[ti].setDisplaySize(36, 36);
+            } else {
+              trophyIcons[ti].setDisplaySize(30, 30);
+            }
+          }
+        }
+
         function redrawDarkMask() {
           if (!maskCtx) return;
+          var isFlashOn = scene.time.now < flashActiveUntil;
+          darkOverlay.setAlpha(isFlashOn ? 0.14 : 1);
+          beamHalo.setVisible(!isFlashOn);
           maskCtx.globalCompositeOperation = 'source-over';
           maskCtx.clearRect(0, 0, 960, 540);
           maskCtx.fillStyle = 'rgba(7, 10, 30, 0.80)';
@@ -4549,13 +4565,21 @@
           maskCtx.arc(lightX, lightY, lightRadius, 0, Math.PI * 2);
           maskCtx.fill();
 
-          // Warm stone-lantern night-light aura around Lupa/Vroomy/Mossi in center bottom
+          // Warm night-light aura around Lupa/Vroomy/Mossi + Treasure Chest
           var heroGrad = maskCtx.createRadialGradient(480, 444, 30, 480, 444, 134);
           heroGrad.addColorStop(0, 'rgba(0,0,0,0.86)');
           heroGrad.addColorStop(1, 'rgba(0,0,0,0)');
           maskCtx.fillStyle = heroGrad;
           maskCtx.beginPath();
           maskCtx.arc(480, 444, 134, 0, Math.PI * 2);
+          maskCtx.fill();
+
+          var chestGrad = maskCtx.createRadialGradient(chestHomeX, chestHomeY, 18, chestHomeX, chestHomeY, 92);
+          chestGrad.addColorStop(0, 'rgba(0,0,0,0.78)');
+          chestGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          maskCtx.fillStyle = chestGrad;
+          maskCtx.beginPath();
+          maskCtx.arc(chestHomeX, chestHomeY, 92, 0, Math.PI * 2);
           maskCtx.fill();
 
           maskCanvasTex.refresh();
@@ -4567,6 +4591,81 @@
             var ang = Phaser.Math.Angle.Between(fx, fy, lightX, lightY);
             flashlightSpr.setRotation(ang + Math.PI * 0.25);
           }
+        }
+
+        function spawnGoldenSunFlashFlame() {
+          if (goldenFlameObj || goldenFlameSpawnedThisRound || roundTransitioning) return;
+          goldenFlameSpawnedThisRound = true;
+          var startLeft = Phaser.Math.Between(0, 1) === 0;
+          var startX = startLeft ? 60 : 900;
+          var endX = startLeft ? 900 : 60;
+          var fy = Phaser.Math.Between(126, 286);
+
+          var gSpr = scene.add.image(startX, fy, 'dokkaebi_flame_clean')
+            .setDisplaySize(66, 66)
+            .setTint(0xfde047)
+            .setDepth(63);
+          scene.foregroundFxContainer.add(gSpr);
+          goldenFlameObj = { spr: gSpr, active: true };
+
+          var hit = scene.add.circle(0, 0, 48, 0xffffff, 0.001).setInteractive({ useHandCursor: true }).setDepth(64);
+          scene.foregroundFxContainer.add(hit);
+          goldenFlameObj.hit = hit;
+
+          function triggerSunFlash() {
+            if (!goldenFlameObj || !goldenFlameObj.active) return;
+            goldenFlameObj.active = false;
+            flashActiveUntil = scene.time.now + 1500;
+            redrawDarkMask();
+            if (Audio) {
+              Audio.playLightningStrike();
+              Audio.playFanfare();
+              Audio.speakBilingual('Golden Flash!', '번쩍! 황금 도깨비불 섬광! 모두 들켰다!');
+            }
+            if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
+            showBilingualToast('SUN FLASH!!', '달빛 섬광! 숨은 도깨비가 모두 보여요!');
+            scene.cameras.main.flash(260, 254, 240, 138);
+            scene.spawnStarburst(gSpr.x, gSpr.y, 20);
+            if (gSpr && gSpr.active) gSpr.destroy();
+            if (hit && hit.active) hit.destroy();
+            goldenFlameObj = null;
+
+            // Reveal every hidden creature with surprised shy pose!
+            for (var ci = 0; ci < creatures.length; ci++) {
+              var cr = creatures[ci];
+              if (!cr.caught && cr.spr && cr.spr.active && scene.textures.exists(cr.shyKey)) {
+                cr.spr.setTexture(cr.shyKey).setDisplaySize(cr.size, cr.size);
+              }
+            }
+            scheduleSafe(1520, function () {
+              if (appState && appState.mode === 'spooky_flashlight') redrawDarkMask();
+            });
+          }
+
+          hit.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            triggerSunFlash();
+          });
+          goldenFlameObj.trigger = triggerSunFlash;
+
+          scene.tweens.add({
+            targets: gSpr,
+            x: endX,
+            y: fy + Math.sin(fy) * 28,
+            duration: 6200,
+            ease: 'Sine.easeInOut',
+            onUpdate: function () {
+              if (hit && hit.active) hit.setPosition(gSpr.x, gSpr.y);
+            },
+            onComplete: function () {
+              if (goldenFlameObj && goldenFlameObj.active) {
+                goldenFlameObj.active = false;
+                if (gSpr && gSpr.active) gSpr.destroy();
+                if (hit && hit.active) hit.destroy();
+                goldenFlameObj = null;
+              }
+            }
+          });
         }
 
         function randomOuterSpot() {
@@ -4590,7 +4689,6 @@
           wrap.add([chargeGfx, spr]);
           scene.modeContainer.add(wrap);
 
-          // Real HD Spirit Flame Wisp hovering over unlit creature in the dark (Zero add.ellipse fake eyes!)
           var wispTint = kind === 'ender' ? 0xe879f9 : (kind === 'king' ? 0xfbbf24 : 0x7dd3fc);
           var wispSpr = scene.add.image(pos.x, pos.y - 26, 'dokkaebi_flame_clean')
             .setDisplaySize(44, 44)
@@ -4645,7 +4743,6 @@
           c.wispSpr.setVisible(false);
           c.chargeGfx.clear();
 
-          // Light up the visual HUD slot with a shiny golden coin pouch!
           var slotIcon = hudIcons[caughtCount - 1];
           if (slotIcon && slotIcon.active) {
             if (scene.textures.exists('spooky_props_sheet')) {
@@ -4653,7 +4750,10 @@
             } else {
               slotIcon.setAlpha(1);
             }
-            scene.tweens.add({ targets: slotIcon, scale: 1.32, duration: 180, yoyo: true, ease: 'Back.easeOut' });
+            var slotBsX = slotIcon.scaleX;
+            var slotBsY = slotIcon.scaleY;
+            scene.tweens.killTweensOf(slotIcon);
+            scene.tweens.add({ targets: slotIcon, scaleX: slotBsX * 1.32, scaleY: slotBsY * 1.32, duration: 180, yoyo: true, ease: 'Back.easeOut' });
           }
 
           if (Audio) {
@@ -4667,20 +4767,40 @@
           }
           if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
 
-          // Burst of golden Yeopjeon coin pouch + cyan Dokkaebi flames!
+          // Golden coin pouch arcs right into the animated treasure chest!
           scene.spawnStarburst(c.wrap.x, c.wrap.y, 16);
           var rewardPop = scene.textures.exists('spooky_props_sheet')
             ? scene.add.sprite(c.wrap.x, c.wrap.y, 'spooky_props_sheet', 15).setDisplaySize(64, 64).setDepth(64)
             : scene.add.image(c.wrap.x, c.wrap.y, 'dokkaebi_flame_clean').setDisplaySize(64, 64).setDepth(64);
+          var rewardBsX = rewardPop.scaleX;
+          var rewardBsY = rewardPop.scaleY;
           scene.foregroundFxContainer.add(rewardPop);
           scene.tweens.add({
             targets: rewardPop,
-            y: c.wrap.y - 84,
-            scale: 1.35,
-            alpha: 0,
-            duration: 680,
-            ease: 'Cubic.easeOut',
-            onComplete: function () { rewardPop.destroy(); }
+            x: chestHomeX,
+            y: chestHomeY - 12,
+            scaleX: rewardBsX * 0.72,
+            scaleY: rewardBsY * 0.72,
+            duration: 520,
+            ease: 'Cubic.easeIn',
+            onComplete: function () {
+              rewardPop.destroy();
+              if (chestSpr && chestSpr.active) {
+                if (Audio) Audio.playPop();
+                scene.tweens.killTweensOf(chestSpr);
+                chestSpr.setScale(chestBaseScaleX, chestBaseScaleY);
+                scene.tweens.add({
+                  targets: chestSpr,
+                  scaleX: chestBaseScaleX * 1.24,
+                  scaleY: chestBaseScaleY * 0.80,
+                  angle: { from: -8, to: 8 },
+                  duration: 130,
+                  yoyo: true,
+                  ease: 'Back.easeOut',
+                  onComplete: function () { if (chestSpr && chestSpr.active) chestSpr.setAngle(0); }
+                });
+              }
+            }
           });
 
           scene.tweens.add({
@@ -4698,11 +4818,62 @@
 
           if (caughtCount >= totalToCatch && !roundTransitioning) {
             roundTransitioning = true;
-            if (Audio) Audio.playFanfare();
+            trophiesEarned = Math.min(5, trophiesEarned + 1);
+            updateTrophyBar();
+
+            // Pop the Treasure Chest wide open into the candy-filled spooky_night_sheet frame 15!
+            if (chestSpr && chestSpr.active) {
+              if (scene.textures.exists('spooky_night_sheet')) {
+                chestSpr.setTexture('spooky_night_sheet', 15).setDisplaySize(124, 124);
+                chestBaseScaleX = chestSpr.scaleX;
+                chestBaseScaleY = chestSpr.scaleY;
+              }
+              if (Audio) Audio.playChestOpen();
+              scene.spawnStarburst(chestHomeX, chestHomeY - 30, 22);
+              scene.tweens.killTweensOf(chestSpr);
+              chestSpr.setScale(chestBaseScaleX, chestBaseScaleY);
+              scene.tweens.add({
+                targets: chestSpr,
+                y: chestHomeY - 26,
+                scaleX: chestBaseScaleX * 1.25,
+                scaleY: chestBaseScaleY * 1.25,
+                duration: 260,
+                yoyo: true,
+                ease: 'Back.easeOut'
+              });
+            }
+
+            if (trophiesEarned >= 5) {
+              if (Audio) {
+                Audio.playFanfare();
+                Audio.speakBilingual('Royal Trophy Victory!', '대단해! 5단계 달빛 트로피 완성! 최고야!');
+              }
+              showBilingualToast('TROPHY CLEAR!!', '5단계 달빛 황금 트로피 완성! 대성공!');
+              if (scene.textures.exists('cars_sheet')) {
+                var crownPop = scene.add.sprite(480, 238, 'cars_sheet', 7).setDisplaySize(188, 188).setDepth(74);
+                var crownBsX = crownPop.scaleX;
+                var crownBsY = crownPop.scaleY;
+                crownPop.setScale(crownBsX * 0.1, crownBsY * 0.1);
+                scene.foregroundFxContainer.add(crownPop);
+                scene.tweens.add({
+                  targets: crownPop,
+                  scaleX: crownBsX * 1.08,
+                  scaleY: crownBsY * 1.08,
+                  duration: 460,
+                  ease: 'Back.easeOut',
+                  onComplete: function () {
+                    scene.tweens.add({ targets: crownPop, alpha: 0, y: 170, duration: 700, delay: 900, onComplete: function () { crownPop.destroy(); } });
+                  }
+                });
+              }
+              trophiesEarned = 0;
+            } else {
+              if (Audio) Audio.playFanfare();
+              showBilingualToast('GREAT JOB!', '우와! 보물상자 팡! 다음 달빛 단계 출발!');
+            }
             scene.spawnConfettiShower();
-            showBilingualToast('GREAT JOB!', '우와! 달빛 마당 도깨비를 모두 찾았어요!');
             level += 1;
-            scene.time.delayedCall(2100, function () {
+            scheduleSafe(2200, function () {
               if (appState && appState.mode === 'spooky_flashlight') {
                 startFlashlightRound();
               }
@@ -4786,6 +4957,33 @@
           creatures = [];
           caughtCount = 0;
           roundTransitioning = false;
+          goldenFlameSpawnedThisRound = false;
+          flashActiveUntil = 0;
+          if (goldenFlameObj) {
+            if (goldenFlameObj.spr && goldenFlameObj.spr.active) goldenFlameObj.spr.destroy();
+            if (goldenFlameObj.hit && goldenFlameObj.hit.active) goldenFlameObj.hit.destroy();
+            goldenFlameObj = null;
+          }
+          if (chestSpr && chestSpr.active && scene.textures.exists('spooky_props_sheet')) {
+            chestSpr.setTexture('spooky_props_sheet', 1).setDisplaySize(108, 108).setPosition(chestHomeX, chestHomeY);
+            chestBaseScaleX = chestSpr.scaleX;
+            chestBaseScaleY = chestSpr.scaleY;
+          }
+
+          var st = STAGES[(level - 1) % STAGES.length];
+          if (scene.bgImage && scene.textures.exists(st.bgKey)) {
+            scene.bgImage.setTexture(st.bgKey).setDisplaySize(960, 540);
+          }
+          if (scene.textures.exists('spooky_props_sheet')) {
+            coverSpots.forEach(function (cs, ci) {
+              var nextFrame = st.props[ci % st.props.length];
+              cs.frame = nextFrame;
+              cs.cooldownUntil = 0;
+              if (cs.spr && cs.spr.active) {
+                cs.spr.setTexture('spooky_props_sheet', nextFrame).setDisplaySize(cs.size, cs.size);
+              }
+            });
+          }
 
           var roster = ['dokkaebi', 'boo', 'dokkaebi'];
           if (level === 2) roster = ['dokkaebi', 'boo', 'ender', 'dokkaebi'];
@@ -4793,19 +4991,31 @@
           else if (level >= 4) roster = ['dokkaebi', 'boo', 'ender', 'ender', 'king'];
 
           totalToCatch = roster.length;
-          lvTxt.setText('Lv.' + level);
+          lvTxt.setText('Lv.' + level + ' ' + st.nameKo);
           rebuildHudSlots(totalToCatch);
+          updateTrophyBar();
           roster.forEach(function (k) { spawnSpookyCreature(k); });
           redrawDarkMask();
-          if (Audio) {
+          scheduleSafe(2800, function () {
+            if (appState && appState.mode === 'spooky_flashlight' && !roundTransitioning) {
+              spawnGoldenSunFlashFlame();
+            }
+          });
+          if (level >= 2) {
+            scene.cameras.main.flash(220, 254, 240, 138);
+            showBilingualToast('NEW PLACE!', '다음 장소 이동! ' + st.nameKo + '!');
+            if (Audio) {
+              Audio.playSpookyCreep();
+              Audio.speakBilingual('New Place!', '다음 장소로 출발! 여기는 ' + st.nameKo + '!');
+            }
+          } else if (Audio) {
             Audio.playSpookyCreep();
-            Audio.speakBilingual('Find the Dokkaebi!', '손전등으로 달빛 마당 도깨비를 비춰봐!');
+            Audio.speakBilingual('Find the Dokkaebi!', '손전등으로 ' + st.nameKo + ' 도깨비를 비춰봐!');
           }
         }
 
         var onMove = function (pointer) {
           if (appState && appState.mode !== 'spooky_flashlight') return;
-          if (scene.isEggModalOpen) return;
           lightX = Phaser.Math.Clamp(pointer.x, 36, 924);
           lightY = Phaser.Math.Clamp(pointer.y, 50, 506);
           redrawDarkMask();
@@ -4817,9 +5027,56 @@
         scene.input.on('pointerdown', onDown);
 
         scene.activeSpookyTick = function (time, delta) {
-          if (scene.isEggModalOpen || roundTransitioning) return;
+          if (roundTransitioning) return;
           var dt = Math.min(0.05, (delta || 16) / 1000);
           var closestUnlit = 999;
+
+          // Hidden surprise when shining flashlight on courtyard cover props!
+          for (var pi = 0; pi < coverSpots.length; pi++) {
+            var cs = coverSpots[pi];
+            if (cs.spr && cs.spr.active && time > cs.cooldownUntil) {
+              var dProp = Phaser.Math.Distance.Between(cs.x, cs.y, lightX, lightY);
+              if (dProp <= lightRadius * 0.72) {
+                cs.cooldownUntil = time + 6500;
+                if (Audio) Audio.playPop();
+                scene.tweens.add({
+                  targets: cs.spr,
+                  angle: { from: -9, to: 9 },
+                  duration: 90,
+                  yoyo: true,
+                  repeat: 2,
+                  onComplete: function () { if (cs.spr && cs.spr.active) cs.spr.setAngle(0); }
+                });
+                var bonusFlame = scene.add.image(cs.x, cs.y - 38, 'dokkaebi_flame_clean')
+                  .setDisplaySize(44, 44)
+                  .setTint(0xfde047)
+                  .setDepth(60);
+                var bonusBsX = bonusFlame.scaleX;
+                var bonusBsY = bonusFlame.scaleY;
+                scene.foregroundFxContainer.add(bonusFlame);
+                scene.spawnStarburst(cs.x, cs.y - 24, 8);
+                scene.tweens.add({
+                  targets: bonusFlame,
+                  y: cs.y - 110,
+                  alpha: 0,
+                  scaleX: bonusBsX * 1.3,
+                  scaleY: bonusBsY * 1.3,
+                  duration: 720,
+                  onComplete: function () { bonusFlame.destroy(); }
+                });
+              }
+            }
+          }
+
+          // Shining flashlight directly on the flying golden flame triggers Sun-Flash!
+          if (goldenFlameObj && goldenFlameObj.active && goldenFlameObj.spr && goldenFlameObj.spr.active) {
+            var dGold = Phaser.Math.Distance.Between(goldenFlameObj.spr.x, goldenFlameObj.spr.y, lightX, lightY);
+            if (dGold <= lightRadius * 0.85) {
+              goldenFlameObj.trigger();
+            }
+          }
+
+          var isFlashOn = time < flashActiveUntil;
 
           for (var i = 0; i < creatures.length; i++) {
             var c = creatures[i];
@@ -4829,7 +5086,7 @@
             var litNow = distLight <= lightRadius + 16;
             c.isLit = litNow;
             c.wispSpr.setPosition(c.wrap.x, c.wrap.y - 26 + Math.sin(time * 0.007 + c.bobPhase) * 6);
-            c.wispSpr.setVisible(!litNow);
+            c.wispSpr.setVisible(!litNow && !isFlashOn);
 
             if (litNow) {
               if (c.kind === 'ender') {
@@ -4865,7 +5122,7 @@
               c.litMs = Math.max(0, c.litMs - delta * 0.4);
               c.chargeGfx.clear();
               c.wrap.setAngle(0);
-              if ((c.kind === 'dokkaebi' || c.kind === 'boo') && c.spr.texture.key !== c.creepKey) {
+              if (!isFlashOn && (c.kind === 'dokkaebi' || c.kind === 'boo') && c.spr.texture.key !== c.creepKey) {
                 c.spr.setTexture(c.creepKey).setDisplaySize(c.size, c.size);
               }
 
@@ -4896,6 +5153,9 @@
         };
 
         scene.spookyCleanup = function () {
+          cleanedUp = true;
+          trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
+          trackedTimers = [];
           scene.input.off('pointermove', onMove);
           scene.input.off('pointerdown', onDown);
           scene.activeSpookyTick = null;
@@ -4906,7 +5166,7 @@
 
       // =========================================================================
       // MODE 18: DOKKAEBI RED LIGHT GREEN LIGHT (`dokkaebi_redlight`)
-      // Original Hanok Stone Path + Back-Facing Seekers + Cheongsachorong Signals!
+      // Full Rebuild: CanvasTexture Searchlight Sweep + Variable Speed + Interactive "땡!!" Tag!
       // =========================================================================
       buildDokkaebiRedLightMode: function () {
         var scene = this;
@@ -4915,185 +5175,281 @@
 
         var START_X = 122;
         var GOAL_X = 682;
-        var ROAD_Y = 444;
+        var ROAD_Y = 442;
 
-        scene.setCharacterAnchors(88, 352, 168, 352);
+        scene.setCharacterAnchors(84, 344, 152, 344);
         scene.vroomyContainer.setPosition(START_X, ROAD_Y).setVisible(true);
-        scene.syncVroomyVariantSprite(130);
+        scene.syncVroomyVariantSprite(128);
         scene.vroomy.setFlipX(true);
 
         var SEEKERS = [
-          {
-            name: '청도깨비',
-            backKey: 'dokkaebi_back_clean',
-            lookKey: 'dokkaebi_creep_clean',
-            size: 160,
-            beatMs: 540,
-            warnMs: 760,
-            redMs: 1650,
-            isEnder: false
-          },
-          {
-            name: '부끄유령',
-            backKey: 'boo_ghost_back_clean',
-            lookKey: 'boo_ghost_creep_clean',
-            size: 154,
-            beatMs: 460,
-            warnMs: 680,
-            redMs: 1800,
-            isEnder: false
-          },
-          {
-            name: '보라눈 그림자',
-            backKey: 'shadow_ender_clean',
-            lookKey: 'shadow_ender_clean',
-            size: 164,
-            beatMs: 430,
-            warnMs: 650,
-            redMs: 1950,
-            isEnder: true
-          },
-          {
-            name: '대왕 적도깨비',
-            backKey: 'dokkaebi_king_back_clean',
-            lookKey: 'dokkaebi_king_clean',
-            size: 174,
-            beatMs: 390,
-            warnMs: 620,
-            redMs: 2050,
-            isEnder: false
-          }
+          { name: '청도깨비', backKey: 'dokkaebi_back_clean', lookKey: 'dokkaebi_creep_clean', size: 162, beatMs: 580, warnMs: 920, redMs: 1750, isEnder: false },
+          { name: '부끄유령', backKey: 'boo_ghost_back_clean', lookKey: 'boo_ghost_creep_clean', size: 158, beatMs: 500, warnMs: 820, redMs: 1850, isEnder: false },
+          { name: '보라눈 그림자', backKey: 'shadow_ender_back_clean', lookKey: 'shadow_ender_clean', size: 166, beatMs: 450, warnMs: 780, redMs: 1980, isEnder: true },
+          { name: '대왕 적도깨비', backKey: 'dokkaebi_king_back_clean', lookKey: 'dokkaebi_king_clean', size: 178, beatMs: 410, warnMs: 740, redMs: 2100, isEnder: false }
         ];
 
         var level = 1;
         var vroomyX = START_X;
+        var dashBoostVel = 0;
         var isHolding = false;
-        var tapMoveUntil = 0;
-        var phase = 'green';
+        var tapDashUntil = 0;
+        var hasEverMoved = false;
+        var phase = 'green'; // 'green' | 'warn' | 'red' | 'caught' | 'tag_ready' | 'win'
         var phaseEnteredAt = scene.time.now;
         var chantStep = 0;
-        var nextBeatAt = scene.time.now + 500;
-        var currentBeatMs = 540;
+        var nextBeatAt = scene.time.now + 400;
+        var currentBeatMs = 580;
         var caughtDuringRed = false;
         var lastHbAt = 0;
+        var lastStepSfxAt = 0;
         var enderWarpedThisRed = false;
+        var cleanedUp = false;
+        var trackedTimers = [];
+        function scheduleSafe(ms, fn) {
+          var ev = scene.time.delayedCall(ms, function () {
+            if (cleanedUp) return;
+            fn();
+          });
+          trackedTimers.push(ev);
+          return ev;
+        }
 
-        // Authentic Hanok Tiled Gate + Overflowing Gold Yeopjeon Pouch on Right (Zero finish_arch_clean!)
+        // Hanok Gate + Gold Pouch
         var hanokGate = scene.textures.exists('spooky_props_sheet')
-          ? scene.add.sprite(GOAL_X + 36, ROAD_Y - 58, 'spooky_props_sheet', 5).setDisplaySize(166, 166).setDepth(26)
+          ? scene.add.sprite(GOAL_X + 44, ROAD_Y - 62, 'spooky_props_sheet', 5).setDisplaySize(172, 172).setDepth(26)
           : null;
         var goldPouch = scene.textures.exists('spooky_props_sheet')
-          ? scene.add.sprite(GOAL_X + 36, ROAD_Y + 6, 'spooky_props_sheet', 15).setDisplaySize(76, 76).setDepth(32)
+          ? scene.add.sprite(GOAL_X + 44, ROAD_Y + 4, 'spooky_props_sheet', 15).setDisplaySize(76, 76).setDepth(32)
           : null;
+        var goldBaseScale = goldPouch ? goldPouch.scaleX : 1;
         if (hanokGate) scene.modeContainer.add(hanokGate);
         if (goldPouch) scene.modeContainer.add(goldPouch);
 
-        // Seeker Dokkaebi / Ghost standing at the Hanok Gate
+        // Glowing stepping-stone trail dots on road showing clear forward direction toward the gate!
+        var trailDots = [];
+        for (var td = 0; td < 8; td++) {
+          var tdx = START_X + 68 + td * 68;
+          var dot = scene.add.circle(tdx, ROAD_Y + 26, 9, 0x4ade80, 0.72).setStrokeStyle(2.5, 0xffffff, 0.9).setDepth(25);
+          scene.modeContainer.add(dot);
+          trailDots.push({ dot: dot, x: tdx });
+        }
+
+        // Dark suspense vignette overlay on warn/red phases
+        var suspenseTint = scene.add.rectangle(480, 270, 960, 540, 0x09051a, 0).setDepth(28);
+        scene.modeContainer.add(suspenseTint);
+
+        // CanvasTexture Red/Purple Spotlight Vision Cone (ZERO fillTriangle!)
+        var coneTexKey = 'redlight_scan_cone_tex';
+        if (!scene.textures.exists(coneTexKey)) {
+          var cTex = scene.textures.createCanvas(coneTexKey, 760, 320);
+          var cCtx = cTex.getContext();
+          var cGrad = cCtx.createLinearGradient(760, 160, 20, 160);
+          cGrad.addColorStop(0, 'rgba(239, 68, 68, 0.72)');
+          cGrad.addColorStop(0.55, 'rgba(168, 85, 247, 0.36)');
+          cGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          cCtx.fillStyle = cGrad;
+          cCtx.beginPath();
+          cCtx.moveTo(760, 152);
+          cCtx.lineTo(0, 18);
+          cCtx.lineTo(0, 302);
+          cCtx.closePath();
+          cCtx.fill();
+          cTex.refresh();
+        }
+        var scanConeSpr = scene.add.image(465, 394, coneTexKey).setDepth(31).setAlpha(0);
+        scene.modeContainer.add(scanConeSpr);
+
         var seekerHomeX = 838;
         var seekerHomeY = 390;
-        var seekerAura = scene.add.circle(seekerHomeX, seekerHomeY, 86, 0x22c55e, 0.2).setDepth(30);
         var seekerSpr = scene.add.image(seekerHomeX, seekerHomeY, SEEKERS[0].backKey)
           .setDisplaySize(SEEKERS[0].size, SEEKERS[0].size)
           .setDepth(42);
+        var seekerBaseScaleX = seekerSpr.scaleX;
+        var seekerBaseScaleY = seekerSpr.scaleY;
         var redBorderGfx = scene.add.graphics().setDepth(68).setVisible(false);
-        redBorderGfx.lineStyle(12, 0xef4444, 0.72);
+        redBorderGfx.lineStyle(12, 0xef4444, 0.78);
         redBorderGfx.strokeRect(6, 6, 948, 528);
-        scene.modeContainer.add([seekerAura, seekerSpr]);
+        scene.modeContainer.add(seekerSpr);
         scene.foregroundFxContainer.add(redBorderGfx);
 
-        // Giant Zero-Text Glowing Cheongsachorong Silk Lantern Signal (Green=8, Yellow=9, Red=10)
-        var lanternGlow = scene.add.circle(480, 92, 62, 0x4ade80, 0.28).setDepth(69);
+        // Glowing Cheongsachorong Silk Lantern Signal
         var signalLantern = scene.textures.exists('spooky_props_sheet')
-          ? scene.add.sprite(480, 92, 'spooky_props_sheet', 8).setDisplaySize(116, 116).setDepth(72)
-          : scene.add.circle(480, 92, 34, 0x4ade80, 1).setDepth(72);
+          ? scene.add.sprite(480, 88, 'spooky_props_sheet', 8).setDisplaySize(112, 112).setDepth(72)
+          : null;
+        if (signalLantern) scene.foregroundFxContainer.add(signalLantern);
+
         var lvPillBg = drawRoundedCard(scene, 146, 52, 92, 42, 20, 0x1e1b4b, 0.9, 0xfacc15, 3).setDepth(72);
         var lvPillTxt = scene.add.text(146, 52, 'Lv.1', {
           fontFamily: FONT_STACK, fontSize: '19px', fontStyle: '900', color: '#FEF08A'
         }).setOrigin(0.5).setDepth(73);
-        scene.foregroundFxContainer.add([lanternGlow, signalLantern, lvPillBg, lvPillTxt]);
+        scene.foregroundFxContainer.add([lvPillBg, lvPillTxt]);
 
-        // 5 Glowing Chant Flames ("무-궁-화-꽃-이") flanking the Cheongsachorong!
+        // 5 Glowing Chant Flames ("무-궁-화-꽃-이")
         var beatNodes = [];
         var beatXs = [292, 360, 480, 600, 668];
-        var beatYs = [128, 152, 174, 152, 128];
+        var beatYs = [124, 148, 168, 148, 124];
         for (var bi = 0; bi < 5; bi++) {
           var flameSpr = scene.add.image(beatXs[bi], beatYs[bi], 'dokkaebi_flame_clean')
             .setDisplaySize(48, 48)
             .setAlpha(0.22)
             .setDepth(60);
           scene.foregroundFxContainer.add(flameSpr);
-          beatNodes.push({ flame: flameSpr });
+          beatNodes.push({ flame: flameSpr, baseScaleX: flameSpr.scaleX, baseScaleY: flameSpr.scaleY });
         }
 
-        // HD Icy Snowflake Freeze Shield above Vroomy on Red Light!
+        // Ice Snowflake Freeze Shield + Safe Glow Bubble around Vroomy when frozen on Red Light!
+        var freezeBubble = scene.add.circle(START_X, ROAD_Y - 12, 80, 0x38bdf8, 0.24)
+          .setStrokeStyle(5, 0xbae6fd, 0.95)
+          .setDepth(65)
+          .setVisible(false);
         var freezeShieldSpr = scene.textures.exists('spooky_props_sheet')
-          ? scene.add.sprite(START_X, ROAD_Y - 94, 'spooky_props_sheet', 11).setDisplaySize(86, 86).setDepth(66).setVisible(false)
+          ? scene.add.sprite(START_X, ROAD_Y - 96, 'spooky_props_sheet', 11).setDisplaySize(86, 86).setDepth(66).setVisible(false)
           : null;
+        var freezeBaseScale = freezeShieldSpr ? freezeShieldSpr.scaleX : 1;
+        scene.foregroundFxContainer.add(freezeBubble);
         if (freezeShieldSpr) scene.foregroundFxContainer.add(freezeShieldSpr);
 
-        // Compact Tactile Zero-Text Action Indicator Pill (Icon + 1-word cue)
-        var pedalWrap = scene.add.container(480, 246).setDepth(64);
-        var pedalBg = drawRoundedCard(scene, 0, 0, 198, 56, 26, 0x16a34a, 0.94, 0xffffff, 3.5);
-        var pedalIcon = scene.textures.exists('spooky_props_sheet')
-          ? scene.add.sprite(-52, 0, 'spooky_props_sheet', 8).setDisplaySize(40, 40)
+        // =====================================================================
+        // TODDLER-INTUITIVE ZERO-TEXT GO / STOP CONTROL:
+        //  - GREEN: Giant pulsing green GO button (TAP to hop-dash OR HOLD to sprint!)
+        //  - WARN : Button turns shaking amber "손 떼! ✋"
+        //  - RED  : GO button VANISHES completely! Replaced by non-clickable giant "✋ 얼음!" badge
+        //           so 3-year-olds NEVER feel tempted to press a red button!
+        // =====================================================================
+        var goBtnWrap = scene.add.container(440, 274).setDepth(76);
+        var goPulseRing = scene.add.circle(0, 0, 82, 0x4ade80, 0.25).setStrokeStyle(4, 0x86efac, 0.85);
+        var goBg = drawRoundedCard(scene, 0, 0, 244, 108, 34, 0x16a34a, 0.96, 0xffffff, 4.5);
+        var goCarIcon = scene.textures.exists('cars_sheet')
+          ? scene.add.sprite(-62, 0, 'cars_sheet', 0).setDisplaySize(76, 76).setFlipX(true)
           : null;
-        var pedalTxt = scene.add.text(20, 0, '부릉!', {
-          fontFamily: FONT_STACK, fontSize: '23px', fontStyle: '900', color: '#FFFFFF'
+        var goArrowsTxt = scene.add.text(44, -12, '▶▶', {
+          fontFamily: FONT_STACK, fontSize: '30px', fontStyle: '900', color: '#FEF08A'
         }).setOrigin(0.5);
-        pedalWrap.add(pedalIcon ? [pedalBg, pedalIcon, pedalTxt] : [pedalBg, pedalTxt]);
-        scene.foregroundFxContainer.add(pedalWrap);
+        var goSubTxt = scene.add.text(44, 24, '달려! 톡톡!', {
+          fontFamily: FONT_STACK, fontSize: '19px', fontStyle: '900', color: '#FFFFFF'
+        }).setOrigin(0.5);
+        var goHit = scene.add.rectangle(0, 0, 260, 124, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+        goBtnWrap.add(goCarIcon ? [goPulseRing, goBg, goCarIcon, goArrowsTxt, goSubTxt, goHit] : [goPulseRing, goBg, goArrowsTxt, goSubTxt, goHit]);
+        scene.foregroundFxContainer.add(goBtnWrap);
+
+        // Non-interactive Giant STOP Badge shown ONLY during Warn/Red (so toddlers lift their hand!)
+        var stopBadgeWrap = scene.add.container(440, 274).setDepth(77).setVisible(false);
+        var stopBg = drawRoundedCard(scene, 0, 0, 248, 108, 34, 0xdc2626, 0.94, 0xfef08a, 4.5);
+        var stopHandTxt = scene.add.text(-68, 0, '✋', {
+          fontFamily: FONT_STACK, fontSize: '50px'
+        }).setOrigin(0.5);
+        var stopMainTxt = scene.add.text(36, -12, '손 떼고', {
+          fontFamily: FONT_STACK, fontSize: '21px', fontStyle: '900', color: '#FEF08A'
+        }).setOrigin(0.5);
+        var stopSubTxt = scene.add.text(36, 20, '얼음!!', {
+          fontFamily: FONT_STACK, fontSize: '26px', fontStyle: '900', color: '#FFFFFF'
+        }).setOrigin(0.5);
+        stopBadgeWrap.add([stopBg, stopHandTxt, stopMainTxt, stopSubTxt]);
+        scene.foregroundFxContainer.add(stopBadgeWrap);
+
+        // Gentle pulsing animation on the Green GO button so 3-year-olds immediately tap it!
+        scene.tweens.add({
+          targets: goPulseRing,
+          scale: { from: 0.92, to: 1.24 },
+          alpha: { from: 0.55, to: 0.05 },
+          duration: 850,
+          repeat: -1,
+          ease: 'Sine.easeOut'
+        });
+        scene.tweens.add({
+          targets: goArrowsTxt,
+          x: { from: 38, to: 54 },
+          duration: 420,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+
+        // Golden "땡!! 잡았다!" Interactive Tag Target on Seeker's Back!
+        var tagWrap = scene.add.container(seekerHomeX - 24, seekerHomeY - 96).setDepth(82).setVisible(false);
+        var tagBg = drawRoundedCard(scene, 0, 0, 174, 64, 28, 0xf59e0b, 0.98, 0xfef08a, 4.5);
+        var tagBell = scene.textures.exists('spooky_night_sheet')
+          ? scene.add.sprite(-54, 0, 'spooky_night_sheet', 13).setDisplaySize(46, 46)
+          : null;
+        var tagTxt = scene.add.text(18, 0, '땡! 잡았다!', {
+          fontFamily: FONT_STACK, fontSize: '20px', fontStyle: '900', color: '#FFFFFF'
+        }).setOrigin(0.5);
+        var tagHit = scene.add.rectangle(0, 0, 190, 86, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+        tagWrap.add(tagBell ? [tagBg, tagBell, tagTxt, tagHit] : [tagBg, tagTxt, tagHit]);
+        scene.foregroundFxContainer.add(tagWrap);
 
         function getSeeker() {
           return SEEKERS[(level - 1) % SEEKERS.length];
         }
 
+        function updateTrailDots() {
+          for (var i = 0; i < trailDots.length; i++) {
+            var passed = vroomyX >= trailDots[i].x - 16;
+            trailDots[i].dot.setFillStyle(passed ? 0xfacc15 : (phase === 'green' ? 0x4ade80 : 0x64748b), passed ? 0.95 : (phase === 'green' ? 0.72 : 0.25));
+          }
+        }
+
         function setSignalVisual(mode) {
           if (mode === 'green') {
-            lanternGlow.setFillStyle(0x4ade80, 0.28);
-            if (signalLantern.setFrame) signalLantern.setFrame(8);
-            if (pedalIcon && pedalIcon.setFrame) pedalIcon.setFrame(8);
-            pedalBg.clear();
-            pedalBg.fillStyle(0x16a34a, 0.94);
-            pedalBg.fillRoundedRect(-99, -28, 198, 56, 26);
-            pedalBg.lineStyle(3.5, 0xffffff, 1);
-            pedalBg.strokeRoundedRect(-99, -28, 198, 56, 26);
-            pedalTxt.setText('부릉!');
-            seekerAura.setFillStyle(0x22c55e, 0.22);
+            if (signalLantern && signalLantern.setFrame) signalLantern.setFrame(8);
+            goBtnWrap.setVisible(true).setScale(1);
+            stopBadgeWrap.setVisible(false);
             redBorderGfx.setVisible(false);
+            suspenseTint.setAlpha(0);
+            scanConeSpr.setAlpha(0);
+            freezeBubble.setVisible(false);
             if (freezeShieldSpr) freezeShieldSpr.setVisible(false);
           } else if (mode === 'warn') {
-            lanternGlow.setFillStyle(0xfacc15, 0.36);
-            if (signalLantern.setFrame) signalLantern.setFrame(9);
-            if (pedalIcon && pedalIcon.setFrame) pedalIcon.setFrame(9);
-            pedalBg.clear();
-            pedalBg.fillStyle(0xd97706, 0.95);
-            pedalBg.fillRoundedRect(-99, -28, 198, 56, 26);
-            pedalBg.lineStyle(3.5, 0xfef08a, 1);
-            pedalBg.strokeRoundedRect(-99, -28, 198, 56, 26);
-            pedalTxt.setText('잠깐!');
-            seekerAura.setFillStyle(0xfacc15, 0.34);
-          } else {
-            lanternGlow.setFillStyle(0xef4444, 0.42);
-            if (signalLantern.setFrame) signalLantern.setFrame(10);
-            if (pedalIcon && pedalIcon.setFrame) pedalIcon.setFrame(11);
-            pedalBg.clear();
-            pedalBg.fillStyle(0xdc2626, 0.96);
-            pedalBg.fillRoundedRect(-99, -28, 198, 56, 26);
-            pedalBg.lineStyle(3.5, 0xfef08a, 1);
-            pedalBg.strokeRoundedRect(-99, -28, 198, 56, 26);
-            pedalTxt.setText('얼음!');
-            seekerAura.setFillStyle(0xef4444, 0.38);
+            if (signalLantern && signalLantern.setFrame) signalLantern.setFrame(9);
+            goBtnWrap.setVisible(false);
+            stopBg.clear();
+            stopBg.fillStyle(0xd97706, 0.95);
+            stopBg.fillRoundedRect(-124, -54, 248, 108, 34);
+            stopBg.lineStyle(4.5, 0xfef08a, 1);
+            stopBg.strokeRoundedRect(-124, -54, 248, 108, 34);
+            stopMainTxt.setText('곧 돌아본다!');
+            stopSubTxt.setText('손 떼요!');
+            stopBadgeWrap.setVisible(true).setScale(0.85);
+            scene.tweens.add({ targets: stopBadgeWrap, scale: 1.04, duration: 180, ease: 'Back.easeOut' });
+            suspenseTint.setAlpha(0.26);
+            scanConeSpr.setAlpha(0);
+          } else if (mode === 'red') {
+            if (signalLantern && signalLantern.setFrame) signalLantern.setFrame(10);
+            goBtnWrap.setVisible(false);
+            stopBg.clear();
+            stopBg.fillStyle(0xdc2626, 0.96);
+            stopBg.fillRoundedRect(-124, -54, 248, 108, 34);
+            stopBg.lineStyle(4.5, 0xfef08a, 1);
+            stopBg.strokeRoundedRect(-124, -54, 248, 108, 34);
+            stopMainTxt.setText('손 떼고');
+            stopSubTxt.setText('얼음!!');
+            stopBadgeWrap.setVisible(true).setScale(1.06);
             redBorderGfx.setVisible(true);
+            suspenseTint.setAlpha(0.42);
+            scanConeSpr.setAlpha(0.95).setAngle(0);
+            scene.tweens.add({
+              targets: scanConeSpr,
+              angle: { from: -6, to: 5 },
+              duration: 520,
+              yoyo: true,
+              repeat: 1,
+              ease: 'Sine.easeInOut'
+            });
+            freezeBubble.setPosition(vroomyX, ROAD_Y - 10).setVisible(true).setScale(0.5);
+            scene.tweens.add({ targets: freezeBubble, scale: 1, duration: 200, ease: 'Back.easeOut' });
             if (freezeShieldSpr) {
-              freezeShieldSpr.setPosition(vroomyX, ROAD_Y - 94).setVisible(true).setScale(0.2);
-              scene.tweens.add({ targets: freezeShieldSpr, scale: 1, duration: 180, ease: 'Back.easeOut' });
+              freezeShieldSpr.setPosition(vroomyX, ROAD_Y - 96).setVisible(true).setScale(freezeBaseScale * 0.2);
+              scene.tweens.killTweensOf(freezeShieldSpr);
+              scene.tweens.add({ targets: freezeShieldSpr, scaleX: freezeBaseScale, scaleY: freezeBaseScale, duration: 180, ease: 'Back.easeOut' });
             }
           }
+          updateTrailDots();
         }
 
         function resetBeats() {
           for (var i = 0; i < beatNodes.length; i++) {
-            beatNodes[i].flame.setAlpha(0.22).setScale(1);
+            beatNodes[i].flame.setAlpha(0.22).setScale(beatNodes[i].baseScaleX, beatNodes[i].baseScaleY);
           }
         }
 
@@ -5104,29 +5460,44 @@
           chantStep = 0;
           caughtDuringRed = false;
           enderWarpedThisRed = false;
-          var speedFactor = level >= 2 ? (Phaser.Math.Between(0, 1) === 0 ? 0.84 : 1.16) : 1.0;
+          tagWrap.setVisible(false);
+          // Variable speed beats from Lv.2+ for thrilling tempo twists!
+          var speedFactor = level >= 2 ? (Phaser.Math.Between(0, 2) === 0 ? 0.68 : (Phaser.Math.Between(0, 1) === 0 ? 0.88 : 1.24)) : 1.0;
           currentBeatMs = Math.round(sk.beatMs * speedFactor);
           nextBeatAt = scene.time.now + 280;
 
           lvPillTxt.setText('Lv.' + level);
           resetBeats();
           setSignalVisual('green');
-          seekerSpr.setPosition(seekerHomeX, seekerHomeY).setScale(1).setAlpha(1);
           if (scene.textures.exists(sk.backKey)) {
             seekerSpr.setTexture(sk.backKey).setDisplaySize(sk.size, sk.size).setFlipX(false);
+            seekerBaseScaleX = seekerSpr.scaleX;
+            seekerBaseScaleY = seekerSpr.scaleY;
           }
-          if (Audio) Audio.speakByKey('redlight_go');
+          seekerSpr.setPosition(seekerHomeX, seekerHomeY).setScale(seekerBaseScaleX, seekerBaseScaleY).setAlpha(1);
+          if (Audio) {
+            if (!hasEverMoved) {
+              Audio.speakBilingual('Tap green to go!', '초록 버튼을 톡톡 눌러 부릉이를 앞으로 보내봐!');
+            } else {
+              Audio.speakByKey('redlight_go');
+            }
+          }
         }
 
         function enterWarnPhase() {
           phase = 'warn';
           phaseEnteredAt = scene.time.now;
+          isHolding = false;
+          tapDashUntil = 0;
           setSignalVisual('warn');
-          if (Audio) Audio.playHeartbeat(0.95);
+          if (Audio) {
+            Audio.playHeartbeat(0.95);
+            Audio.speakBilingual('Hands off!', '손 떼! 곧 돌아본다!');
+          }
           scene.tweens.add({
             targets: seekerSpr,
             angle: { from: -9, to: 9 },
-            duration: 75,
+            duration: 72,
             yoyo: true,
             repeat: 3,
             onComplete: function () { if (seekerSpr && seekerSpr.active) seekerSpr.setAngle(0); }
@@ -5140,19 +5511,21 @@
           caughtDuringRed = false;
           enderWarpedThisRed = false;
 
-          // Dramatic whip-around turn animation from BACK -> FRONT!
           scene.tweens.add({
             targets: seekerSpr,
-            scaleX: 0.1,
-            duration: 90,
+            scaleX: seekerBaseScaleX * 0.1,
+            duration: 85,
             onComplete: function () {
-              if (!seekerSpr || !seekerSpr.active) return;
+              if (!seekerSpr || !seekerSpr.active || cleanedUp) return;
               if (scene.textures.exists(sk.lookKey)) {
                 seekerSpr.setTexture(sk.lookKey).setDisplaySize(sk.size * 1.08, sk.size * 1.08).setFlipX(false);
+                seekerBaseScaleX = seekerSpr.scaleX;
+                seekerBaseScaleY = seekerSpr.scaleY;
               }
+              seekerSpr.setScale(seekerBaseScaleX * 0.1, seekerBaseScaleY);
               scene.tweens.add({
                 targets: seekerSpr,
-                scaleX: seekerSpr.scaleY,
+                scaleX: seekerBaseScaleX,
                 duration: 130,
                 ease: 'Back.easeOut'
               });
@@ -5171,52 +5544,89 @@
           caughtDuringRed = true;
           phase = 'caught';
           isHolding = false;
-          tapMoveUntil = 0;
+          tapDashUntil = 0;
+          scanConeSpr.setAlpha(0);
+          freezeBubble.setVisible(false);
+          if (freezeShieldSpr) freezeShieldSpr.setVisible(false);
 
           if (Audio) {
             Audio.playThunderBoo();
-            Audio.speakByKey('redlight_caught');
+            Audio.speakBilingual('Hands off on red!', '어흥! 손가락 움직였다! 빨간불엔 손을 떼고 얼음!');
           }
           scene.cameras.main.shake(220, 0.012);
-          showBilingualToast('BOO! MOVED!', '어흥! 움직였다! 들켰다~ 까꿍!');
+          showBilingualToast('HANDS OFF! 얼음!', '어흥! 빨간불엔 손을 떼고 멈춰야 해~ 까꿍!');
+
+          scene.tweens.add({
+            targets: stopBadgeWrap,
+            angle: { from: -10, to: 10 },
+            duration: 75,
+            yoyo: true,
+            repeat: 3,
+            onComplete: function () { if (stopBadgeWrap && stopBadgeWrap.active) stopBadgeWrap.setAngle(0); }
+          });
 
           scene.playGroundedCharacterBounce(scene.lupa);
           scene.playGroundedCharacterBounce(scene.mossi);
 
-          var backX = Math.max(START_X, vroomyX - 84);
+          var backX = Math.max(START_X, vroomyX - 68);
           scene.tweens.add({
             targets: seekerSpr,
-            scale: seekerSpr.scaleY * 1.28,
-            duration: 200,
+            scaleX: seekerBaseScaleX * 1.38,
+            scaleY: seekerBaseScaleY * 1.38,
+            duration: 210,
             yoyo: true,
             ease: 'Back.easeOut'
           });
           scene.tweens.add({
             targets: scene.vroomyContainer,
             x: backX,
-            y: ROAD_Y - 30,
+            y: ROAD_Y - 28,
             duration: 260,
             ease: 'Back.easeOut',
             onComplete: function () {
               vroomyX = backX;
               scene.vroomyContainer.setPosition(vroomyX, ROAD_Y);
+              updateTrailDots();
             }
           });
 
-          scene.time.delayedCall(1250, function () {
+          scheduleSafe(1350, function () {
             if (appState && appState.mode === 'dokkaebi_redlight') {
               enterGreenPhase();
             }
           });
         }
 
-        function handleGoalReached() {
-          if (phase === 'win') return;
-          phase = 'win';
+        function enterTagReadyPhase() {
+          if (phase === 'tag_ready' || phase === 'win') return;
+          phase = 'tag_ready';
           isHolding = false;
-          tapMoveUntil = 0;
+          tapDashUntil = 0;
+          goBtnWrap.setVisible(false);
+          stopBadgeWrap.setVisible(false);
           redBorderGfx.setVisible(false);
+          suspenseTint.setAlpha(0);
+          scanConeSpr.setAlpha(0);
+          freezeBubble.setVisible(false);
           if (freezeShieldSpr) freezeShieldSpr.setVisible(false);
+          scene.nitroFlameOuter.setVisible(false);
+          scene.nitroFlameInner.setVisible(false);
+
+          tagWrap.setVisible(true).setScale(0.2);
+          scene.tweens.add({ targets: tagWrap, scale: 1, duration: 280, ease: 'Back.easeOut' });
+          scene.tweens.add({ targets: tagWrap, y: seekerHomeY - 108, duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          if (Audio) {
+            Audio.playSunChime();
+            Audio.speakBilingual('Tap the Dokkaebi!', '와! 다 왔다! 황금 땡! 버튼을 톡 터치해봐!');
+          }
+          showBilingualToast('TAP! 땡!', '도깨비 등 황금 버튼을 톡! 눌러 잡아요!');
+        }
+
+        function completeTagVictory() {
+          if (phase !== 'tag_ready') return;
+          phase = 'win';
+          tagWrap.setVisible(false);
+          scene.tweens.killTweensOf(tagWrap);
 
           if (Audio) {
             Audio.playDokkaebiClub();
@@ -5224,60 +5634,102 @@
             Audio.speakByKey('redlight_win');
           }
           if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
-          showBilingualToast('YOU WIN!!', '우와! 한옥 대문 도착! 금 나와라 뚝딱!');
-          scene.spawnStarburst(GOAL_X + 36, ROAD_Y - 24, 24);
+          showBilingualToast('땡! YOU WIN!!', '우와! 땡! 도깨비 잡기 대성공! 금화 폭죽!');
+          scene.spawnStarburst(seekerHomeX, seekerHomeY - 30, 26);
           scene.spawnConfettiShower();
 
           if (goldPouch && goldPouch.active) {
-            scene.tweens.add({ targets: goldPouch, scale: 1.45, duration: 240, yoyo: true, repeat: 2, ease: 'Back.easeOut' });
+            scene.tweens.killTweensOf(goldPouch);
+            goldPouch.setScale(goldBaseScale);
+            scene.tweens.add({ targets: goldPouch, scaleX: goldBaseScale * 1.38, scaleY: goldBaseScale * 1.38, duration: 240, yoyo: true, repeat: 2, ease: 'Back.easeOut' });
           }
           scene.tweens.add({
             targets: seekerSpr,
             angle: 360,
-            y: seekerHomeY - 52,
-            duration: 620,
+            y: seekerHomeY - 88,
+            duration: 640,
             yoyo: true,
             ease: 'Cubic.easeOut',
             onComplete: function () { if (seekerSpr && seekerSpr.active) seekerSpr.setAngle(0); }
           });
 
           level += 1;
-          scene.time.delayedCall(2200, function () {
+          scheduleSafe(2200, function () {
             if (appState && appState.mode === 'dokkaebi_redlight') {
               vroomyX = START_X;
               scene.vroomyContainer.setPosition(START_X, ROAD_Y);
+              updateTrailDots();
               enterGreenPhase();
             }
           });
         }
 
+        tagHit.on('pointerdown', function (p, lx, ly, ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          completeTagVictory();
+        });
+        seekerSpr.setInteractive({ useHandCursor: true });
+        seekerSpr.on('pointerdown', function (p, lx, ly, ev) {
+          if (phase === 'tag_ready') {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            completeTagVictory();
+          }
+        });
+
+        // Juicy Tap-to-Hop-Dash + Hold-to-Sprint handler!
         var onDown = function () {
           if (appState && appState.mode !== 'dokkaebi_redlight') return;
-          if (scene.isEggModalOpen) return;
-          isHolding = true;
-          tapMoveUntil = scene.time.now + 240;
-          if (phase === 'green' || phase === 'warn') {
+          if (phase === 'tag_ready' || phase === 'win' || phase === 'caught') return;
+          if (phase === 'red') {
+            // Generous 550ms toddler reaction grace window right after Red starts!
+            if ((scene.time.now - phaseEnteredAt) > 550) {
+              handleCaughtMoving();
+            }
+            return;
+          }
+          if (phase === 'green') {
+            hasEverMoved = true;
+            isHolding = true;
+            tapDashUntil = scene.time.now + 340;
+            // Smooth snappy forward boost momentum + bouncy wheelie! (Works on car tap, GO button tap, or road tap!)
+            dashBoostVel = Math.max(dashBoostVel, 520);
+            scene.vroomyContainer.setAngle(-7);
+            scene.spawnStarburst(vroomyX - 46, ROAD_Y + 14, 7);
+            scene.tweens.killTweensOf(goBtnWrap);
+            goBtnWrap.setScale(1);
+            scene.tweens.add({
+              targets: goBtnWrap,
+              scaleX: 1.12,
+              scaleY: 0.88,
+              duration: 95,
+              yoyo: true,
+              ease: 'Back.easeOut'
+            });
             if (Audio) Audio.playVroom();
           }
         };
         var onUp = function () {
           isHolding = false;
         };
+        goHit.on('pointerdown', function (p, lx, ly, ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          onDown();
+        });
         scene.input.on('pointerdown', onDown);
         scene.input.on('pointerup', onUp);
         scene.input.on('pointerupoutside', onUp);
 
         scene.activeSpookyTick = function (time, delta) {
-          if (scene.isEggModalOpen || phase === 'win' || phase === 'caught') return;
+          if (phase === 'win' || phase === 'caught' || phase === 'tag_ready') return;
           var dt = Math.min(0.05, (delta || 16) / 1000);
           var sk = getSeeker();
-          var wantsMove = isHolding || (time < tapMoveUntil);
+          var wantsMove = isHolding || (time < tapDashUntil) || dashBoostVel > 25;
 
           if (phase === 'green') {
             if (time >= nextBeatAt) {
               if (chantStep < 5) {
                 var bn = beatNodes[chantStep];
-                bn.flame.setAlpha(1).setScale(1.24);
+                bn.flame.setAlpha(1).setScale(bn.baseScaleX * 1.24, bn.baseScaleY * 1.24);
                 if (Audio) Audio.playRedLightChantStep(chantStep);
                 chantStep += 1;
                 nextBeatAt = time + currentBeatMs;
@@ -5286,6 +5738,7 @@
               }
             }
           } else if (phase === 'warn') {
+            dashBoostVel = 0;
             if (time - lastHbAt > 300) {
               lastHbAt = time;
               if (Audio) Audio.playHeartbeat(1.0);
@@ -5294,6 +5747,7 @@
               enterRedPhase();
             }
           } else if (phase === 'red') {
+            dashBoostVel = 0;
             if (sk.isEnder && !enderWarpedThisRed && (time - phaseEnteredAt) > sk.redMs * 0.45) {
               enderWarpedThisRed = true;
               if (Audio) Audio.playEnderWarp();
@@ -5303,38 +5757,51 @@
               scene.spawnStarburst(peekX, seekerHomeY - 12, 10);
             }
 
-            if ((time - phaseEnteredAt) > 320 && wantsMove) {
+            // Generous 550ms reaction grace window for toddlers lifting their finger!
+            if ((time - phaseEnteredAt) > 550 && isHolding) {
               handleCaughtMoving();
               return;
             }
 
             if (time - phaseEnteredAt >= sk.redMs) {
               if (Audio) Audio.playGiggle();
-              scene.spawnStarburst(vroomyX, ROAD_Y - 40, 8);
+              showBilingualToast('GREAT FREEZE!!', '우와! 손 떼고 얼음 성공! 안 들켰어요!');
+              scene.spawnStarburst(vroomyX, ROAD_Y - 40, 12);
               enterGreenPhase();
               return;
             }
           }
 
-          if (wantsMove && (phase === 'green' || phase === 'warn')) {
-            var moveSpeed = 165;
+          if (wantsMove && phase === 'green') {
+            var moveSpeed = Math.max(isHolding ? 295 : 180, dashBoostVel);
+            dashBoostVel = Math.max(0, dashBoostVel - 1150 * dt);
             vroomyX = Math.min(GOAL_X, vroomyX + moveSpeed * dt);
-            scene.vroomyContainer.setPosition(vroomyX, ROAD_Y + Math.sin(time * 0.03) * 3);
+            scene.vroomyContainer.setPosition(vroomyX, ROAD_Y - Math.min(8, moveSpeed * 0.014) + Math.sin(time * 0.042) * 4);
+            scene.vroomyContainer.setAngle(Phaser.Math.Linear(scene.vroomyContainer.angle, -4, 0.25));
             scene.nitroFlameOuter.setVisible(true);
             scene.nitroFlameInner.setVisible(true);
+            updateTrailDots();
+            if (time - lastStepSfxAt > 230) {
+              lastStepSfxAt = time;
+              if (Audio) Audio.playTiptoeStep();
+            }
             if (vroomyX >= GOAL_X) {
-              scene.nitroFlameOuter.setVisible(false);
-              scene.nitroFlameInner.setVisible(false);
-              handleGoalReached();
+              dashBoostVel = 0;
+              scene.vroomyContainer.setAngle(0);
+              enterTagReadyPhase();
             }
           } else {
-            scene.vroomyContainer.setPosition(vroomyX, ROAD_Y);
+            dashBoostVel = 0;
+            scene.vroomyContainer.setPosition(vroomyX, ROAD_Y).setAngle(0);
             scene.nitroFlameOuter.setVisible(false);
             scene.nitroFlameInner.setVisible(false);
           }
         };
 
         scene.spookyCleanup = function () {
+          cleanedUp = true;
+          trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
+          trackedTimers = [];
           scene.input.off('pointerdown', onDown);
           scene.input.off('pointerup', onUp);
           scene.input.off('pointerupoutside', onUp);
@@ -5347,425 +5814,2306 @@
       },
 
       // =========================================================================
-      // MODE 19: DOKKAEBI MAGIC CLUB & BOO HOUSE (`dokkaebi_magic`)
-      // Authentic Korean Hanok Room + 100% Dedicated Spooky Props + Real Treat->Club Achievement!
+      // MODE 19: DOKKAEBI PEEK-A-BOO HANOK HOUSE (`dokkaebi_magic`) — v6 Giant Close-Up Visceral Boo!
+      // 3 Giant Hiding Spots + Gliding Window Silhouette + 280px In-Your-Face Boo + Ceiling Fake-Out!
       // =========================================================================
       buildDokkaebiMagicMode: function () {
         var scene = this;
         var Audio = getAudio();
         var Types = getTypes();
 
-        scene.setCharacterAnchors(106, 468, 854, 468);
+        scene.setCharacterAnchors(88, 486, 872, 486);
 
         var level = 1;
-        // 100% Dedicated Korean Hanok Props from spooky_props_sheet!
-        var HANOK_PROPS = [
-          { sheet: 'spooky_props_sheet', frame: 0, label: '장독대' },
-          { sheet: 'spooky_props_sheet', frame: 1, label: '보물 궤짝' },
-          { sheet: 'spooky_props_sheet', frame: 2, label: '달빛 병풍' },
-          { sheet: 'spooky_props_sheet', frame: 4, label: '전통 문갑' },
-          { key: 'dokkaebi_egg_clean', label: '도깨비 알' }
-        ];
-        var GUESTS = [
-          { key: 'dokkaebi_creep_clean', shyKey: 'dokkaebi_shy_clean', name: '청도깨비', voice: 'spooky_dokkaebi_boo', isEnder: false },
-          { key: 'boo_ghost_creep_clean', shyKey: 'boo_ghost_shy_clean', name: '부끄유령', voice: 'spooky_boo', isEnder: false },
-          { key: 'shadow_ender_clean', shyKey: 'shadow_ender_clean', name: '보라눈 그림자', voice: 'spooky_warp', isEnder: true },
-          { key: 'dokkaebi_king_clean', shyKey: 'dokkaebi_shy_clean', name: '대왕 도깨비', voice: 'spooky_king', isEnder: false }
+        var cleanedUp = false;
+        var trackedTimers = [];
+        function scheduleSafe(ms, fn) {
+          var ev = scene.time.delayedCall(ms, function () {
+            if (cleanedUp) return;
+            fn();
+          });
+          trackedTimers.push(ev);
+          return ev;
+        }
+        function addTrackedEvent(cfg) {
+          var ev = scene.time.addEvent(cfg);
+          trackedTimers.push(ev);
+          return ev;
+        }
+
+        var MONSTER_POOL = [
+          { key: 'dokkaebi_creep_clean', name: '청도깨비', voice: 'spooky_dokkaebi_boo' },
+          { key: 'boo_ghost_creep_clean', name: '부끄유령', voice: 'spooky_boo' },
+          { key: 'shadow_ender_clean', name: '보라눈 그림자', voice: 'spooky_warp' },
+          { sheet: 'spooky_night_sheet', frame: 2, name: '호박유령', voice: 'spooky_pumpkin' }
         ];
 
-        // Spatial Hanok room placement coords (natural perspective on floorboards instead of flat line!)
-        var ROOM_LAYOUTS = {
-          3: [
-            { x: 256, y: 348, size: 152 },
-            { x: 480, y: 326, size: 146 },
-            { x: 704, y: 348, size: 152 }
-          ],
-          4: [
-            { x: 214, y: 356, size: 142 },
-            { x: 392, y: 324, size: 136 },
-            { x: 568, y: 324, size: 136 },
-            { x: 746, y: 356, size: 142 }
-          ],
-          5: [
-            { x: 186, y: 364, size: 132 },
-            { x: 334, y: 326, size: 128 },
-            { x: 480, y: 344, size: 134 },
-            { x: 626, y: 326, size: 128 },
-            { x: 774, y: 364, size: 132 }
-          ]
-        };
+        var vignetteKey = 'hanok_v6_vignette';
+        if (!scene.textures.exists(vignetteKey)) {
+          var vt = scene.textures.createCanvas(vignetteKey, 960, 540);
+          var vc = vt.getContext();
+          var vg = vc.createRadialGradient(480, 260, 170, 480, 260, 560);
+          vg.addColorStop(0, 'rgba(10, 8, 28, 0.04)');
+          vg.addColorStop(1, 'rgba(4, 2, 14, 0.78)');
+          vc.fillStyle = vg;
+          vc.fillRect(0, 0, 960, 540);
+          vt.refresh();
+        }
+
+        function createMonsterImg(mDef, sizePx) {
+          if (mDef.key && scene.textures.exists(mDef.key)) {
+            return scene.add.image(0, 0, mDef.key).setDisplaySize(sizePx, sizePx);
+          }
+          return scene.add.sprite(0, 0, mDef.sheet, mDef.frame).setDisplaySize(sizePx, sizePx);
+        }
 
         function startBooHouseRound() {
           scene.modeContainer.removeAll(true);
           scene.foregroundFxContainer.removeAll(true);
+          trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
+          trackedTimers = [];
 
-          var spotCount = level === 1 ? 3 : (level === 2 ? 4 : 5);
-          var guest = GUESTS[(level - 1) % GUESTS.length];
-          var hiddenIdx = Phaser.Math.Between(0, spotCount - 1);
-          var enderWarpsLeft = (guest.isEnder && level >= 3) ? 1 : 0;
-          var phase = 'hide'; // 'hide' -> 'popping' -> 'feed' -> 'club' -> 'cleared'
+          var totalGoal = level === 1 ? 3 : (level === 2 ? 4 : 5);
+          var clearedCount = 0;
+          var busyOpening = false;
+          var finaleActive = false;
+          var roundCleared = false;
+          var activeSpots = [];
 
-          var lvBg = drawRoundedCard(scene, 480, 48, 224, 46, 22, 0x312e81, 0.92, 0xfbbf24, 3);
-          var lvIcon = scene.add.image(404, 48, guest.key).setDisplaySize(36, 36);
-          var lvTxt = scene.add.text(496, 48, 'Lv.' + level + ' 똑똑!', {
-            fontFamily: FONT_STACK, fontSize: '20px', fontStyle: '900', color: '#FEF08A'
-          }).setOrigin(0.5);
-          scene.modeContainer.add([lvBg, lvIcon, lvTxt]);
+          // Dim vignette + suspense darkening layer
+          var vigImg = scene.add.image(480, 270, vignetteKey).setDepth(12);
+          var dimOverlay = scene.add.rectangle(480, 270, 960, 540, 0x050314, 0.14).setDepth(42);
+          scene.modeContainer.add([vigImg, dimOverlay]);
 
-          var layout = ROOM_LAYOUTS[spotCount] || ROOM_LAYOUTS[3];
-          var spots = [];
-
-          for (var i = 0; i < spotCount; i++) {
-            (function (idx) {
-              var pDef = HANOK_PROPS[idx % HANOK_PROPS.length];
-              var pos = layout[idx];
-              var wrap = scene.add.container(pos.x, pos.y);
-
-              // Actual hidden Dokkaebi/Ghost peeking behind the prop! (Zero fake add.ellipse eyes!)
-              var peekSpr = scene.add.image(0, -18, guest.key)
-                .setDisplaySize(pos.size * 0.72, pos.size * 0.72)
-                .setAlpha(0);
-              var spr = pDef.key
-                ? scene.add.image(0, 0, pDef.key).setDisplaySize(pos.size, pos.size)
-                : scene.add.sprite(0, 0, pDef.sheet, pDef.frame).setDisplaySize(pos.size, pos.size);
-              var hit = scene.add.circle(0, 0, 76, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-              wrap.add([peekSpr, spr, hit]);
-              scene.modeContainer.add(wrap);
-
-              spots.push({ wrap: wrap, spr: spr, peekSpr: peekSpr, x: pos.x, y: pos.y });
-
-              hit.on('pointerdown', function (p, lx, ly, ev) {
-                if (ev && ev.stopPropagation) ev.stopPropagation();
-                if (phase !== 'hide') return;
-
-                if (idx !== hiddenIdx) {
-                  if (Audio) Audio.playPop();
-                  scene.tweens.add({
-                    targets: wrap,
-                    angle: { from: -10, to: 10 },
-                    duration: 85,
-                    yoyo: true,
-                    repeat: 1,
-                    onComplete: function () { wrap.setAngle(0); }
-                  });
-                  var puff = scene.add.image(pos.x, pos.y - 46, 'dokkaebi_flame_clean').setDisplaySize(52, 52).setDepth(55);
-                  scene.tweens.add({ targets: puff, y: pos.y - 102, alpha: 0, duration: 480, onComplete: function () { puff.destroy(); } });
-                  return;
-                }
-
-                if (enderWarpsLeft > 0) {
-                  enderWarpsLeft -= 1;
-                  if (Audio) {
-                    Audio.playEnderWarp();
-                    Audio.speakByKey('spooky_warp');
-                  }
-                  scene.spawnStarburst(pos.x, pos.y, 12);
-                  var oldIdx = hiddenIdx;
-                  hiddenIdx = (hiddenIdx + Phaser.Math.Between(1, spotCount - 1)) % spotCount;
-                  spots[oldIdx].peekSpr.setAlpha(0).setY(-18);
-                  showBilingualToast('WHOOSH!', '슈웅! 다른 곳으로 숨어버렸어요!');
-                  return;
-                }
-
-                phase = 'popping';
-                if (Audio) Audio.playCreakDoor();
-                scene.tweens.add({
-                  targets: wrap,
-                  scaleX: 1.18,
-                  scaleY: 0.84,
-                  duration: 220,
-                  yoyo: true,
-                  onComplete: function () {
-                    if (Audio) {
-                      Audio.playThunderBoo();
-                      Audio.speakByKey(guest.voice);
-                    }
-                    scene.cameras.main.shake(200, 0.011);
-                    scene.playGroundedCharacterBounce(scene.lupa);
-                    scene.playGroundedCharacterBounce(scene.mossi);
-                    showBilingualToast('BOO!!', '으아악! 까꿍! ' + guest.name + ' 등장!');
-                    enterMagicFeedPhase(guest, pos.x, pos.y);
-                  }
-                });
-              });
-            })(i);
-          }
-
-          // Periodic suspenseful wobble & real character peek from behind the hiding prop!
-          var clueTimer = scene.time.addEvent({
-            delay: 1200,
-            loop: true,
-            callback: function () {
-              if (phase !== 'hide' || !appState || appState.mode !== 'dokkaebi_magic') return;
-              var sp = spots[hiddenIdx];
-              if (!sp || !sp.wrap || !sp.wrap.active) return;
-              if (Audio) Audio.playCreakDoor();
-              scene.tweens.add({
-                targets: sp.wrap,
-                angle: { from: -8, to: 8 },
-                duration: 85,
-                yoyo: true,
-                repeat: 2,
-                onComplete: function () { if (sp.wrap && sp.wrap.active) sp.wrap.setAngle(0); }
-              });
-              scene.tweens.add({
-                targets: sp.peekSpr,
-                y: -66,
-                alpha: 1,
-                duration: 240,
-                yoyo: true,
-                hold: 260,
-                ease: 'Back.easeOut'
-              });
-            }
+          // Gliding dark silhouette behind the REAL Hanok moonlit window (x:480, y:222)
+          var winSil = scene.add.image(420, 222, 'dokkaebi_creep_clean')
+            .setDisplaySize(148, 148).setTint(0x0b0820).setAlpha(0.72).setDepth(14);
+          scene.modeContainer.add(winSil);
+          scene.tweens.add({
+            targets: winSil, x: 540, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
           });
 
-          function enterMagicFeedPhase(gObj, popX, popY) {
-            phase = 'feed';
-            if (clueTimer) clueTimer.remove(false);
-            scene.modeContainer.removeAll(true);
+          // Top Progress HUD
+          var lvBg = drawRoundedCard(scene, 480, 44, 320, 46, 22, 0x1e1b4b, 0.94, 0xfbbf24, 3).setDepth(76);
+          var lvTxt = scene.add.text(364, 44, 'Lv.' + level, {
+            fontFamily: FONT_STACK, fontSize: '19px', fontStyle: '900', color: '#FEF08A'
+          }).setOrigin(0.5).setDepth(77);
+          var flameHud = scene.add.image(432, 44, 'dokkaebi_flame_clean').setDisplaySize(30, 30).setDepth(77);
+          var countTxt = scene.add.text(514, 44, '0 / ' + totalGoal, {
+            fontFamily: FONT_STACK, fontSize: '20px', fontStyle: '900', color: '#FFFFFF'
+          }).setOrigin(0.5).setDepth(77);
+          scene.foregroundFxContainer.add([lvBg, lvTxt, flameHud, countTxt]);
 
-            var requiredTreats = level === 1 ? 2 : 3;
-            var treatsServed = 0;
+          function updateHud() {
+            countTxt.setText(clearedCount + ' / ' + totalGoal);
+          }
 
-            // Visual Progress Stars at Top (Zero-text clarity!)
-            var meterBg = drawRoundedCard(scene, 480, 48, 260, 48, 22, 0x312e81, 0.94, 0x38bdf8, 3);
-            var meterSlots = [];
-            scene.modeContainer.add(meterBg);
-            for (var ms = 0; ms < requiredTreats; ms++) {
-              var mx = 480 - ((requiredTreats - 1) * 48) / 2 + ms * 48;
-              var mIcon = scene.add.sprite(mx, 48, 'spooky_props_sheet', 15).setDisplaySize(34, 34).setAlpha(0.28);
-              scene.modeContainer.add(mIcon);
-              meterSlots.push(mIcon);
-            }
+          var rightFrame = (level % 2 === 1) ? 0 : 1; // Alternating Jangdok / Treasure Chest
+          var SPOTS = [
+            { id: 'cabinet', x: 200, y: 318, sheet: 'spooky_props_sheet', frame: 4, size: 220, hitR: 112 },
+            { id: 'window', x: 480, y: 222, isWindow: true, size: 210, hitR: 108 },
+            { id: 'right_prop', x: 760, y: 324, sheet: 'spooky_props_sheet', frame: rightFrame, size: 210, hitR: 108 }
+          ];
 
-            // Center Stage Dokkaebi / Ghost Guest
-            var stageGuest = scene.add.image(popX, popY, gObj.key).setDisplaySize(202, 202).setScale(0.2);
-            scene.modeContainer.add(stageGuest);
+          function makeSpotLive(so) {
+            if (!so || so.live || !so.wrap || !so.wrap.active) return;
+            so.live = true;
+            so.flame.setAlpha(0.95);
+            scene.tweens.killTweensOf(so.wrap);
+            so.wrap.setAngle(0);
             scene.tweens.add({
-              targets: stageGuest,
-              x: 480,
-              y: 238,
-              scale: 1,
-              duration: 420,
-              ease: 'Back.easeOut'
+              targets: so.wrap, angle: { from: -5.5, to: 5.5 }, duration: 150, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
             });
+          }
 
-            // 4 Authentic Korean Folklore Treats (100% spooky_props_sheet + dokkaebi_flame_clean!)
-            var TREAT_MENU = [
-              { id: 'memilmuk', sheet: 'spooky_props_sheet', frame: 12, label: '메밀묵', msgKo: '냠냠! 도깨비가 제일 좋아하는 메밀묵!' },
-              { id: 'chili', sheet: 'spooky_props_sheet', frame: 13, label: '매운고추', msgKo: '앗 매워! 화끈화끈 방방 점프! 꺄르르!' },
-              { id: 'songpyeon', sheet: 'spooky_props_sheet', frame: 14, label: '꿀송편', msgKo: '달콤한 꿀송편 냠냠! 빙글빙글!' },
-              { id: 'flame', key: 'dokkaebi_flame_clean', label: '도깨비불', msgKo: '후우~ 푸른 도깨비불 마법 춤! 히히!' }
-            ];
+          function calmSpot(so) {
+            if (!so) return;
+            so.live = false;
+            so.flame.setAlpha(0);
+            scene.tweens.killTweensOf(so.wrap);
+            if (so.wrap && so.wrap.active) so.wrap.setAngle(0);
+          }
 
-            // Cute Thought Bubble showing which treat the Dokkaebi craves right now!
-            var desiredIdx = Phaser.Math.Between(0, TREAT_MENU.length - 1);
-            var bubbleWrap = scene.add.container(632, 166);
-            var bubbleBg = drawRoundedCard(scene, 0, 0, 114, 104, 30, 0xffffff, 0.96, 0xfbbf24, 4);
-            var bubbleIcon = TREAT_MENU[desiredIdx].key
-              ? scene.add.image(0, 0, TREAT_MENU[desiredIdx].key).setDisplaySize(72, 72)
-              : scene.add.sprite(0, 0, TREAT_MENU[desiredIdx].sheet, TREAT_MENU[desiredIdx].frame).setDisplaySize(74, 74);
-            bubbleWrap.add([bubbleBg, bubbleIcon]);
-            scene.modeContainer.add(bubbleWrap);
-            scene.tweens.add({ targets: bubbleWrap, y: 156, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          function refreshAliveSpots() {
+            if (finaleActive || roundCleared) return;
+            activeSpots.forEach(calmSpot);
+            var order = [0, 1, 2];
+            Phaser.Utils.Array.Shuffle(order);
+            makeSpotLive(activeSpots[order[0]]);
+            makeSpotLive(activeSpots[order[1]]);
+          }
 
-            function pickNextDesire() {
-              desiredIdx = (desiredIdx + Phaser.Math.Between(1, TREAT_MENU.length - 1)) % TREAT_MENU.length;
-              var t = TREAT_MENU[desiredIdx];
-              if (t.key) bubbleIcon.setTexture(t.key).setDisplaySize(72, 72);
-              else bubbleIcon.setTexture(t.sheet, t.frame).setDisplaySize(74, 74);
-              scene.tweens.add({ targets: bubbleWrap, scale: 1.18, duration: 180, yoyo: true, ease: 'Back.easeOut' });
-            }
+          SPOTS.forEach(function (sd, idx) {
+            var wrap = scene.add.container(sd.x, sd.y).setDepth(28);
+            var spr = (!sd.isWindow && scene.textures.exists(sd.sheet))
+              ? scene.add.sprite(0, 0, sd.sheet, sd.frame).setDisplaySize(sd.size, sd.size)
+              : null;
+            var flame = scene.add.image(0, sd.isWindow ? 24 : -sd.size * 0.42, 'dokkaebi_flame_clean')
+              .setDisplaySize(54, 54).setTint(0x7dd3fc).setAlpha(0);
+            var hit = scene.add.circle(0, 0, sd.hitR, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+            wrap.add(spr ? [spr, flame, hit] : [flame, hit]);
+            scene.modeContainer.add(wrap);
 
-            var treatButtons = [];
+            var so = { def: sd, idx: idx, wrap: wrap, spr: spr, flame: flame, live: false };
+            activeSpots.push(so);
 
-            function serveTreatToGuest(tool, idx) {
-              if (phase !== 'feed') return;
-              var isDesired = (idx === desiredIdx);
+            var triggerOpen = function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (busyOpening || finaleActive || roundCleared) return;
+              openGiantDoor(so);
+            };
+            hit.on('pointerdown', triggerOpen);
+            hit.on('pointerover', function (pointer) { if (pointer.isDown) triggerOpen(pointer); });
+          });
 
-              // Funny tactile guest reaction for every treat (No-Fail!)
-              if (tool.id === 'chili') {
-                if (Audio) { Audio.playPop(); Audio.speakBilingual('Spicy! Haha!', tool.msgKo); }
-                stageGuest.setTint(0xfca5a5);
-                scene.tweens.add({
-                  targets: stageGuest,
-                  y: 196,
-                  duration: 140,
-                  yoyo: true,
-                  repeat: 2,
-                  onComplete: function () { stageGuest.setY(238).clearTint(); }
-                });
-              } else if (tool.id === 'memilmuk') {
-                if (Audio) { Audio.playGiggle(); Audio.speakBilingual('Yummy!', tool.msgKo); }
-                scene.tweens.add({
-                  targets: stageGuest,
-                  scaleX: 1.28,
-                  scaleY: 0.84,
-                  duration: 210,
-                  yoyo: true,
-                  ease: 'Bounce.easeOut'
-                });
-              } else if (tool.id === 'songpyeon') {
-                if (Audio) { Audio.playGiggle(); Audio.speakBilingual('Sweet!', tool.msgKo); }
-                scene.tweens.add({
-                  targets: stageGuest,
-                  angle: 360,
-                  duration: 480,
-                  ease: 'Cubic.easeOut',
-                  onComplete: function () { stageGuest.setAngle(0); }
-                });
-              } else {
-                if (Audio) { Audio.playSpookyCreep(); Audio.speakBilingual('Blue Flame!', tool.msgKo); }
-                scene.spawnStarburst(480, 238, 14);
-                scene.tweens.add({ targets: stageGuest, y: 204, duration: 220, yoyo: true, ease: 'Sine.easeOut' });
-              }
-
-              showBilingualToast(isDesired ? 'YUMMY!!' : 'HAHAHA!', tool.msgKo);
-
-              if (isDesired) {
-                treatsServed += 1;
-                if (meterSlots[treatsServed - 1]) {
-                  meterSlots[treatsServed - 1].setAlpha(1);
-                  scene.tweens.add({ targets: meterSlots[treatsServed - 1], scale: 1.35, duration: 180, yoyo: true });
-                }
-                scene.spawnStarburst(480, 238, 16);
-
-                if (treatsServed >= requiredTreats) {
-                  unlockGoldenClubClimax();
-                } else {
-                  pickNextDesire();
-                }
-              } else {
-                // Gentle pulse on the thought bubble to guide 3-year-olds to the wanted treat!
-                scene.tweens.add({ targets: bubbleWrap, scale: 1.25, duration: 180, yoyo: true });
-              }
-            }
-
-            // 4 Interactive Treat Cards (Supports BOTH Tap & Drag-to-Dokkaebi with 135px Magnetic Snap!)
-            TREAT_MENU.forEach(function (tool, ti) {
-              var tx = 240 + ti * 160;
-              var ty = 434;
-              var cardWrap = scene.add.container(tx, ty);
-              var bg = drawRoundedCard(scene, 0, 0, 134, 110, 24, 0x1e293b, 0.94, 0xa855f7, 3.5);
-              var icon = tool.key
-                ? scene.add.image(0, -10, tool.key).setDisplaySize(68, 68)
-                : scene.add.sprite(0, -10, tool.sheet, tool.frame).setDisplaySize(70, 70);
-              var lbl = scene.add.text(0, 38, tool.label, {
-                fontFamily: FONT_STACK, fontSize: '14px', fontStyle: '900', color: '#FEF08A'
-              }).setOrigin(0.5);
-              var hit = scene.add.rectangle(0, 0, 134, 110, 0xffffff, 0.001).setInteractive({ useHandCursor: true, draggable: true });
-              cardWrap.add([bg, icon, lbl, hit]);
-              scene.modeContainer.add(cardWrap);
-              treatButtons.push(cardWrap);
-
-              var dragStartX = tx;
-              var dragStartY = ty;
-              var draggedDist = 0;
-
-              hit.on('dragstart', function () {
-                if (phase !== 'feed') return;
-                draggedDist = 0;
-                cardWrap.setDepth(85);
-              });
-              hit.on('drag', function (pointer, dragX, dragY) {
-                if (phase !== 'feed') return;
-                var nx = Phaser.Math.Clamp(pointer.x, 70, 890);
-                var ny = Phaser.Math.Clamp(pointer.y, 80, 480);
-                draggedDist += Phaser.Math.Distance.Between(cardWrap.x, cardWrap.y, nx, ny);
-                cardWrap.setPosition(nx, ny);
-              });
-              hit.on('dragend', function () {
-                if (phase !== 'feed') return;
-                var distToGuest = Phaser.Math.Distance.Between(cardWrap.x, cardWrap.y, 480, 238);
-                scene.tweens.add({
-                  targets: cardWrap,
-                  x: dragStartX,
-                  y: dragStartY,
-                  duration: 200,
-                  ease: 'Back.easeOut',
-                  onComplete: function () { cardWrap.setDepth(0); }
-                });
-                if (distToGuest <= 145 || draggedDist < 24) {
-                  serveTreatToGuest(tool, ti);
-                }
-              });
-            });
-
-            function unlockGoldenClubClimax() {
-              phase = 'club';
-              bubbleWrap.setVisible(false);
-              treatButtons.forEach(function (tb) {
-                scene.tweens.add({ targets: tb, alpha: 0, y: 530, duration: 240, onComplete: function () { tb.destroy(); } });
-              });
-
-              // Giant Sparkling Golden Dokkaebi Magic Club ("금 나와라 뚝딱!")
-              var clubWrap = scene.add.container(480, 430).setScale(0.1);
-              var clubAura = scene.add.circle(0, 0, 84, 0xfacc15, 0.28);
-              var clubBg = drawRoundedCard(scene, 0, 0, 268, 108, 30, 0xd97706, 0.96, 0xfef08a, 4.5);
-              var clubIcon = scene.add.sprite(-72, 0, 'spooky_props_sheet', 6).setDisplaySize(86, 86);
-              var clubTxt = scene.add.text(40, 0, '금 나와라\n뚝딱!', {
-                fontFamily: FONT_STACK, fontSize: '21px', fontStyle: '900', color: '#FFFFFF', align: 'center'
-              }).setOrigin(0.5);
-              var clubHit = scene.add.rectangle(0, 0, 268, 108, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-              clubWrap.add([clubAura, clubBg, clubIcon, clubTxt, clubHit]);
-              scene.modeContainer.add(clubWrap);
-
-              scene.tweens.add({ targets: clubWrap, scale: 1, duration: 360, ease: 'Back.easeOut' });
-              scene.tweens.add({ targets: clubIcon, angle: { from: -14, to: 14 }, duration: 280, yoyo: true, repeat: -1 });
-              if (Audio) Audio.speakByKey('spooky_club');
-
-              clubHit.on('pointerdown', function (p, lx, ly, ev) {
-                if (ev && ev.stopPropagation) ev.stopPropagation();
-                if (phase !== 'club') return;
-                phase = 'cleared';
-
-                if (Audio) {
-                  Audio.playDokkaebiClub();
-                  Audio.playFanfare();
-                  Audio.speakByKey('spooky_treasure');
-                }
-                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' }, { silent: true });
-                scene.cameras.main.shake(180, 0.009);
-                showBilingualToast('ABRACADABRA!', '금 나와라 뚝딱! 황금 엽전 보물 폭죽!');
-                scene.spawnStarburst(480, 238, 24);
-                scene.spawnConfettiShower();
-
-                // Shower of authentic Golden Yeopjeon Coin Pouches + Dokkaebi Flames!
-                for (var ti2 = 0; ti2 < 8; ti2++) {
-                  var isFlame = ti2 % 3 === 0;
-                  var drop = isFlame
-                    ? scene.add.image(480, 238, 'dokkaebi_flame_clean').setDisplaySize(54, 54).setDepth(62)
-                    : scene.add.sprite(480, 238, 'spooky_props_sheet', 15).setDisplaySize(60, 60).setDepth(62);
-                  scene.foregroundFxContainer.add(drop);
-                  var ang = -Math.PI * 0.88 + (Math.PI * 0.76 * ti2) / 7;
-                  scene.tweens.add({
-                    targets: drop,
-                    x: 480 + Math.cos(ang) * 235,
-                    y: 238 + Math.sin(ang) * 175,
-                    angle: Phaser.Math.Between(-220, 220),
-                    alpha: { from: 1, to: 0 },
-                    duration: 980,
-                    ease: 'Cubic.easeOut',
-                    onComplete: function () { drop.destroy(); }
-                  });
-                }
-
-                level += 1;
-                scene.time.delayedCall(2100, function () {
-                  if (appState && appState.mode === 'dokkaebi_magic') startBooHouseRound();
-                });
+          function spawnGoldCoinShower(cx, cy, count) {
+            for (var ci = 0; ci < count; ci++) {
+              var coin = scene.textures.exists('spooky_props_sheet')
+                ? scene.add.sprite(cx, cy, 'spooky_props_sheet', 15).setDisplaySize(50, 50).setDepth(74)
+                : scene.add.image(cx, cy, 'dokkaebi_flame_clean').setDisplaySize(44, 44).setDepth(74);
+              scene.foregroundFxContainer.add(coin);
+              var ang = -Math.PI * 0.9 + (Math.PI * 0.8 * ci) / Math.max(1, count - 1);
+              scene.tweens.add({
+                targets: coin,
+                x: cx + Math.cos(ang) * Phaser.Math.Between(140, 250),
+                y: cy + Math.sin(ang) * Phaser.Math.Between(100, 190),
+                angle: Phaser.Math.Between(-240, 240),
+                alpha: { from: 1, to: 0 }, duration: 760,
+                ease: 'Cubic.easeOut',
+                onComplete: function () { coin.destroy(); }
               });
             }
           }
 
+          function openGiantDoor(so) {
+            busyOpening = true;
+            if (Audio) Audio.playCreakDoor();
+            scene.tweens.add({ targets: dimOverlay, alpha: 0.56, duration: 160 });
+            scene.tweens.add({ targets: so.wrap, scaleX: 1.18, scaleY: 0.88, duration: 160, yoyo: true, ease: 'Back.easeOut' });
+
+            // 75% Giant 280px monster jumps right into your face; 25% Empty door -> CEILING FAKE-OUT!
+            var isFakeOut = Math.random() < 0.25;
+            var monster = MONSTER_POOL[Phaser.Math.Between(0, MONSTER_POOL.length - 1)];
+
+            scheduleSafe(180, function () {
+              if (roundCleared) return;
+              if (!isFakeOut) {
+                spawnGiantFaceBoo(monster, so.def.x, so.def.y, false);
+              } else {
+                // Empty door beat ("어? 없네...?") -> 0.55s later drops from CEILING!
+                if (Audio) Audio.playPop();
+                showBilingualToast('HUH?', '어? 없네... 어?! 천장을 봐!');
+                scheduleSafe(550, function () {
+                  if (roundCleared) return;
+                  spawnGiantFaceBoo(monster, 480, -40, true);
+                });
+              }
+            });
+          }
+
+          function spawnGiantFaceBoo(monster, sx, sy, fromCeiling) {
+            var hp = 2;
+            var booWrap = scene.add.container(sx, sy).setDepth(66).setScale(fromCeiling ? 0.85 : 0.25);
+            var booSpr = createMonsterImg(monster, 280);
+            var bsX = booSpr.scaleX; var bsY = booSpr.scaleY;
+            var booHit = scene.add.circle(0, 0, 148, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+            booWrap.add([booSpr, booHit]);
+            scene.foregroundFxContainer.add(booWrap);
+
+            if (Audio) {
+              Audio.playJumpScareSting();
+              Audio.playHeavyStomp();
+              Audio.speakBilingual('BOO!', fromCeiling ? '뒤에 있지롱! 까꿍! 2번 톡톡!' : '어흥! 까꿍! 2번 간지럽혀 봐!');
+            }
+            scene.cameras.main.flash(180, 254, 226, 226);
+            scene.cameras.main.shake(260, 0.017);
+            scene.playGroundedCharacterBounce(scene.lupa);
+            scene.playGroundedCharacterBounce(scene.mossi);
+            showBilingualToast(fromCeiling ? 'GOTCHA!!' : 'BOO!!', fromCeiling ? '뒤에 있지롱!! 까꿍!! 톡톡!' : '어흥!! 까꿍!! 2번 톡톡 잡자!');
+
+            // Slam straight into center-front!
+            scene.tweens.add({
+              targets: booWrap,
+              x: 480, y: 268,
+              scale: 1.55,
+              duration: 210,
+              ease: 'Back.easeOut',
+              onComplete: function () {
+                if (cleanedUp || !booWrap.active) return;
+                // Settle big & giggling in front of the player until tickled twice!
+                scene.tweens.add({
+                  targets: booWrap, scale: 1.12, duration: 190, ease: 'Sine.easeOut',
+                  onComplete: function () {
+                    if (cleanedUp || !booWrap.active) return;
+                    scene.tweens.add({ targets: booWrap, angle: { from: -6, to: 6 }, duration: 240, yoyo: true, repeat: -1 });
+                  }
+                });
+              }
+            });
+
+            booHit.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (hp <= 0 || roundCleared) return;
+              hp -= 1;
+              scene.spawnStarburst(booWrap.x, booWrap.y, 18);
+              scene.tweens.killTweensOf(booSpr);
+              booSpr.setScale(bsX, bsY);
+              scene.tweens.add({ targets: booSpr, scaleX: bsX * 1.24, scaleY: bsY * 0.78, duration: 100, yoyo: true });
+
+              if (hp > 0) {
+                if (Audio) { Audio.playDokkaebiClub(); Audio.playGiggle(); }
+                scene.cameras.main.shake(130, 0.009);
+                return;
+              }
+
+              // Defeated! Shower stars & coins and giggle away!
+              if (Audio) { Audio.playGiggle(); Audio.speakByKey('spooky_tickle'); }
+              if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' }, { silent: true });
+              spawnGoldCoinShower(480, 268, 7);
+              scene.tweens.killTweensOf(booWrap);
+              scene.tweens.add({
+                targets: booWrap, y: 120, scale: 0.14, angle: 420, alpha: 0, duration: 360, ease: 'Back.easeIn',
+                onComplete: function () {
+                  booWrap.destroy();
+                  clearedCount += 1;
+                  updateHud();
+                  scene.tweens.add({ targets: dimOverlay, alpha: 0.14, duration: 200 });
+                  busyOpening = false;
+                  if (clearedCount >= totalGoal) {
+                    startKingWindowFinale();
+                  } else {
+                    refreshAliveSpots();
+                  }
+                }
+              });
+            });
+          }
+
+          function startKingWindowFinale() {
+            if (finaleActive || roundCleared) return;
+            finaleActive = true;
+            busyOpening = true;
+
+            // All 3 spots shake wildly + lightning flash!
+            activeSpots.forEach(function (so) {
+              so.flame.setAlpha(1).setTint(0xfbbf24);
+              scene.tweens.killTweensOf(so.wrap);
+              scene.tweens.add({ targets: so.wrap, angle: { from: -9, to: 9 }, duration: 75, yoyo: true, repeat: -1 });
+            });
+            if (Audio) {
+              Audio.playLightningStrike();
+              Audio.playHeavyStomp();
+              Audio.speakByKey('spooky_king');
+            }
+            scene.cameras.main.flash(220, 224, 242, 254);
+            scene.cameras.main.shake(300, 0.016);
+            showBilingualToast('KING!!', '우르릉!! 창문을 뚫고 대왕 도깨비 등장!');
+
+            scheduleSafe(480, function () {
+              if (roundCleared) return;
+              activeSpots.forEach(calmSpot);
+              var hp = 4;
+              var kingWrap = scene.add.container(480, 232).setDepth(70).setScale(0.28);
+              var kingSpr = scene.add.image(0, 0, 'dokkaebi_king_clean').setDisplaySize(300, 300);
+              var kBsX = kingSpr.scaleX; var kBsY = kingSpr.scaleY;
+              var kHit = scene.add.circle(0, 0, 152, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+              var clubBadge = scene.textures.exists('spooky_props_sheet')
+                ? scene.add.sprite(110, 96, 'spooky_props_sheet', 6).setDisplaySize(86, 86)
+                : null;
+              kingWrap.add(clubBadge ? [kingSpr, clubBadge, kHit] : [kingSpr, kHit]);
+              scene.foregroundFxContainer.add(kingWrap);
+              if (clubBadge) scene.tweens.add({ targets: clubBadge, angle: { from: -16, to: 16 }, duration: 180, yoyo: true, repeat: -1 });
+
+              if (Audio) Audio.playJumpScareSting();
+              scene.tweens.add({ targets: kingWrap, scale: 1.06, duration: 280, ease: 'Back.easeOut' });
+              showBilingualToast('BONK!!', '황금 방망이로 4번 쿵! 쿵! 금 나와라 뚝딱!');
+
+              kHit.on('pointerdown', function (p, lx, ly, ev) {
+                if (ev && ev.stopPropagation) ev.stopPropagation();
+                if (hp <= 0 || roundCleared) return;
+                hp -= 1;
+                if (Audio) { Audio.playDokkaebiClub(); Audio.playHeavyStomp(); }
+                scene.cameras.main.shake(190, 0.014);
+                scene.spawnStarburst(480, 240, 20);
+                scene.tweens.killTweensOf(kingSpr);
+                kingSpr.setScale(kBsX, kBsY);
+                scene.tweens.add({ targets: kingSpr, scaleX: kBsX * 1.24, scaleY: kBsY * 0.78, duration: 110, yoyo: true });
+
+                if (hp <= 0) {
+                  if (Audio) Audio.playDokkaebiClub();
+                  spawnGoldCoinShower(480, 248, 8);
+                  scene.tweens.add({ targets: kingWrap, y: 80, scale: 0.14, angle: 540, alpha: 0, duration: 420, onComplete: function () { kingWrap.destroy(); } });
+                  showGoldenClubFinale();
+                }
+              });
+            });
+          }
+
+          function showGoldenClubFinale() {
+            if (roundCleared) return;
+            roundCleared = true;
+            var clubWrap = scene.add.container(480, 326).setDepth(78).setScale(0.15);
+            var clubBg = drawRoundedCard(scene, 0, 0, 290, 114, 30, 0xd97706, 0.96, 0xfef08a, 4.5);
+            var clubIcon = scene.textures.exists('spooky_props_sheet')
+              ? scene.add.sprite(-76, 0, 'spooky_props_sheet', 6).setDisplaySize(88, 88)
+              : null;
+            var clubTxt = scene.add.text(42, 0, '금 나와라\n뚝딱!', {
+              fontFamily: FONT_STACK, fontSize: '22px', fontStyle: '900', color: '#FFFFFF', align: 'center'
+            }).setOrigin(0.5);
+            var clubHit = scene.add.rectangle(0, 0, 290, 114, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+            clubWrap.add(clubIcon ? [clubBg, clubIcon, clubTxt, clubHit] : [clubBg, clubTxt, clubHit]);
+            scene.foregroundFxContainer.add(clubWrap);
+            scene.tweens.add({ targets: clubWrap, scale: 1, duration: 320, ease: 'Back.easeOut' });
+            if (Audio) Audio.speakByKey('spooky_club');
+            clubHit.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              clubHit.disableInteractive();
+              if (Audio) { Audio.playDokkaebiClub(); Audio.playFanfare(); Audio.speakByKey('spooky_treasure'); }
+              scene.cameras.main.shake(190, 0.012);
+              spawnGoldCoinShower(480, 248, 12);
+              scene.spawnConfettiShower();
+              scene.spawnStarburst(480, 260, 26);
+              level += 1;
+              scheduleSafe(2100, function () {
+                if (appState && appState.mode === 'dokkaebi_magic') startBooHouseRound();
+              });
+            });
+          }
+
+          scene.spookyCleanup = function () {
+            cleanedUp = true;
+            trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
+            trackedTimers = [];
+            scene.activeSpookyTick = null;
+          };
+
+          refreshAliveSpots();
           if (Audio) {
             Audio.playSpookyCreep();
-            Audio.speakBilingual('Knock knock!', '어디 숨었지? 흔들리는 곳을 똑똑 두드려봐!');
+            Audio.speakBilingual('Open it!', '흔들리는 큰 문과 창문을 확 열어봐!');
           }
         }
 
         startBooHouseRound();
+      },
+
+      // =========================================================================
+      // MODE 20: HAUNTED ATTIC DOOR WATCH (`spooky_door_watch`) — v6 Real-Time Tug-of-War Push-Back!
+      // ZERO pasted doors + Live progress 0->1 + Heavy Slam Push-Back + 0.14s Blackout 340px Lunge!
+      // =========================================================================
+      buildSpookyDoorWatchMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(88, 486, 872, 486);
+
+        var level = 1;
+        var cleanedUp = false;
+        var trackedTimers = [];
+        function scheduleSafe(ms, fn) {
+          var ev = scene.time.delayedCall(ms, function () {
+            if (cleanedUp) return;
+            fn();
+          });
+          trackedTimers.push(ev);
+          return ev;
+        }
+        function addTrackedEvent(cfg) {
+          var ev = scene.time.addEvent(cfg);
+          trackedTimers.push(ev);
+          return ev;
+        }
+
+        // Exact bg_spooky_attic.png openings (ZERO pasted door/window sprites!)
+        var OPENINGS = [
+          { id: 'window', x: 155, y: 255, size: 138 },
+          { id: 'center_door', x: 480, y: 270, size: 150 },
+          { id: 'closet', x: 790, y: 295, size: 146 },
+          { id: 'rafter', x: 480, y: 105, size: 120 }
+        ];
+        var MONSTERS = [
+          { key: 'boo_ghost_creep_clean', voice: 'spooky_boo' },
+          { sheet: 'spooky_night_sheet', frame: 1, voice: 'spooky_bat' },
+          { sheet: 'spooky_night_sheet', frame: 2, voice: 'spooky_pumpkin' },
+          { key: 'dokkaebi_creep_clean', voice: 'spooky_dokkaebi_boo' },
+          { sheet: 'spooky_night_sheet', frame: 3, voice: 'spooky_skeleton' }
+        ];
+
+        var maskKey = 'attic_fnaf_mask_tex';
+        var maskTex = scene.textures.exists(maskKey)
+          ? scene.textures.get(maskKey)
+          : scene.textures.createCanvas(maskKey, 960, 540);
+        var maskCtx = maskTex.getContext();
+
+        var lightX = 480;
+        var lightY = 270;
+        var lanternDim = 0.24;
+        var flashFull = false;
+        var activeAtticMove = null;
+
+        function startDoorWatchRound() {
+          scene.modeContainer.removeAll(true);
+          scene.foregroundFxContainer.removeAll(true);
+          trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
+          trackedTimers = [];
+          if (activeAtticMove) {
+            scene.input.off('pointermove', activeAtticMove);
+            scene.input.off('pointerdown', activeAtticMove);
+            activeAtticMove = null;
+          }
+
+          var goalBlocks = level === 1 ? 4 : (level === 2 ? 5 : 6);
+          var blockedCount = 0;
+          var bossActive = false;
+          var bossHp = level >= 4 ? 6 : 5;
+          var roundCleared = false;
+          var inJumpScare = false;
+          var lastHbAt = 0;
+          var spawnTimer = null;
+
+          // Progressive dawn light + FNAF darkness mask + pulsing danger border + blackout screen
+          var dawnTint = scene.add.rectangle(480, 270, 960, 540, 0xfef08a, 0).setDepth(14);
+          scene.modeContainer.add(dawnTint);
+
+          var darkSpr = scene.add.image(480, 270, maskKey).setDepth(46);
+          var dangerBorder = scene.add.graphics().setDepth(64).setAlpha(0);
+          dangerBorder.lineStyle(18, 0xef4444, 0.85);
+          dangerBorder.strokeRect(9, 9, 942, 522);
+          var blackoutRect = scene.add.rectangle(480, 270, 960, 540, 0x020108, 0).setDepth(66);
+          scene.foregroundFxContainer.add([darkSpr, dangerBorder, blackoutRect]);
+
+          // Top Dawn Clock Gauge (12시 -> 새벽 6시!)
+          var hudBg = drawRoundedCard(scene, 480, 44, 390, 48, 22, 0x1e1b4b, 0.94, 0xfacc15, 3).setDepth(74);
+          var lvTxt = scene.add.text(336, 44, 'Lv.' + level, {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: '900', color: '#FEF08A'
+          }).setOrigin(0.5).setDepth(75);
+          var clockTrack = scene.add.rectangle(502, 44, 210, 18, 0x334155, 1).setDepth(75);
+          var clockFill = scene.add.rectangle(397, 44, 8, 18, 0xfbbf24, 1).setOrigin(0, 0.5).setDepth(76);
+          var clockTxt = scene.add.text(636, 44, '12시', {
+            fontFamily: FONT_STACK, fontSize: '16px', fontStyle: '900', color: '#FDE047'
+          }).setOrigin(0.5).setDepth(75);
+          scene.foregroundFxContainer.add([hudBg, lvTxt, clockTrack, clockFill, clockTxt]);
+
+          function updateDawnGauge(ratio) {
+            var r = Phaser.Math.Clamp(ratio, 0, 1);
+            clockFill.width = Math.max(8, 210 * r);
+            var hr = r >= 1 ? 6 : Math.min(5, Math.floor(r * 6));
+            clockTxt.setText(hr === 0 ? '12시' : (hr >= 6 ? '새벽!' : (hr + '시')));
+            dawnTint.setAlpha(r * 0.28);
+          }
+
+          function redrawAtticMask() {
+            if (!maskCtx) return;
+            var baseAlpha = Math.max(0.28, (level >= 3 ? 0.88 : 0.78) - (blockedCount / Math.max(1, goalBlocks)) * 0.26);
+            darkSpr.setAlpha(flashFull ? 0.06 : 1);
+            maskCtx.globalCompositeOperation = 'source-over';
+            maskCtx.clearRect(0, 0, 960, 540);
+            maskCtx.fillStyle = 'rgba(6, 5, 18, ' + baseAlpha.toFixed(2) + ')';
+            maskCtx.fillRect(0, 0, 960, 540);
+
+            maskCtx.globalCompositeOperation = 'destination-out';
+            var fg = maskCtx.createRadialGradient(lightX, lightY, 36, lightX, lightY, 160);
+            fg.addColorStop(0, 'rgba(0,0,0,1)');
+            fg.addColorStop(0.72, 'rgba(0,0,0,0.88)');
+            fg.addColorStop(1, 'rgba(0,0,0,0)');
+            maskCtx.fillStyle = fg;
+            maskCtx.beginPath();
+            maskCtx.arc(lightX, lightY, 160, 0, Math.PI * 2);
+            maskCtx.fill();
+
+            [355, 605].forEach(function (lx) {
+              var wg = maskCtx.createRadialGradient(lx, 212, 8, lx, 212, 74);
+              wg.addColorStop(0, 'rgba(0,0,0,' + lanternDim.toFixed(2) + ')');
+              wg.addColorStop(1, 'rgba(0,0,0,0)');
+              maskCtx.fillStyle = wg;
+              maskCtx.beginPath();
+              maskCtx.arc(lx, 212, 74, 0, Math.PI * 2);
+              maskCtx.fill();
+            });
+            maskTex.refresh();
+          }
+
+          var slots = OPENINGS.map(function (op, idx) {
+            var wrap = scene.add.container(op.x, op.y).setDepth(34);
+            var monsterSpr = scene.add.image(0, 0, 'boo_ghost_creep_clean').setDisplaySize(op.size, op.size).setAlpha(0);
+            var mBsX = monsterSpr.scaleX; var mBsY = monsterSpr.scaleY;
+            var warnRing = scene.add.graphics().setDepth(52);
+            var eyeFlame = scene.add.image(op.x, op.y - 30, 'dokkaebi_flame_clean').setDisplaySize(48, 48).setAlpha(0).setDepth(54);
+            var hit = scene.add.circle(0, 0, op.id === 'rafter' ? 84 : 104, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+            wrap.add([monsterSpr, hit]);
+            scene.modeContainer.add(wrap);
+            scene.foregroundFxContainer.add([warnRing, eyeFlame]);
+
+            var slotObj = {
+              def: op, idx: idx, wrap: wrap, monsterSpr: monsterSpr,
+              monsterBaseScaleX: mBsX, monsterBaseScaleY: mBsY,
+              warnRing: warnRing, eyeFlame: eyeFlame,
+              occupied: false, intrusion: null
+            };
+
+            hit.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              lightX = op.x; lightY = op.y;
+              redrawAtticMask();
+              if (roundCleared || inJumpScare) return;
+              if (bossActive && op.id === 'center_door') {
+                handleBossSlam();
+                return;
+              }
+              if (slotObj.occupied && slotObj.intrusion && !slotObj.intrusion.resolved) {
+                pushBackSlot(slotObj);
+              } else if (Audio) {
+                Audio.playDoorSlam();
+              }
+            });
+            return slotObj;
+          });
+
+          function clearAllIntrusions() {
+            slots.forEach(function (s) {
+              if (s.intrusion) s.intrusion.resolved = true;
+              s.occupied = false; s.intrusion = null;
+              s.eyeFlame.setAlpha(0).clearTint();
+              s.warnRing.clear();
+              scene.tweens.killTweensOf(s.monsterSpr);
+              s.monsterSpr.setAlpha(0).setAngle(0);
+            });
+            dangerBorder.setAlpha(0);
+          }
+
+          function showGoldenBellFlash(x, y) {
+            if (!scene.textures.exists('spooky_night_sheet')) return;
+            var bell = scene.add.sprite(x, y - 16, 'spooky_night_sheet', 13).setDisplaySize(94, 94).setDepth(68);
+            var bsX = bell.scaleX; var bsY = bell.scaleY;
+            bell.setScale(bsX * 0.3, bsY * 0.3);
+            scene.foregroundFxContainer.add(bell);
+            scene.tweens.add({
+              targets: bell, scaleX: bsX * 1.28, scaleY: bsY * 1.28, y: y - 58,
+              alpha: { from: 1, to: 0 }, duration: 480, ease: 'Back.easeOut',
+              onComplete: function () { bell.destroy(); }
+            });
+          }
+
+          function pushBackSlot(slotObj) {
+            var intr = slotObj.intrusion;
+            if (!intr || intr.resolved) return;
+            // Physical push-back combat!
+            var pushAmt = level === 1 ? 0.56 : (level === 2 ? 0.44 : 0.40);
+            intr.progress = Math.max(0, intr.progress - pushAmt);
+
+            if (Audio) { Audio.playDoorSlam(); Audio.playHeavyStomp(); }
+            scene.cameras.main.shake(150, 0.012);
+            showGoldenBellFlash(slotObj.def.x, slotObj.def.y);
+            scene.spawnStarburst(slotObj.def.x, slotObj.def.y, 14);
+            scene.cameras.main.flash(90, 254, 240, 138);
+
+            // Instant recoil shrink!
+            var s = 0.35 + intr.progress * 1.2;
+            slotObj.monsterSpr.setTint(0xfef08a);
+            scheduleSafe(90, function () { if (slotObj.monsterSpr && slotObj.monsterSpr.active) slotObj.monsterSpr.clearTint(); });
+            scene.tweens.killTweensOf(slotObj.monsterSpr);
+            slotObj.monsterSpr.setScale(slotObj.monsterBaseScaleX * Math.max(0.2, s * 0.72), slotObj.monsterBaseScaleY * Math.max(0.2, s * 0.72));
+
+            if (intr.progress <= 0.01) {
+              // Banished! Door slammed shut!
+              intr.resolved = true;
+              slotObj.occupied = false; slotObj.intrusion = null;
+              slotObj.eyeFlame.setAlpha(0).clearTint();
+              slotObj.warnRing.clear();
+              scene.tweens.add({
+                targets: slotObj.monsterSpr,
+                scaleX: slotObj.monsterBaseScaleX * 0.1, scaleY: slotObj.monsterBaseScaleY * 0.1,
+                alpha: 0, angle: 360, duration: 240,
+                onComplete: function () { slotObj.monsterSpr.setAngle(0); }
+              });
+              if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
+              if (Audio) Audio.speakByKey('door_slam');
+              blockedCount += 1;
+              updateDawnGauge(blockedCount / goalBlocks);
+              redrawAtticMask();
+              showBilingualToast('SLAM!!', '쾅! 문을 꽉 닫아 밀어냈어요!');
+
+              if (blockedCount >= goalBlocks && !roundCleared) {
+                if (level >= 2 && !bossActive) startKingBoss();
+                else triggerDawnVictory();
+              }
+            }
+          }
+
+          function triggerBlackoutJumpScare(slotObj) {
+            if (cleanedUp || roundCleared || bossActive || inJumpScare) return;
+            var intr = slotObj.intrusion;
+            if (!intr || intr.resolved) return;
+            intr.resolved = true;
+            inJumpScare = true;
+            clearAllIntrusions();
+
+            // 0.14s pitch-black blackout -> 340px fullscreen jump-scare-lite!
+            blackoutRect.setAlpha(0.95);
+            scheduleSafe(140, function () {
+              if (cleanedUp || roundCleared) return;
+              blackoutRect.setAlpha(0);
+              if (Audio) { Audio.playJumpScareSting(); Audio.speakByKey(intr.monster.voice); }
+              scene.cameras.main.flash(220, 239, 68, 68);
+              scene.cameras.main.shake(460, 0.020);
+              showBilingualToast('BOO!!', '으아악!! 들어왔다!! 까꿍!!');
+
+              var scareSpr = intr.monster.key && scene.textures.exists(intr.monster.key)
+                ? scene.add.image(480, 270, intr.monster.key).setDisplaySize(340, 340).setDepth(70)
+                : scene.add.sprite(480, 270, intr.monster.sheet, intr.monster.frame).setDisplaySize(340, 340).setDepth(70);
+              var scX = scareSpr.scaleX; var scY = scareSpr.scaleY;
+              scareSpr.setScale(scX * 0.45, scY * 0.45);
+              scene.foregroundFxContainer.add(scareSpr);
+              scene.tweens.add({
+                targets: scareSpr, scaleX: scX * 1.15, scaleY: scY * 1.15, duration: 180, ease: 'Back.easeOut',
+                onComplete: function () {
+                  scheduleSafe(450, function () {
+                    scene.tweens.add({
+                      targets: scareSpr, scaleX: scX * 0.2, scaleY: scY * 0.2, alpha: 0, duration: 240,
+                      onComplete: function () { scareSpr.destroy(); inJumpScare = false; }
+                    });
+                  });
+                }
+              });
+            });
+          }
+
+          function spawnDoorThreat() {
+            if (cleanedUp || roundCleared || bossActive || inJumpScare || !appState || appState.mode !== 'spooky_door_watch') return;
+            var maxOpen = level >= 2 ? 4 : 3;
+            var maxActive = level >= 3 ? 2 : 1;
+            var activeCount = slots.filter(function (s) { return s.occupied; }).length;
+            if (activeCount >= maxActive) return;
+
+            var free = slots.slice(0, maxOpen).filter(function (s) { return !s.occupied; });
+            if (free.length === 0) return;
+
+            var slotObj = free[Phaser.Math.Between(0, free.length - 1)];
+            var monster = slotObj.def.id === 'rafter' ? MONSTERS[1] : MONSTERS[Phaser.Math.Between(0, MONSTERS.length - 1)];
+            slotObj.occupied = true;
+
+            if (monster.key && scene.textures.exists(monster.key)) {
+              slotObj.monsterSpr.setTexture(monster.key).setDisplaySize(slotObj.def.size, slotObj.def.size);
+            } else {
+              slotObj.monsterSpr.setTexture(monster.sheet, monster.frame).setDisplaySize(slotObj.def.size, slotObj.def.size);
+            }
+            slotObj.monsterBaseScaleX = slotObj.monsterSpr.scaleX;
+            slotObj.monsterBaseScaleY = slotObj.monsterSpr.scaleY;
+            slotObj.monsterSpr.setAlpha(0.85).setScale(slotObj.monsterBaseScaleX * 0.35, slotObj.monsterBaseScaleY * 0.35);
+            slotObj.eyeFlame.setAlpha(0.95).setTint(0xc084fc);
+            if (Audio) {
+              if (slotObj.def.id === 'rafter') Audio.playBatSwoop();
+              else Audio.playCreakDoor();
+            }
+
+            slotObj.intrusion = {
+              monster: monster,
+              progress: 0.14,
+              speed: Math.min(0.32, 0.16 + level * 0.032),
+              resolved: false
+            };
+          }
+
+          var kingSpr = null; var kingBsX = 1; var kingBsY = 1; var bossProgress = 0.25;
+          function startKingBoss() {
+            bossActive = true; bossHp = level >= 4 ? 6 : 5; bossProgress = 0.28;
+            if (spawnTimer) spawnTimer.remove(false);
+            clearAllIntrusions();
+            flashFull = true; redrawAtticMask();
+            kingSpr = scene.add.image(480, 268, 'dokkaebi_king_clean').setDisplaySize(230, 230).setDepth(62);
+            kingBsX = kingSpr.scaleX; kingBsY = kingSpr.scaleY;
+            kingSpr.setScale(kingBsX * 0.55, kingBsY * 0.55);
+            scene.foregroundFxContainer.add(kingSpr);
+            if (Audio) { Audio.playHeavyStomp(); Audio.playThunderBoo(); Audio.speakByKey('spooky_king'); }
+            scene.cameras.main.shake(260, 0.015);
+            showBilingualToast('BOSS!!', '대왕 도깨비가 문을 쾅쾅! 빠르게 ' + bossHp + '번 밀어내!');
+          }
+
+          var bossRecoilUntil = 0;
+          function handleBossSlam() {
+            if (!bossActive || bossHp <= 0 || roundCleared) return;
+            bossHp -= 1;
+            bossProgress = Math.max(0.18, bossProgress - 0.16);
+            bossRecoilUntil = scene.time.now + 240;
+            if (Audio) { Audio.playDoorSlam(); Audio.playHeavyStomp(); }
+            showGoldenBellFlash(480, 270);
+            scene.cameras.main.shake(170, 0.013);
+            scene.spawnStarburst(480, 268, 18);
+            if (kingSpr && kingSpr.active) {
+              scene.tweens.killTweensOf(kingSpr);
+              kingSpr.setScale(kingBsX * 1.1, kingBsY * 1.1);
+              scene.tweens.add({ targets: kingSpr, scaleX: kingBsX * 0.68, scaleY: kingBsY * 0.68, duration: 110, yoyo: true });
+            }
+            if (bossHp <= 0) {
+              bossActive = false;
+              if (kingSpr && kingSpr.active) {
+                scene.tweens.add({ targets: kingSpr, y: -120, angle: 540, alpha: 0, duration: 480, onComplete: function () { kingSpr.destroy(); } });
+              }
+              triggerDawnVictory();
+            }
+          }
+
+          function triggerDawnVictory() {
+            if (roundCleared) return;
+            roundCleared = true;
+            if (spawnTimer) spawnTimer.remove(false);
+            clearAllIntrusions();
+            flashFull = true; redrawAtticMask();
+            updateDawnGauge(1);
+            dawnTint.setAlpha(0.42);
+            if (Audio) { Audio.playFanfare(); Audio.speakByKey('door_watch_dawn'); }
+            showBilingualToast('MORNING SUN!!', '우와! 찬란한 아침 햇살! 다락방 방어 성공!');
+            scene.spawnConfettiShower();
+            level += 1;
+            scheduleSafe(2200, function () {
+              if (appState && appState.mode === 'spooky_door_watch') startDoorWatchRound();
+            });
+          }
+
+          // Real-time frame-by-frame tug-of-war progression!
+          scene.activeSpookyTick = function (time, delta) {
+            if (cleanedUp || roundCleared || inJumpScare) return;
+            var dt = Math.min(0.05, (delta || 16) / 1000);
+            var maxProg = 0;
+
+            if (bossActive && kingSpr && kingSpr.active) {
+              bossProgress = Math.min(0.92, bossProgress + dt * 0.08);
+              if (time >= bossRecoilUntil) {
+                var ks = 0.65 + bossProgress * 0.85;
+                kingSpr.setScale(kingBsX * ks, kingBsY * ks);
+              }
+              maxProg = bossProgress;
+            } else {
+              for (var i = 0; i < slots.length; i++) {
+                var s = slots[i];
+                if (!s.occupied || !s.intrusion || s.intrusion.resolved) continue;
+                var intr = s.intrusion;
+                intr.progress += intr.speed * dt;
+                if (intr.progress > maxProg) maxProg = intr.progress;
+
+                var sc = 0.35 + Math.min(1, intr.progress) * 1.2;
+                s.monsterSpr.setScale(s.monsterBaseScaleX * sc, s.monsterBaseScaleY * sc);
+                s.monsterSpr.setAlpha(0.65 + intr.progress * 0.35);
+
+                // Expanding warning ring & color ramp (purple -> blazing red)
+                s.warnRing.clear();
+                var ringColor = intr.progress > 0.6 ? 0xef4444 : 0xa855f7;
+                s.warnRing.lineStyle(5 + intr.progress * 6, ringColor, 0.45 + intr.progress * 0.5);
+                s.warnRing.strokeCircle(s.def.x, s.def.y, 44 + intr.progress * 58);
+                s.eyeFlame.setTint(intr.progress > 0.6 ? 0xef4444 : 0xc084fc);
+
+                if (intr.progress >= 1.0) {
+                  triggerBlackoutJumpScare(s);
+                  return;
+                }
+              }
+            }
+
+            if (maxProg > 0.6) {
+              dangerBorder.setAlpha(0.35 + 0.55 * Math.abs(Math.sin(time * 0.014)));
+              var hbGap = Math.max(240, 620 - (maxProg - 0.6) * 900);
+              if (time - lastHbAt > hbGap) {
+                lastHbAt = time;
+                if (Audio) Audio.playHeartbeat(0.95);
+              }
+            } else {
+              dangerBorder.setAlpha(0);
+            }
+          };
+
+          var onMove = function (pointer) {
+            if (cleanedUp || !appState || appState.mode !== 'spooky_door_watch') return;
+            lightX = Phaser.Math.Clamp(pointer.x, 40, 920);
+            lightY = Phaser.Math.Clamp(pointer.y, 48, 500);
+            redrawAtticMask();
+          };
+          activeAtticMove = onMove;
+          scene.input.on('pointermove', onMove);
+          scene.input.on('pointerdown', onMove);
+
+          if (level >= 3) {
+            addTrackedEvent({
+              delay: 320, loop: true,
+              callback: function () {
+                if (cleanedUp || roundCleared || !appState || appState.mode !== 'spooky_door_watch') return;
+                lanternDim = Math.random() < 0.28 ? 0.04 : 0.24;
+                redrawAtticMask();
+              }
+            });
+          }
+
+          spawnTimer = addTrackedEvent({
+            delay: Math.max(1150, 1950 - level * 180),
+            loop: true,
+            callback: spawnDoorThreat
+          });
+          scheduleSafe(420, spawnDoorThreat);
+
+          scene.spookyCleanup = function () {
+            cleanedUp = true;
+            clearAllIntrusions();
+            trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
+            trackedTimers = [];
+            if (spawnTimer) spawnTimer.remove(false);
+            scene.input.off('pointermove', onMove);
+            scene.input.off('pointerdown', onMove);
+            scene.activeSpookyTick = null;
+          };
+
+          flashFull = false;
+          redrawAtticMask();
+          if (Audio) {
+            Audio.playSpookyCreep();
+            Audio.speakBilingual('Push back!', '괴물이 밀고 들어와! 여러 번 쾅쾅 막아줘!');
+          }
+        }
+
+        startDoorWatchRound();
+      },
+
+      // =========================================================================
+      // MODE 21: COBWEB NIGHT FOREST (`spooky_cobweb_forest`) — v5 Horror Mist & Escalating Speed!
+      // Dark Mist CanvasTexture + 0.35s Eye Telegraph + 3D Perspective Zoom + Lightning Bolt + Double Spawn!
+      // =========================================================================
+      buildSpookyCobwebForestMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(94, 482, 866, 482);
+
+        var level = 1;
+        var cleanedUp = false;
+        var trackedTimers = [];
+        function scheduleSafe(ms, fn) {
+          var ev = scene.time.delayedCall(ms, function () {
+            if (cleanedUp) return;
+            fn();
+          });
+          trackedTimers.push(ev);
+          return ev;
+        }
+        function addTrackedEvent(cfg) {
+          var ev = scene.time.addEvent(cfg);
+          trackedTimers.push(ev);
+          return ev;
+        }
+
+        // Dark pitch-black upper canopy mist & eerie bottom fog (CanvasTexture)
+        var mistTexKey = 'forest_dark_mist_tex';
+        if (!scene.textures.exists(mistTexKey)) {
+          var mt = scene.textures.createCanvas(mistTexKey, 960, 540);
+          var mc = mt.getContext();
+          var topGrad = mc.createLinearGradient(0, 0, 0, 260);
+          topGrad.addColorStop(0, 'rgba(4, 3, 16, 0.90)');
+          topGrad.addColorStop(0.55, 'rgba(10, 7, 28, 0.48)');
+          topGrad.addColorStop(1, 'rgba(10, 7, 28, 0)');
+          mc.fillStyle = topGrad;
+          mc.fillRect(0, 0, 960, 260);
+          var vig = mc.createRadialGradient(480, 320, 170, 480, 320, 580);
+          vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          vig.addColorStop(1, 'rgba(5, 3, 18, 0.72)');
+          mc.fillStyle = vig;
+          mc.fillRect(0, 0, 960, 540);
+          mt.refresh();
+        }
+
+        function getSpeedProfile(lv) {
+          if (lv === 1) return { dropMs: 3400, spawnMs: 1650, goal: 6, doubleSpawn: false };
+          if (lv === 2) return { dropMs: 2550, spawnMs: 1280, goal: 8, doubleSpawn: false };
+          if (lv === 3) return { dropMs: 1950, spawnMs: 980, goal: 10, doubleSpawn: true };
+          return { dropMs: 1650, spawnMs: 840, goal: 10, doubleSpawn: true };
+        }
+
+        function startForestRound() {
+          scene.modeContainer.removeAll(true);
+          scene.foregroundFxContainer.removeAll(true);
+          trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
+          trackedTimers = [];
+
+          var prof = getSpeedProfile(level);
+          var targetClears = prof.goal;
+          var clearedCount = 0;
+          var bossActive = false;
+          var roundCleared = false;
+          var critters = [];
+          var spawnTimer = null;
+          var webTimer = null;
+          var lastHbAt = 0;
+
+          // Dark mist layer + Lv.3+ blackout storm overlay
+          var mistImg = scene.add.image(480, 270, mistTexKey).setDepth(42);
+          var stormDark = scene.add.rectangle(480, 270, 960, 540, 0x050214, 0).setDepth(44);
+          scene.foregroundFxContainer.add([mistImg, stormDark]);
+
+          // Bottom-center launcher lantern (fires lightning orb bolt up to finger!)
+          var launcherSpr = scene.textures.exists('spooky_night_sheet')
+            ? scene.add.sprite(480, 496, 'spooky_night_sheet', 14).setDisplaySize(64, 64).setDepth(64)
+            : null;
+          var launcherBsX = launcherSpr ? launcherSpr.scaleX : 1;
+          var launcherBsY = launcherSpr ? launcherSpr.scaleY : 1;
+          if (launcherSpr) scene.foregroundFxContainer.add(launcherSpr);
+
+          // Top Progress HUD
+          var hudBg = drawRoundedCard(scene, 480, 44, 340, 48, 22, 0x1e1b4b, 0.94, 0x38bdf8, 3).setDepth(72);
+          var lvTxt = scene.add.text(356, 44, 'Lv.' + level, {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: '900', color: '#FEF08A'
+          }).setOrigin(0.5).setDepth(73);
+          var orbIcon = scene.textures.exists('spooky_night_sheet')
+            ? scene.add.sprite(432, 44, 'spooky_night_sheet', 14).setDisplaySize(34, 34).setDepth(73)
+            : null;
+          var countTxt = scene.add.text(530, 44, '0 / ' + targetClears, {
+            fontFamily: FONT_STACK, fontSize: '20px', fontStyle: '900', color: '#FFFFFF'
+          }).setOrigin(0.5).setDepth(73);
+          scene.foregroundFxContainer.add(orbIcon ? [hudBg, lvTxt, orbIcon, countTxt] : [hudBg, lvTxt, countTxt]);
+
+          function updateCount() {
+            countTxt.setText(clearedCount + ' / ' + targetClears);
+          }
+
+          function fireLightningBoltTo(tx, ty) {
+            if (launcherSpr && launcherSpr.active) {
+              scene.tweens.killTweensOf(launcherSpr);
+              launcherSpr.setScale(launcherBsX, launcherBsY);
+              scene.tweens.add({ targets: launcherSpr, scaleX: launcherBsX * 1.28, scaleY: launcherBsY * 1.28, duration: 90, yoyo: true });
+            }
+            var boltGfx = scene.add.graphics().setDepth(66);
+            boltGfx.lineStyle(5, 0xfef08a, 0.95);
+            var midX = (480 + tx) / 2 + Phaser.Math.Between(-28, 28);
+            var midY = (496 + ty) / 2 + Phaser.Math.Between(-18, 18);
+            boltGfx.beginPath();
+            boltGfx.moveTo(480, 488);
+            boltGfx.lineTo(midX, midY);
+            boltGfx.lineTo(tx, ty);
+            boltGfx.strokePath();
+            scene.foregroundFxContainer.add(boltGfx);
+            scene.tweens.add({ targets: boltGfx, alpha: 0, duration: 220, onComplete: function () { boltGfx.destroy(); } });
+
+            if (scene.textures.exists('spooky_night_sheet')) {
+              var orb = scene.add.sprite(tx, ty, 'spooky_night_sheet', 14).setDisplaySize(108, 108).setDepth(68);
+              var orbBsX = orb.scaleX; var orbBsY = orb.scaleY;
+              orb.setScale(orbBsX * 0.35, orbBsY * 0.35);
+              scene.foregroundFxContainer.add(orb);
+              scene.tweens.add({
+                targets: orb,
+                scaleX: orbBsX * 1.38, scaleY: orbBsY * 1.38,
+                alpha: { from: 1, to: 0 }, duration: 340,
+                onComplete: function () { orb.destroy(); }
+              });
+            }
+            scene.spawnStarburst(tx, ty, 16);
+          }
+
+          function spawnSingleForestCritter() {
+            if (cleanedUp || roundCleared || bossActive || !appState || appState.mode !== 'spooky_cobweb_forest') return;
+            var roll = Phaser.Math.Between(0, 2);
+            var kind = roll === 0 ? 'spider' : (roll === 1 ? 'bat' : 'pumpkin');
+            var frame = kind === 'spider' ? 0 : (kind === 'bat' ? 1 : 2);
+            var sx, sy, tx, ty;
+            if (kind === 'spider') {
+              sx = Phaser.Math.Between(160, 800); sy = 76; tx = sx; ty = 446;
+            } else if (kind === 'bat') {
+              sx = Phaser.Math.Between(0, 1) === 0 ? 78 : 882; sy = Phaser.Math.Between(118, 224); tx = 480; ty = 426;
+            } else {
+              sx = Phaser.Math.Between(200, 760); sy = Phaser.Math.Between(106, 200);
+              tx = Phaser.Math.Clamp(sx + Phaser.Math.Between(-95, 95), 170, 790); ty = 436;
+            }
+
+            // 0.35s ominous eye-glint telegraph in the dark canopy before emergence!
+            var telegraph = scene.add.image(sx, sy, 'dokkaebi_flame_clean')
+              .setDisplaySize(54, 54)
+              .setTint(kind === 'pumpkin' ? 0xfb923c : (kind === 'bat' ? 0xe879f9 : 0x7dd3fc))
+              .setDepth(52);
+            var tgX = telegraph.scaleX; var tgY = telegraph.scaleY;
+            telegraph.setScale(tgX * 0.25, tgY * 0.25);
+            scene.foregroundFxContainer.add(telegraph);
+            scene.tweens.add({ targets: telegraph, scaleX: tgX * 1.25, scaleY: tgY * 1.25, alpha: { from: 1, to: 0.1 }, duration: 350, onComplete: function () { telegraph.destroy(); } });
+
+            scheduleSafe(350, function () {
+              if (cleanedUp || roundCleared || bossActive || !appState || appState.mode !== 'spooky_cobweb_forest') return;
+              var threadGfx = null;
+              if (kind === 'spider') {
+                threadGfx = scene.add.graphics().setDepth(32);
+                scene.modeContainer.add(threadGfx);
+                if (Audio) Audio.playSpiderDrop();
+              } else if (kind === 'bat') {
+                if (Audio) Audio.playBatSwoop();
+              }
+
+              // 3D perspective zoom: Container starts small (0.55) -> looms huge (1.38)!
+              var wrap = scene.add.container(sx, sy).setDepth(48).setScale(0.55);
+              var spr = scene.textures.exists('spooky_night_sheet')
+                ? scene.add.sprite(0, 0, 'spooky_night_sheet', frame).setDisplaySize(104, 104)
+                : scene.add.image(0, 0, 'boo_ghost_creep_clean').setDisplaySize(104, 104);
+              var hit = scene.add.circle(0, 0, 72, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+              wrap.add([spr, hit]);
+              scene.foregroundFxContainer.add(wrap);
+
+              var cObj = { wrap: wrap, spr: spr, threadGfx: threadGfx, kind: kind, alive: true, tween: null };
+              critters.push(cObj);
+
+              function defeatCritter() {
+                if (!cObj.alive || roundCleared) return;
+                cObj.alive = false;
+                if (cObj.tween) cObj.tween.stop();
+                if (Audio) {
+                  Audio.playLightningStrike();
+                  Audio.speakByKey(kind === 'spider' ? 'spooky_spider' : (kind === 'bat' ? 'spooky_bat' : 'spooky_pumpkin'));
+                }
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
+                fireLightningBoltTo(wrap.x, wrap.y);
+                scene.tweens.add({
+                  targets: wrap, scale: 0.1, angle: 360, alpha: 0, duration: 260,
+                  onComplete: function () {
+                    if (cObj.threadGfx) cObj.threadGfx.destroy();
+                    wrap.destroy();
+                  }
+                });
+
+                clearedCount += 1;
+                updateCount();
+                if (clearedCount >= targetClears && !roundCleared) {
+                  if (level >= 4 && !bossActive) spawnPumpkinBoss();
+                  else triggerForestVictory();
+                }
+              }
+
+              hit.on('pointerdown', function (p, lx, ly, ev) {
+                if (ev && ev.stopPropagation) ev.stopPropagation();
+                defeatCritter();
+              });
+              hit.on('pointerover', function (pointer) {
+                if (pointer.isDown) defeatCritter();
+              });
+
+              cObj.tween = scene.tweens.add({
+                targets: wrap, x: tx, y: ty, scale: 1.38,
+                duration: prof.dropMs, ease: 'Sine.easeIn',
+                onUpdate: function () {
+                  if (cObj.threadGfx && cObj.alive) {
+                    cObj.threadGfx.clear();
+                    cObj.threadGfx.lineStyle(3, 0xe2e8f0, 0.85);
+                    cObj.threadGfx.lineBetween(sx, 0, wrap.x, wrap.y - 30 * wrap.scaleY);
+                  }
+                },
+                onComplete: function () {
+                  if (!cObj.alive) return;
+                  cObj.alive = false;
+                  if (cObj.threadGfx) cObj.threadGfx.destroy();
+                  if (Audio) Audio.playThunderBoo();
+                  scene.cameras.main.shake(220, 0.014);
+                  scene.cameras.main.flash(140, 126, 34, 206);
+                  showBilingualToast('BOO!!', '부우! 까꿍! 히히 다음엔 번개로 톡!');
+                  scene.tweens.add({ targets: wrap, scale: 1.75, alpha: 0, duration: 360, onComplete: function () { wrap.destroy(); } });
+                }
+              });
+            });
+          }
+
+          function spawnForestWave() {
+            spawnSingleForestCritter();
+            if (prof.doubleSpawn && !bossActive && !roundCleared) {
+              scheduleSafe(260, spawnSingleForestCritter);
+            }
+          }
+
+          // Lv.2+ Giant Cobweb Overlay to Rip Apart for Bonus Stars!
+          function spawnGiantCobweb() {
+            if (cleanedUp || roundCleared || level < 2 || !scene.textures.exists('spooky_night_sheet')) return;
+            var wx = Phaser.Math.Between(240, 720);
+            var wy = Phaser.Math.Between(180, 320);
+            var webSpr = scene.add.sprite(wx, wy, 'spooky_night_sheet', 7)
+              .setDisplaySize(232, 232).setAlpha(0.9).setDepth(58).setInteractive({ useHandCursor: true });
+            var webBsX = webSpr.scaleX; var webBsY = webSpr.scaleY;
+            scene.foregroundFxContainer.add(webSpr);
+            var rip = function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (!webSpr.active) return;
+              webSpr.disableInteractive();
+              if (Audio) { Audio.playPop(); Audio.speakByKey('cobweb_clear'); }
+              showBilingualToast('RIP!!', '찌익! 거미줄 청소 보너스 별!');
+              scene.spawnStarburst(wx, wy, 14);
+              scene.tweens.add({ targets: webSpr, scaleX: webBsX * 1.45, scaleY: webBsY * 1.45, alpha: 0, angle: 90, duration: 260, onComplete: function () { webSpr.destroy(); } });
+            };
+            webSpr.on('pointerdown', rip);
+            webSpr.on('pointerover', function (pointer) { if (pointer.isDown) rip(); });
+          }
+
+          function spawnPumpkinBoss() {
+            bossActive = true;
+            if (spawnTimer) spawnTimer.remove(false);
+            stormDark.setAlpha(0);
+            var hp = 5;
+            var bossWrap = scene.add.container(300, 220).setDepth(64).setScale(0.35);
+            var bossSpr = scene.textures.exists('spooky_night_sheet')
+              ? scene.add.sprite(0, 0, 'spooky_night_sheet', 2).setDisplaySize(214, 214)
+              : scene.add.image(0, 0, 'dokkaebi_king_clean').setDisplaySize(214, 214);
+            var bossBsX = bossSpr.scaleX; var bossBsY = bossSpr.scaleY;
+            var bossHit = scene.add.circle(0, 0, 114, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+            bossWrap.add([bossSpr, bossHit]);
+            scene.foregroundFxContainer.add(bossWrap);
+            scene.tweens.add({ targets: bossWrap, scale: 1.05, duration: 300, ease: 'Back.easeOut' });
+            scene.tweens.add({ targets: bossWrap, x: 660, y: 270, duration: 860, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+            if (Audio) { Audio.playThunderBoo(); Audio.speakByKey('spooky_pumpkin'); }
+            showBilingualToast('FAST BOSS!!', '초고속 왕 호박유령! 번개 구슬로 5번 톡톡!');
+
+            bossHit.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (hp <= 0) return;
+              hp -= 1;
+              if (Audio) Audio.playLightningStrike();
+              fireLightningBoltTo(bossWrap.x, bossWrap.y);
+              scene.cameras.main.shake(170, 0.012);
+              scene.tweens.killTweensOf(bossSpr);
+              bossSpr.setScale(bossBsX, bossBsY);
+              scene.tweens.add({ targets: bossSpr, scaleX: bossBsX * 1.25, scaleY: bossBsY * 0.78, duration: 110, yoyo: true });
+              if (hp <= 0) {
+                bossActive = false;
+                scene.tweens.add({ targets: bossWrap, scale: 0.1, alpha: 0, angle: 360, duration: 360, onComplete: function () { bossWrap.destroy(); } });
+                triggerForestVictory();
+              }
+            });
+          }
+
+          function triggerForestVictory() {
+            if (roundCleared) return;
+            roundCleared = true;
+            if (spawnTimer) spawnTimer.remove(false);
+            if (webTimer) webTimer.remove(false);
+            stormDark.setAlpha(0);
+            if (scene.textures.exists('spooky_night_sheet')) {
+              var chest = scene.add.sprite(480, 290, 'spooky_night_sheet', 15).setDisplaySize(172, 172).setDepth(70);
+              var chX = chest.scaleX; var chY = chest.scaleY;
+              chest.setScale(chX * 0.2, chY * 0.2);
+              scene.foregroundFxContainer.add(chest);
+              scene.tweens.add({ targets: chest, scaleX: chX * 1.15, scaleY: chY * 1.15, duration: 420, ease: 'Back.easeOut' });
+            }
+            if (Audio) { Audio.playChestOpen(); Audio.playFanfare(); Audio.speakByKey('spooky_treasure'); }
+            showBilingualToast('CANDY CHEST!!', '우와! 숲밤 탐험 성공! 사탕 보물상자 팡!');
+            scene.spawnConfettiShower();
+            level += 1;
+            scheduleSafe(2200, function () {
+              if (appState && appState.mode === 'spooky_cobweb_forest') startForestRound();
+            });
+          }
+
+          // Distant thunder-lightning flashes illuminate the dark forest!
+          addTrackedEvent({
+            delay: level >= 3 ? 2800 : 4800,
+            loop: true,
+            callback: function () {
+              if (cleanedUp || roundCleared || bossActive || !appState || appState.mode !== 'spooky_cobweb_forest') return;
+              if (level >= 3) {
+                stormDark.setAlpha(0.72);
+                scheduleSafe(900, function () {
+                  if (cleanedUp || roundCleared || !stormDark.active) return;
+                  if (Audio) Audio.playLightningStrike();
+                  scene.cameras.main.flash(180, 224, 242, 254);
+                  stormDark.setAlpha(0);
+                });
+              } else {
+                if (Audio) Audio.playLightningStrike();
+                scene.cameras.main.flash(140, 224, 242, 254);
+              }
+            }
+          });
+
+          // Accelerating heartbeat as nearest critter descends closer!
+          scene.activeSpookyTick = function (time) {
+            if (cleanedUp || roundCleared || bossActive) return;
+            var maxY = 0;
+            for (var i = 0; i < critters.length; i++) {
+              if (critters[i].alive && critters[i].wrap && critters[i].wrap.active && critters[i].wrap.y > maxY) {
+                maxY = critters[i].wrap.y;
+              }
+            }
+            if (maxY > 210) {
+              var interval = Math.max(260, 740 - (maxY - 210) * 2.0);
+              if (time - lastHbAt > interval) {
+                lastHbAt = time;
+                if (Audio) Audio.playHeartbeat(Math.min(1, (maxY - 180) / 260));
+              }
+            }
+          };
+
+          spawnTimer = addTrackedEvent({ delay: prof.spawnMs, loop: true, callback: spawnForestWave });
+          webTimer = addTrackedEvent({ delay: 3900, loop: true, callback: spawnGiantCobweb });
+          scheduleSafe(450, spawnForestWave);
+
+          scene.spookyCleanup = function () {
+            cleanedUp = true;
+            trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
+            trackedTimers = [];
+            if (spawnTimer) spawnTimer.remove(false);
+            if (webTimer) webTimer.remove(false);
+            critters.forEach(function (c) {
+              if (c.tween) c.tween.stop();
+              if (c.threadGfx) c.threadGfx.destroy();
+            });
+            scene.activeSpookyTick = null;
+          };
+
+          if (Audio) {
+            Audio.playSpookyCreep();
+            Audio.speakBilingual('Night Forest!', '어두운 숲에서 다가오는 거미와 박쥐를 번개로 톡톡!');
+          }
+        }
+
+        startForestRound();
+      },
+
+      // =========================================================================
+      // MODE 22: SKELETON RATTLE CRYPT (`spooky_skeleton_crypt`) — HOTD 1st-Person Rail Shooter!
+      // Room 1 (Stone Pillars) -> Room 2 (Misty Corridor & Bats/Mummies) -> Room 3 (Skeleton King Boss!)
+      // Crosshair + 6-Shot Star Magazine + Snappy Reload + Pulsing Target Rings + Weak-Point Cancel!
+      // =========================================================================
+      buildSpookySkeletonCryptMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+
+        scene.setCharacterAnchors(88, 486, 872, 486);
+
+        var stage = 1;
+        var cleanedUp = false;
+        var trackedTimers = [];
+        var activePtrHandlers = null;
+        var bgBaseScaleX = 1;
+        var bgBaseScaleY = 1;
+
+        function captureBgBaseScale() {
+          if (!scene.bgImage || !scene.bgImage.active) return;
+          scene.tweens.killTweensOf(scene.bgImage);
+          scene.bgImage.setPosition(480, 270).setDisplaySize(960, 540).clearTint();
+          bgBaseScaleX = scene.bgImage.scaleX;
+          bgBaseScaleY = scene.bgImage.scaleY;
+        }
+
+        function restoreBgImage() {
+          if (!scene.bgImage || !scene.bgImage.active) return;
+          scene.tweens.killTweensOf(scene.bgImage);
+          scene.bgImage.setPosition(480, 270).setDisplaySize(960, 540).clearTint();
+        }
+
+        function scheduleSafe(ms, fn) {
+          var ev = scene.time.delayedCall(ms, function () {
+            if (cleanedUp) return;
+            fn();
+          });
+          trackedTimers.push(ev);
+          return ev;
+        }
+        function addTrackedEvent(cfg) {
+          var ev = scene.time.addEvent(cfg);
+          trackedTimers.push(ev);
+          return ev;
+        }
+        function clearPtrHandlers() {
+          if (activePtrHandlers) {
+            scene.input.off('pointerdown', activePtrHandlers.down);
+            scene.input.off('pointermove', activePtrHandlers.move);
+            activePtrHandlers = null;
+          }
+        }
+        function clearTrackedTimers() {
+          trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
+          trackedTimers = [];
+        }
+
+        // Authentic stone-pillar ambush coordinates aligned to bg_spooky_crypt.png
+        var PILLAR_SPOTS = [
+          { id: 'left_front', x: 148, y: 312, outX: 255, endX: 245, endY: 422, endScale: 1.56 },
+          { id: 'left_mid', x: 252, y: 292, outX: 335, endX: 325, endY: 416, endScale: 1.52 },
+          { id: 'center', x: 480, y: 274, outX: 480, endX: 480, endY: 420, endScale: 1.58 },
+          { id: 'right_mid', x: 708, y: 292, outX: 625, endX: 635, endY: 416, endScale: 1.52 },
+          { id: 'right_front', x: 812, y: 312, outX: 705, endX: 715, endY: 422, endScale: 1.56 }
+        ];
+
+        var ROOM_THEMES = {
+          1: {
+            tint: 0xd8b4fe,
+            overlayColor: 0x1e1033,
+            overlayAlpha: 0.14,
+            zoomStart: 1.00,
+            zoomPeak: 1.15,
+            zoomRest: 1.05,
+            title: 'ROOM 1',
+            sub: 'GO! ▶▶  돌기둥 기습!'
+          },
+          2: {
+            tint: 0x99f6e4,
+            overlayColor: 0x0b1a2d,
+            overlayAlpha: 0.24,
+            zoomStart: 1.05,
+            zoomPeak: 1.22,
+            zoomRest: 1.11,
+            title: 'ROOM 2',
+            sub: 'GO! ▶▶  안개 통로!'
+          },
+          3: {
+            tint: 0xfca5a5,
+            overlayColor: 0x330812,
+            overlayAlpha: 0.22,
+            zoomStart: 1.11,
+            zoomPeak: 1.26,
+            zoomRest: 1.16,
+            title: '⚠ BOSS ROOM',
+            sub: 'THE SKELETON KING'
+          }
+        };
+
+        var WEAK_POINTS = [
+          { id: 'crown', ox: 0, oy: -98, label: '왕관!' },
+          { id: 'left_arm', ox: -92, oy: 12, label: '왼팔!' },
+          { id: 'right_arm', ox: 92, oy: 12, label: '오른팔!' },
+          { id: 'chest', ox: 0, oy: 22, label: '가슴!' }
+        ];
+
+        function startStage() {
+          if (cleanedUp) return;
+          scene.modeContainer.removeAll(true);
+          scene.foregroundFxContainer.removeAll(true);
+          clearTrackedTimers();
+          clearPtrHandlers();
+          captureBgBaseScale();
+
+          var MAX_AMMO = 6;
+          var ammo = MAX_AMMO;
+          var isReloading = false;
+          var autoReloadTimer = null;
+
+          var currentRoom = 1;
+          var roomKills = 0;
+          var roomTarget = 4;
+          var railAdvancing = false;
+          var stageCleared = false;
+          var spawnTimer = null;
+          var thunderTimer = null;
+          var bossActive = false;
+          var bossObj = null;
+          var activeEnemies = [];
+          var lastEnemyDepth = 30;
+          var lastAttackAt = 0;
+          var lastReloadHintAt = 0;
+
+          // Atmospheric room overlay inside modeContainer (under enemies!)
+          var roomOverlay = scene.add.rectangle(480, 270, 960, 540, 0x1e1033, 0.14);
+          scene.modeContainer.add(roomOverlay);
+
+          // Red thunder/lightning flash overlay & Claw Slash FX (above enemies, below HUD!)
+          var thunderTint = scene.add.rectangle(480, 270, 960, 540, 0xe0f2fe, 0).setDepth(55);
+          var clawFlashGfx = scene.add.graphics().setDepth(68);
+          var redBorderGfx = scene.add.graphics().setDepth(67);
+          redBorderGfx.lineStyle(18, 0xef4444, 0.72);
+          redBorderGfx.strokeRect(9, 9, 942, 522);
+          redBorderGfx.setAlpha(0);
+          scene.foregroundFxContainer.add([thunderTint, redBorderGfx, clawFlashGfx]);
+
+          // Top Arcade Progress HUD (Room 1 & 2)
+          var topHudWrap = scene.add.container(480, 42).setDepth(74);
+          var topHudBg = drawRoundedCard(scene, 0, 0, 430, 48, 22, 0x0f172a, 0.92, 0x38bdf8, 3);
+          var stageTxt = scene.add.text(-146, 0, 'STAGE ' + stage, {
+            fontFamily: FONT_STACK, fontSize: '17px', fontStyle: '900', color: '#FEF08A'
+          }).setOrigin(0.5);
+          var roomTxt = scene.add.text(-28, 0, 'ROOM 1/3', {
+            fontFamily: FONT_STACK, fontSize: '17px', fontStyle: '900', color: '#67E8F9'
+          }).setOrigin(0.5);
+          var killIcon = scene.textures.exists('spooky_night_sheet')
+            ? scene.add.sprite(74, 0, 'spooky_night_sheet', 3).setDisplaySize(30, 30)
+            : scene.add.image(74, 0, 'dokkaebi_flame_clean').setDisplaySize(26, 26);
+          var killTxt = scene.add.text(142, 0, '0 / 4', {
+            fontFamily: FONT_STACK, fontSize: '20px', fontStyle: '900', color: '#FFFFFF'
+          }).setOrigin(0.5);
+          topHudWrap.add([topHudBg, stageTxt, roomTxt, killIcon, killTxt]);
+          scene.foregroundFxContainer.add(topHudWrap);
+
+          function updateTopHud() {
+            stageTxt.setText('STAGE ' + stage);
+            roomTxt.setText('ROOM ' + currentRoom + '/3');
+            killTxt.setText(roomKills + ' / ' + roomTarget);
+          }
+
+          // Top Boss HP Gauge Bar (shown during Room 3)
+          var bossHpWrap = scene.add.container(480, 48).setDepth(74).setVisible(false);
+          var bossBarBg = drawRoundedCard(scene, 0, 0, 500, 54, 18, 0x1e0b16, 0.95, 0xfbbf24, 3);
+          var bossNameTxt = scene.add.text(0, -13, '👑  SKELETON KING  HP', {
+            fontFamily: FONT_STACK, fontSize: '14px', fontStyle: '900', color: '#FEF08A'
+          }).setOrigin(0.5);
+          var bossTrack = scene.add.rectangle(0, 10, 452, 18, 0x3b0a18, 0.95).setStrokeStyle(2, 0x7f1d1d, 0.9);
+          var bossFill = scene.add.rectangle(-226, 10, 452, 16, 0xef4444, 1).setOrigin(0, 0.5);
+          bossHpWrap.add([bossBarBg, bossNameTxt, bossTrack, bossFill]);
+          scene.foregroundFxContainer.add(bossHpWrap);
+
+          function updateBossHpBar(hp, maxHp) {
+            var ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+            bossFill.setDisplaySize(Math.max(0, 452 * ratio), 16);
+            bossFill.setFillStyle(ratio > 0.5 ? 0xef4444 : (ratio > 0.25 ? 0xf97316 : 0xfacc15), 1);
+          }
+
+          // Bottom-Center 6-Shot Star Magazine HUD (clear of Lupa at x=88!)
+          var magWrap = scene.add.container(396, 492).setDepth(75);
+          var magBg = drawRoundedCard(scene, 0, 0, 342, 62, 24, 0x0f172a, 0.92, 0xfbbf24, 3);
+          magWrap.add(magBg);
+          var ammoSlots = [];
+          for (var ai = 0; ai < MAX_AMMO; ai++) {
+            var ax = -132 + ai * 52.8;
+            var slotIcon = scene.add.image(ax, -2, 'dokkaebi_flame_clean').setDisplaySize(44, 44);
+            var sBsX = slotIcon.scaleX;
+            var sBsY = slotIcon.scaleY;
+            magWrap.add(slotIcon);
+            ammoSlots.push({ spr: slotIcon, bsX: sBsX, bsY: sBsY });
+          }
+          var magEmptyBanner = scene.add.text(0, 20, '장전! 찰칵!', {
+            fontFamily: FONT_STACK, fontSize: '13px', fontStyle: '900', color: '#FEF08A'
+          }).setOrigin(0.5).setVisible(false);
+          magWrap.add(magEmptyBanner);
+          scene.foregroundFxContainer.add(magWrap);
+
+          // Giant Arcade RELOAD Button (clear of Mossi at x=872!)
+          var reloadWrap = scene.add.container(684, 492).setDepth(76);
+          var reloadCard = drawRoundedCard(scene, 0, 0, 178, 64, 24, 0x0284c7, 0.96, 0xfef08a, 4);
+          var reloadMainTxt = scene.add.text(0, -6, '🔄 장전!', {
+            fontFamily: FONT_STACK, fontSize: '24px', fontStyle: '900', color: '#FFFFFF'
+          }).setOrigin(0.5);
+          var reloadSubTxt = scene.add.text(0, 18, 'RELOAD', {
+            fontFamily: FONT_STACK, fontSize: '11px', fontStyle: '900', color: '#E0F2FE'
+          }).setOrigin(0.5);
+          var reloadHit = scene.add.rectangle(0, 0, 186, 72, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          reloadWrap.add([reloadCard, reloadMainTxt, reloadSubTxt, reloadHit]);
+          scene.foregroundFxContainer.add(reloadWrap);
+
+          function syncAmmoVisual(popIndex) {
+            for (var i = 0; i < MAX_AMMO; i++) {
+              var slot = ammoSlots[i];
+              scene.tweens.killTweensOf(slot.spr);
+              if (i < ammo) {
+                slot.spr.setAlpha(1).clearTint().setScale(slot.bsX, slot.bsY);
+              } else {
+                slot.spr.setAlpha(0.20).setTint(0x475569).setScale(slot.bsX * 0.78, slot.bsY * 0.78);
+              }
+            }
+            if (typeof popIndex === 'number' && ammoSlots[popIndex]) {
+              var pSlot = ammoSlots[popIndex];
+              pSlot.spr.setScale(pSlot.bsX * 1.38, pSlot.bsY * 1.38);
+              scene.tweens.add({
+                targets: pSlot.spr,
+                scaleX: pSlot.bsX * 0.78, scaleY: pSlot.bsY * 0.78,
+                duration: 130, ease: 'Cubic.easeOut'
+              });
+            }
+            var empty = ammo <= 0;
+            magEmptyBanner.setVisible(empty);
+            scene.tweens.killTweensOf(reloadWrap);
+            if (empty) {
+              reloadWrap.setScale(1);
+              scene.tweens.add({
+                targets: reloadWrap,
+                scale: 1.12, duration: 150, yoyo: true, repeat: -1
+              });
+            } else {
+              reloadWrap.setScale(1);
+            }
+          }
+
+          function triggerReload(fromAuto) {
+            if (cleanedUp || stageCleared) return;
+            if (autoReloadTimer) {
+              autoReloadTimer.remove(false);
+              autoReloadTimer = null;
+            }
+            if (isReloading) return;
+            isReloading = true;
+            ammo = MAX_AMMO;
+            if (Audio) Audio.playArcadeReload();
+            showFloatingText(684, 434, fromAuto ? '자동 장전! 찰칵!' : '장전 완료! 찰칵!', '#67E8F9', '22px');
+            syncAmmoVisual();
+            for (var i = 0; i < MAX_AMMO; i++) {
+              (function (idx) {
+                var slot = ammoSlots[idx];
+                slot.spr.setScale(slot.bsX * 0.4, slot.bsY * 0.4);
+                scheduleSafe(idx * 32, function () {
+                  if (!slot.spr || !slot.spr.active) return;
+                  scene.tweens.add({
+                    targets: slot.spr,
+                    scaleX: slot.bsX * 1.18, scaleY: slot.bsY * 1.18,
+                    duration: 95, yoyo: true,
+                    onComplete: function () {
+                      if (slot.spr && slot.spr.active) slot.spr.setScale(slot.bsX, slot.bsY);
+                    }
+                  });
+                });
+              })(i);
+            }
+            scheduleSafe(180, function () { isReloading = false; });
+          }
+
+          reloadHit.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            triggerReload(false);
+          });
+
+          // Live 1st-Person Crosshair Reticle (golden-cyan circular HUD crosshair!)
+          var crosshairWrap = scene.add.container(480, 260).setDepth(86);
+          var retGfx = scene.add.graphics();
+          retGfx.lineStyle(4, 0x22d3ee, 0.92);
+          retGfx.strokeCircle(0, 0, 27);
+          retGfx.lineStyle(2.5, 0xfef08a, 0.96);
+          retGfx.strokeCircle(0, 0, 14);
+          retGfx.lineStyle(3.5, 0xfef08a, 0.98);
+          retGfx.lineBetween(-36, 0, -18, 0);
+          retGfx.lineBetween(18, 0, 36, 0);
+          retGfx.lineBetween(0, -36, 0, -18);
+          retGfx.lineBetween(0, 18, 0, 36);
+          retGfx.fillStyle(0xfef08a, 1);
+          retGfx.fillCircle(0, 0, 3);
+          var hitMarkerGfx = scene.add.graphics().setAlpha(0);
+          crosshairWrap.add([retGfx, hitMarkerGfx]);
+          scene.foregroundFxContainer.add(crosshairWrap);
+
+          function flashHitMarker(colorHex, sizePx) {
+            hitMarkerGfx.clear();
+            var sz = sizePx || 18;
+            hitMarkerGfx.lineStyle(5, colorHex || 0xef4444, 1);
+            hitMarkerGfx.lineBetween(-sz, -sz, -5, -5);
+            hitMarkerGfx.lineBetween(5, 5, sz, sz);
+            hitMarkerGfx.lineBetween(sz, -sz, 5, -5);
+            hitMarkerGfx.lineBetween(-5, 5, -sz, sz);
+            hitMarkerGfx.setAlpha(1);
+            scene.tweens.killTweensOf(hitMarkerGfx);
+            scene.tweens.add({ targets: hitMarkerGfx, alpha: 0, duration: 150 });
+          }
+
+          function showFloatingText(x, y, text, color, sizeStr) {
+            var t = scene.add.text(x, y, text, {
+              fontFamily: FONT_STACK,
+              fontSize: sizeStr || '26px',
+              fontStyle: '900',
+              color: color || '#FEF08A',
+              stroke: '#0f172a',
+              strokeThickness: 6
+            }).setOrigin(0.5).setDepth(82);
+            scene.foregroundFxContainer.add(t);
+            scene.tweens.add({
+              targets: t,
+              y: y - 54,
+              alpha: { from: 1, to: 0 },
+              duration: 540,
+              ease: 'Cubic.easeOut',
+              onComplete: function () { if (t && t.active) t.destroy(); }
+            });
+          }
+
+          function showMuzzleSpark(x, y, big) {
+            if (scene.textures.exists('spooky_night_sheet')) {
+              var spark = scene.add.sprite(x, y, 'spooky_night_sheet', 14)
+                .setDisplaySize(big ? 116 : 68, big ? 116 : 68)
+                .setDepth(80);
+              var spX = spark.scaleX; var spY = spark.scaleY;
+              spark.setScale(spX * 0.45, spY * 0.45).setAngle(Phaser.Math.Between(0, 359));
+              scene.foregroundFxContainer.add(spark);
+              scene.tweens.add({
+                targets: spark,
+                scaleX: spX * 1.45, scaleY: spY * 1.45,
+                alpha: { from: 1, to: 0 },
+                duration: 165,
+                onComplete: function () { if (spark && spark.active) spark.destroy(); }
+              });
+            }
+          }
+
+          function triggerClawSlashFX(toastKo) {
+            var now = scene.time.now;
+            if (now - lastAttackAt < 450) return;
+            lastAttackAt = now;
+            if (Audio) Audio.playJumpScareSting();
+            scene.cameras.main.shake(260, 0.018);
+            scene.cameras.main.flash(140, 239, 68, 68);
+            redBorderGfx.setAlpha(0.95);
+            scene.tweens.killTweensOf(redBorderGfx);
+            scene.tweens.add({ targets: redBorderGfx, alpha: 0, duration: 480 });
+
+            clawFlashGfx.clear();
+            clawFlashGfx.lineStyle(18, 0xdc2626, 0.92);
+            clawFlashGfx.lineBetween(190, 70, 620, 440);
+            clawFlashGfx.lineBetween(310, 50, 760, 430);
+            clawFlashGfx.lineBetween(450, 40, 860, 370);
+            clawFlashGfx.lineStyle(7, 0xfef08a, 0.85);
+            clawFlashGfx.lineBetween(200, 78, 610, 430);
+            clawFlashGfx.lineBetween(320, 58, 750, 420);
+            clawFlashGfx.setAlpha(1);
+            scene.tweens.killTweensOf(clawFlashGfx);
+            scene.tweens.add({ targets: clawFlashGfx, alpha: 0, duration: 340 });
+
+            showBilingualToast('BOO!!', toastKo || '으아악! 까꿍! 팡팡 쏴서 날려버려!');
+          }
+
+          function showRoomBanner(titleText, subText, accentHex) {
+            var banner = scene.add.container(480, 240).setDepth(80).setScale(0.6);
+            var card = drawRoundedCard(scene, 0, 0, 480, 126, 28, 0x0f172a, 0.92, accentHex || 0xfef08a, 5);
+            var t1 = scene.add.text(0, -18, titleText, {
+              fontFamily: FONT_STACK, fontSize: '42px', fontStyle: '900',
+              color: '#FEF08A', stroke: '#7f1d1d', strokeThickness: 6
+            }).setOrigin(0.5);
+            var t2 = scene.add.text(0, 30, subText, {
+              fontFamily: FONT_STACK, fontSize: '23px', fontStyle: '900', color: '#67E8F9'
+            }).setOrigin(0.5);
+            banner.add([card, t1, t2]);
+            scene.foregroundFxContainer.add(banner);
+            scene.tweens.add({
+              targets: banner, scale: 1.04, duration: 240, ease: 'Back.easeOut',
+              onComplete: function () {
+                scheduleSafe(680, function () {
+                  if (!banner || !banner.active) return;
+                  scene.tweens.add({
+                    targets: banner, x: -260, alpha: 0, duration: 280, ease: 'Cubic.easeIn',
+                    onComplete: function () { if (banner && banner.active) banner.destroy(); }
+                  });
+                });
+              }
+            });
+          }
+
+          function launchParabolicKO(wrap) {
+            var dirX = (Math.random() < 0.5 ? -1 : 1) * Phaser.Math.Between(240, 420);
+            var sx = wrap.x;
+            var sy = wrap.y;
+            var spin = dirX < 0 ? -640 : 640;
+            scene.tweens.add({
+              targets: wrap,
+              x: sx + dirX * 0.45, y: sy - Phaser.Math.Between(120, 200), angle: spin * 0.45,
+              duration: 185, ease: 'Cubic.easeOut',
+              onComplete: function () {
+                if (!wrap || !wrap.active) return;
+                scene.tweens.add({
+                  targets: wrap,
+                  x: sx + dirX, y: 630, angle: spin, alpha: 0.15,
+                  duration: 310, ease: 'Cubic.easeIn',
+                  onComplete: function () { if (wrap && wrap.active) wrap.destroy(); }
+                });
+              }
+            });
+          }
+
+          function clearActiveEnemies() {
+            activeEnemies.forEach(function (e) {
+              e.alive = false;
+              if (e.tween) e.tween.stop();
+              if (e.ringTween) e.ringTween.stop();
+              if (e.wrap && e.wrap.active) e.wrap.destroy();
+            });
+            activeEnemies = [];
+          }
+
+          function drawHpPips(gfx, hp, maxHp) {
+            if (!gfx || !gfx.active) return;
+            gfx.clear();
+            if (maxHp <= 1) return;
+            var gap = 22;
+            var startX = -((maxHp - 1) * gap) / 2;
+            for (var i = 0; i < maxHp; i++) {
+              gfx.fillStyle(i < hp ? 0x22d3ee : 0x334155, 1);
+              gfx.lineStyle(2.5, 0x0f172a, 1);
+              gfx.fillCircle(startX + i * gap, -76, 7.5);
+              gfx.strokeCircle(startX + i * gap, -76, 7.5);
+            }
+          }
+
+          function defeatEnemy(e) {
+            if (!e.alive || stageCleared) return;
+            e.alive = false;
+            if (e.tween) e.tween.stop();
+            if (e.ringTween) e.ringTween.stop();
+            if (e.targetRing && e.targetRing.active) e.targetRing.setVisible(false);
+            if (e.hpGfx && e.hpGfx.active) e.hpGfx.clear();
+            if (e.spr && e.spr.active) e.spr.setTint(0xfef08a);
+            if (Audio) { Audio.playBoneRattle(); Audio.playTowerCrash(); }
+            if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' }, { silent: true });
+            scene.cameras.main.shake(125, 0.009);
+            scene.spawnStarburst(e.wrap.x, e.wrap.y, 20);
+            showFloatingText(e.wrap.x, e.wrap.y - 36, 'BANG!!', '#FEF08A', '24px');
+            launchParabolicKO(e.wrap);
+
+            roomKills += 1;
+            updateTopHud();
+            if (roomKills >= roomTarget && !railAdvancing && !stageCleared) {
+              if (spawnTimer) { spawnTimer.remove(false); spawnTimer = null; }
+              if (thunderTimer) { thunderTimer.remove(false); thunderTimer = null; }
+              clearActiveEnemies();
+              showFloatingText(480, 190, 'ROOM CLEAR!', '#86EFAC', '42px');
+              if (Audio) Audio.playSunChime();
+              scheduleSafe(850, function () {
+                if (cleanedUp || stageCleared) return;
+                advanceToRoom(currentRoom + 1);
+              });
+            }
+          }
+
+          function hitEnemy(e) {
+            if (!e.alive || stageCleared) return;
+            e.hp -= 1;
+            if (e.spr && e.spr.active) {
+              e.spr.setTint(0xff6b6b);
+              scene.tweens.killTweensOf(e.spr);
+              e.spr.setScale(e.bsX * 1.24, e.bsY * 0.78);
+              scene.tweens.add({ targets: e.spr, scaleX: e.bsX, scaleY: e.bsY, duration: 120, ease: 'Back.easeOut' });
+              scheduleSafe(115, function () { if (e.spr && e.spr.active && e.alive) e.spr.clearTint(); });
+            }
+            if (e.hp > 0) {
+              if (Audio) Audio.playBoneRattle();
+              drawHpPips(e.hpGfx, e.hp, e.maxHp);
+              scene.spawnStarburst(e.wrap.x, e.wrap.y, 12);
+              showFloatingText(e.wrap.x, e.wrap.y - 42, 'HIT!', '#67E8F9', '22px');
+              // Strong arcade Hit-Stun pushback!
+              if (e.tween) e.tween.stop();
+              var pushY = Math.max(245, e.wrap.y - 52);
+              var pushScale = Math.max(0.46, e.wrap.scaleX - 0.24);
+              scene.tweens.add({
+                targets: e.wrap,
+                y: pushY, scale: pushScale, angle: { from: -14, to: 14 },
+                duration: 155,
+                onComplete: function () {
+                  if (e.alive && e.startAdvance) { e.wrap.setAngle(0); e.startAdvance(); }
+                }
+              });
+              return;
+            }
+            defeatEnemy(e);
+          }
+
+          function spawnRoomEnemy() {
+            activeEnemies = activeEnemies.filter(function (e) { return e.alive; });
+            if (cleanedUp || stageCleared || railAdvancing || bossActive || activeEnemies.length >= 4) return;
+            if (roomKills + activeEnemies.length >= roomTarget) return;
+
+            var spot = PILLAR_SPOTS[Phaser.Math.Between(0, PILLAR_SPOTS.length - 1)];
+            var kind = 'skeleton';
+            var maxHp = 1;
+            if (currentRoom === 1) {
+              kind = Math.random() < 0.35 ? 'ghost' : 'skeleton';
+            } else {
+              var r = Math.random();
+              if (r < 0.44) {
+                kind = 'mummy';
+                maxHp = stage >= 2 ? 3 : 2;
+              } else if (r < 0.78) {
+                kind = 'bat';
+              } else {
+                kind = 'skeleton';
+              }
+            }
+
+            var isBat = kind === 'bat';
+            var initX = isBat ? (Math.random() < 0.5 ? 70 : 890) : spot.x;
+            var initY = isBat ? Phaser.Math.Between(105, 195) : spot.y;
+            var startScale = isBat ? 0.52 : 0.40;
+            lastEnemyDepth = Math.min(48, lastEnemyDepth + 1);
+
+            var wrap = scene.add.container(initX, initY).setDepth(lastEnemyDepth).setScale(startScale);
+            var spr;
+            if (kind === 'ghost' && scene.textures.exists('boo_ghost_creep_clean')) {
+              spr = scene.add.image(0, 0, 'boo_ghost_creep_clean').setDisplaySize(132, 132);
+            } else if (kind === 'bat' && scene.textures.exists('spooky_night_sheet')) {
+              spr = scene.add.sprite(0, 0, 'spooky_night_sheet', 1).setDisplaySize(130, 130);
+            } else if (kind === 'mummy' && scene.textures.exists('spooky_night_sheet')) {
+              spr = scene.add.sprite(0, 0, 'spooky_night_sheet', 4).setDisplaySize(138, 138);
+            } else if (scene.textures.exists('spooky_night_sheet')) {
+              spr = scene.add.sprite(0, 0, 'spooky_night_sheet', 3).setDisplaySize(132, 132);
+            } else {
+              spr = scene.add.image(0, 0, 'dokkaebi_creep_clean').setDisplaySize(132, 132);
+            }
+            var bsX = spr.scaleX;
+            var bsY = spr.scaleY;
+
+            // Wordless pulsing red-yellow circular target ring!
+            var targetRing = scene.add.graphics();
+            targetRing.lineStyle(5, 0xef4444, 0.92);
+            targetRing.strokeCircle(0, 0, 48);
+            targetRing.lineStyle(3, 0xfef08a, 0.95);
+            targetRing.strokeCircle(0, 0, 38);
+            var ringTween = scene.tweens.add({
+              targets: targetRing,
+              scale: { from: 0.88, to: 1.18 },
+              duration: 340, yoyo: true, repeat: -1
+            });
+
+            var hpGfx = scene.add.graphics();
+            drawHpPips(hpGfx, maxHp, maxHp);
+
+            wrap.add([spr, targetRing, hpGfx]);
+            scene.modeContainer.add(wrap);
+
+            var eObj = {
+              wrap: wrap, spr: spr, bsX: bsX, bsY: bsY,
+              targetRing: targetRing, ringTween: ringTween, hpGfx: hpGfx,
+              kind: kind, hp: maxHp, maxHp: maxHp, alive: true,
+              tween: null, startAdvance: null, spot: spot, isBat: isBat
+            };
+            activeEnemies.push(eObj);
+
+            var rushDur = isBat
+              ? Math.max(2400, 3700 - stage * 250)
+              : Math.max(2900, (kind === 'mummy' ? 5200 : 4200) - stage * 300);
+
+            eObj.startAdvance = function () {
+              if (!eObj.alive || stageCleared || railAdvancing) return;
+              if (eObj.tween) eObj.tween.stop();
+              var destX = isBat ? (wrap.x < 480 ? 790 : 170) : spot.endX;
+              var destY = isBat ? Phaser.Math.Between(165, 295) : spot.endY;
+              var destScale = isBat ? 1.38 : spot.endScale;
+              eObj.tween = scene.tweens.add({
+                targets: wrap, x: destX, y: destY, scale: destScale,
+                duration: rushDur, ease: 'Sine.easeIn',
+                onUpdate: function () {
+                  if (!eObj.alive) return;
+                  var pct = Math.min(1, (wrap.scaleX - startScale) / Math.max(0.1, destScale - startScale));
+                  if (pct > 0.72 && targetRing.active) {
+                    targetRing.clear();
+                    targetRing.lineStyle(6.5, 0xdc2626, 1);
+                    targetRing.strokeCircle(0, 0, 50);
+                    targetRing.lineStyle(3.5, 0xfacc15, 1);
+                    targetRing.strokeCircle(0, 0, 40);
+                  }
+                },
+                onComplete: function () {
+                  if (!eObj.alive || stageCleared || railAdvancing) return;
+                  triggerClawSlashFX(isBat ? '으아악! 박쥐 급습! 탕!' : '으아악! 까꿍! 팡팡 쏴!');
+                  // No-Fail step-back so toddler gets another crisp shot!
+                  var backY = isBat ? Phaser.Math.Between(115, 195) : spot.y;
+                  var backX = isBat ? (wrap.x < 480 ? 830 : 130) : spot.outX;
+                  scene.tweens.add({
+                    targets: wrap, x: backX, y: backY, scale: Math.max(0.55, startScale + 0.14),
+                    duration: 280, ease: 'Cubic.easeOut',
+                    onComplete: function () { if (eObj.alive) eObj.startAdvance(); }
+                  });
+                }
+              });
+            };
+
+            if (isBat) {
+              if (Audio) Audio.playBatSwoop();
+              eObj.startAdvance();
+            } else {
+              // Crisp burst-out from behind the stone pillar!
+              if (Audio) Audio.playBoneRattle();
+              eObj.tween = scene.tweens.add({
+                targets: wrap,
+                x: spot.outX, scale: 0.62,
+                duration: 240, ease: 'Back.easeOut',
+                onComplete: function () {
+                  if (eObj.alive) eObj.startAdvance();
+                }
+              });
+            }
+          }
+
+          function startSkeletonKingBoss() {
+            if (cleanedUp || stageCleared || bossActive) return;
+            bossActive = true;
+            topHudWrap.setVisible(false);
+            bossHpWrap.setVisible(true);
+
+            var maxHp = 12 + (stage - 1) * 3;
+            var hp = maxHp;
+            var weakHitsNeeded = stage >= 2 ? 2 : 1;
+            var currentWeakHits = 0;
+            var lastWeakIdx = -1;
+            var activeWeak = null;
+            var chargeTween = null;
+            var ringShrinkTween = null;
+            var chargeTimer = null;
+            var isBossStaggered = false;
+
+            updateBossHpBar(hp, maxHp);
+
+            var bossWrap = scene.add.container(480, 248).setDepth(62).setScale(0.52);
+            var kingSpr = scene.textures.exists('spooky_night_sheet')
+              ? scene.add.sprite(0, 0, 'spooky_night_sheet', 5).setDisplaySize(270, 270)
+              : scene.add.image(0, 0, 'dokkaebi_king_clean').setDisplaySize(270, 270);
+            var kBsX = kingSpr.scaleX;
+            var kBsY = kingSpr.scaleY;
+
+            // Shifting HOTD Weak-Point Cancel Circle (anchored on King's crown/arms/chest!)
+            var weakWrap = scene.add.container(0, -98).setVisible(false);
+            var weakCoreGfx = scene.add.graphics();
+            weakCoreGfx.lineStyle(7, 0xef4444, 0.98);
+            weakCoreGfx.strokeCircle(0, 0, 44);
+            weakCoreGfx.lineStyle(4, 0xfef08a, 1);
+            weakCoreGfx.strokeCircle(0, 0, 29);
+            weakCoreGfx.lineBetween(-54, 0, -24, 0);
+            weakCoreGfx.lineBetween(24, 0, 54, 0);
+            weakCoreGfx.lineBetween(0, -54, 0, -24);
+            weakCoreGfx.lineBetween(0, 24, 0, 54);
+            var weakShrinkRing = scene.add.graphics();
+            weakShrinkRing.lineStyle(5, 0xfacc15, 0.92);
+            weakShrinkRing.strokeCircle(0, 0, 62);
+            var weakLabel = scene.add.text(0, 54, '약점!', {
+              fontFamily: FONT_STACK, fontSize: '18px', fontStyle: '900',
+              color: '#FEF08A', stroke: '#7f1d1d', strokeThickness: 5
+            }).setOrigin(0.5);
+            weakWrap.add([weakShrinkRing, weakCoreGfx, weakLabel]);
+
+            bossWrap.add([kingSpr, weakWrap]);
+            scene.foregroundFxContainer.add(bossWrap);
+            // Keep crosshair & claw flash above boss!
+            scene.foregroundFxContainer.bringToTop(clawFlashGfx);
+            scene.foregroundFxContainer.bringToTop(bossHpWrap);
+            scene.foregroundFxContainer.bringToTop(magWrap);
+            scene.foregroundFxContainer.bringToTop(reloadWrap);
+            scene.foregroundFxContainer.bringToTop(crosshairWrap);
+
+            if (Audio) {
+              Audio.playLightningStrike();
+              Audio.playHeavyStomp();
+              Audio.speakByKey('spooky_skeleton_king');
+            }
+            scene.cameras.main.flash(220, 254, 202, 202);
+            scene.cameras.main.shake(300, 0.018);
+
+            function hideWeakPoint() {
+              weakWrap.setVisible(false);
+              if (ringShrinkTween) { ringShrinkTween.stop(); ringShrinkTween = null; }
+              if (chargeTimer) { chargeTimer.remove(false); chargeTimer = null; }
+              activeWeak = null;
+            }
+
+            function startChargeCycle() {
+              if (cleanedUp || stageCleared || !bossActive || hp <= 0) return;
+              isBossStaggered = false;
+              currentWeakHits = 0;
+              var nextIdx = Phaser.Math.Between(0, WEAK_POINTS.length - 1);
+              if (nextIdx === lastWeakIdx) nextIdx = (nextIdx + 1) % WEAK_POINTS.length;
+              lastWeakIdx = nextIdx;
+              activeWeak = WEAK_POINTS[nextIdx];
+
+              weakWrap.setPosition(activeWeak.ox, activeWeak.oy).setVisible(true);
+              weakLabel.setText(activeWeak.label);
+              weakShrinkRing.setScale(1.38);
+
+              var cycleDur = Math.max(2900, 4100 - stage * 220);
+              if (ringShrinkTween) ringShrinkTween.stop();
+              ringShrinkTween = scene.tweens.add({
+                targets: weakShrinkRing, scale: 0.45, duration: cycleDur, ease: 'Linear'
+              });
+
+              kingSpr.setTint(0xfca5a5);
+              if (chargeTween) chargeTween.stop();
+              chargeTween = scene.tweens.add({
+                targets: bossWrap, y: 298, scale: 1.38, duration: cycleDur, ease: 'Sine.easeIn'
+              });
+
+              if (chargeTimer) chargeTimer.remove(false);
+              chargeTimer = scheduleSafe(cycleDur, function () {
+                if (!bossActive || isBossStaggered || hp <= 0 || stageCleared) return;
+                hideWeakPoint();
+                triggerClawSlashFX('으아악! 대왕 돌진! 빨간 원을 쏴!');
+                kingSpr.clearTint();
+                scene.tweens.add({
+                  targets: bossWrap, y: 248, scale: 0.96, duration: 300, ease: 'Cubic.easeOut',
+                  onComplete: function () { scheduleSafe(240, startChargeCycle); }
+                });
+              });
+            }
+
+            scene.tweens.add({
+              targets: bossWrap, scale: 1.0, duration: 480, ease: 'Back.easeOut',
+              onComplete: function () {
+                scheduleSafe(320, startChargeCycle);
+              }
+            });
+
+            bossObj = {
+              wrap: bossWrap,
+              getWeakWorldPos: function () {
+                if (!activeWeak || !weakWrap.visible) return null;
+                return {
+                  x: bossWrap.x + activeWeak.ox * bossWrap.scaleX,
+                  y: bossWrap.y + activeWeak.oy * bossWrap.scaleY,
+                  radius: 68 * Math.max(0.85, bossWrap.scaleX)
+                };
+              },
+              applyHit: function (isCritical, hitX, hitY) {
+                if (hp <= 0 || stageCleared) return;
+                var dmg = isCritical ? 2 : 1;
+                hp = Math.max(0, hp - dmg);
+                updateBossHpBar(hp, maxHp);
+
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' }, { silent: true });
+                scene.tweens.killTweensOf(kingSpr);
+                kingSpr.setScale(kBsX * 1.18, kBsY * 0.84);
+                scene.tweens.add({ targets: kingSpr, scaleX: kBsX, scaleY: kBsY, duration: 120, ease: 'Back.easeOut' });
+                kingSpr.setTint(isCritical ? 0xfef08a : 0xff6b6b);
+                scheduleSafe(110, function () { if (kingSpr && kingSpr.active && hp > 0) kingSpr.clearTint(); });
+
+                if (isCritical) {
+                  if (Audio) { Audio.playTowerCrash(); Audio.playBoneRattle(); Audio.playHeavyStomp(); }
+                  scene.cameras.main.shake(190, 0.015);
+                  scene.cameras.main.flash(110, 254, 240, 138);
+                  scene.spawnStarburst(hitX, hitY, 26);
+                  showFloatingText(hitX, hitY - 32, 'CRITICAL!!', '#FEF08A', '32px');
+                  currentWeakHits += 1;
+                  if (hp > 0 && currentWeakHits >= weakHitsNeeded) {
+                    isBossStaggered = true;
+                    hideWeakPoint();
+                    if (chargeTween) { chargeTween.stop(); chargeTween = null; }
+                    showFloatingText(bossWrap.x, bossWrap.y - 110, '크악! 캔슬!', '#67E8F9', '30px');
+                    scene.tweens.add({
+                      targets: bossWrap, y: 232, scale: 0.88, angle: { from: -12, to: 12 },
+                      duration: 210, yoyo: true,
+                      onComplete: function () {
+                        if (!bossActive || hp <= 0) return;
+                        bossWrap.setAngle(0);
+                        scheduleSafe(260, startChargeCycle);
+                      }
+                    });
+                  }
+                } else {
+                  if (Audio) Audio.playBoneRattle();
+                  scene.cameras.main.shake(95, 0.008);
+                  scene.spawnStarburst(hitX, hitY, 12);
+                  showFloatingText(hitX, hitY - 26, 'HIT!', '#FFFFFF', '22px');
+                }
+
+                if (hp <= 0) {
+                  bossActive = false;
+                  hideWeakPoint();
+                  if (chargeTween) { chargeTween.stop(); chargeTween = null; }
+                  triggerStageClear(bossWrap, kingSpr);
+                }
+              }
+            };
+          }
+
+          function triggerStageClear(bossWrap, kingSpr) {
+            if (stageCleared) return;
+            stageCleared = true;
+            if (spawnTimer) { spawnTimer.remove(false); spawnTimer = null; }
+            if (thunderTimer) { thunderTimer.remove(false); thunderTimer = null; }
+            clearActiveEnemies();
+
+            // Arcade slow-mo multi-burst boss KO!
+            if (Audio) { Audio.playLightningStrike(); Audio.playTowerCrash(); Audio.playHeavyStomp(); }
+            scene.cameras.main.flash(260, 254, 240, 138);
+            scene.cameras.main.shake(380, 0.02);
+            kingSpr.setTint(0xfef08a);
+            showMuzzleSpark(bossWrap.x - 45, bossWrap.y - 30, true);
+            scheduleSafe(140, function () { showMuzzleSpark(bossWrap.x + 55, bossWrap.y + 15, true); });
+            scheduleSafe(280, function () {
+              showMuzzleSpark(bossWrap.x, bossWrap.y - 5, true);
+              scene.spawnStarburst(bossWrap.x, bossWrap.y, 32);
+              launchParabolicKO(bossWrap);
+            });
+
+            scheduleSafe(620, function () {
+              bossHpWrap.setVisible(false);
+              if (Audio) {
+                Audio.playChestOpen();
+                Audio.playFanfare();
+                Audio.speakByKey('spooky_treasure');
+              }
+              if (scene.textures.exists('spooky_night_sheet')) {
+                var chest = scene.add.sprite(480, 310, 'spooky_night_sheet', 15).setDisplaySize(176, 176).setDepth(78);
+                var cBsX = chest.scaleX; var cBsY = chest.scaleY;
+                chest.setScale(cBsX * 0.25, cBsY * 0.25);
+                scene.foregroundFxContainer.add(chest);
+                scene.tweens.add({
+                  targets: chest, scaleX: cBsX * 1.12, scaleY: cBsY * 1.12,
+                  duration: 360, ease: 'Back.easeOut'
+                });
+              }
+              showRoomBanner('STAGE CLEAR!!', '황금 보물상자 팡! STAGE ' + (stage + 1) + ' 출발!', 0xfef08a);
+              scene.spawnConfettiShower();
+              scheduleSafe(2100, function () {
+                if (cleanedUp || !appState || appState.mode !== 'spooky_skeleton_crypt') return;
+                stage += 1;
+                startStage();
+              });
+            });
+          }
+
+          function advanceToRoom(roomNum) {
+            if (cleanedUp || stageCleared) return;
+            currentRoom = roomNum;
+            railAdvancing = true;
+            bossActive = false;
+            bossObj = null;
+            if (spawnTimer) { spawnTimer.remove(false); spawnTimer = null; }
+            if (thunderTimer) { thunderTimer.remove(false); thunderTimer = null; }
+            clearActiveEnemies();
+
+            var theme = ROOM_THEMES[roomNum] || ROOM_THEMES[1];
+            roomTarget = roomNum === 1 ? (4 + Math.min(2, stage - 1)) : (5 + Math.min(2, stage - 1));
+            roomKills = 0;
+            topHudWrap.setVisible(roomNum < 3);
+            bossHpWrap.setVisible(false);
+            updateTopHud();
+
+            roomOverlay.setFillStyle(theme.overlayColor, theme.overlayAlpha);
+            if (scene.bgImage && scene.bgImage.active) {
+              scene.tweens.killTweensOf(scene.bgImage);
+              scene.bgImage.setTint(theme.tint);
+              scene.bgImage.setPosition(480, 270).setScale(bgBaseScaleX * theme.zoomStart, bgBaseScaleY * theme.zoomStart);
+              // 1st-person walking rail zoom + left/right footstep bob!
+              scene.tweens.add({
+                targets: scene.bgImage,
+                scaleX: bgBaseScaleX * theme.zoomPeak,
+                scaleY: bgBaseScaleY * theme.zoomPeak,
+                duration: 860, ease: 'Sine.easeInOut',
+                onComplete: function () {
+                  if (cleanedUp || !scene.bgImage || !scene.bgImage.active) return;
+                  scene.tweens.add({
+                    targets: scene.bgImage,
+                    scaleX: bgBaseScaleX * theme.zoomRest,
+                    scaleY: bgBaseScaleY * theme.zoomRest,
+                    x: 480, y: 270,
+                    duration: 380, ease: 'Cubic.easeOut'
+                  });
+                }
+              });
+              scene.tweens.add({
+                targets: scene.bgImage,
+                y: { from: 262, to: 280 },
+                x: { from: 468, to: 492 },
+                duration: 215, yoyo: true, repeat: 4, ease: 'Sine.easeInOut'
+              });
+            }
+
+            if (Audio) Audio.playHeavyStomp();
+            scheduleSafe(320, function () { if (Audio && railAdvancing) Audio.playHeavyStomp(); });
+            scheduleSafe(640, function () { if (Audio && railAdvancing) Audio.playHeavyStomp(); });
+            showRoomBanner(theme.title, theme.sub, roomNum === 3 ? 0xef4444 : 0x38bdf8);
+
+            scheduleSafe(1240, function () {
+              if (cleanedUp || stageCleared) return;
+              railAdvancing = false;
+              if (roomNum === 3) {
+                startSkeletonKingBoss();
+              } else {
+                // Spawn immediate opening pair so action begins instantly!
+                spawnRoomEnemy();
+                scheduleSafe(380, spawnRoomEnemy);
+                spawnTimer = addTrackedEvent({
+                  delay: Math.max(1150, (roomNum === 1 ? 1850 : 1650) - stage * 140),
+                  loop: true,
+                  callback: spawnRoomEnemy
+                });
+                if (roomNum === 2) {
+                  thunderTimer = addTrackedEvent({
+                    delay: 3600, loop: true,
+                    callback: function () {
+                      if (cleanedUp || stageCleared || railAdvancing || currentRoom !== 2) return;
+                      if (Audio) Audio.playLightningStrike();
+                      thunderTint.setAlpha(0.55);
+                      scene.tweens.killTweensOf(thunderTint);
+                      scene.tweens.add({ targets: thunderTint, alpha: 0, duration: 260 });
+                    }
+                  });
+                }
+              }
+            });
+          }
+
+          function handleShoot(pointer) {
+            if (cleanedUp || stageCleared) return;
+            var px = pointer.x;
+            var py = pointer.y;
+            crosshairWrap.setPosition(px, py);
+
+            // Ignore shots directly on the Reload button or magazine tray
+            if (px >= 594 && px <= 776 && py >= 456 && py <= 528) return;
+            if (px >= 224 && px <= 568 && py >= 460 && py <= 524) return;
+
+            // If empty, auto-snappy reload immediately on tap so toddler never stalls!
+            if (ammo <= 0) {
+              var nowR = scene.time.now;
+              if (nowR - lastReloadHintAt > 250) {
+                lastReloadHintAt = nowR;
+                triggerReload(false);
+              }
+              return;
+            }
+
+            // Consume 1 star shot + snappy recoil + muzzle spark!
+            ammo -= 1;
+            syncAmmoVisual(ammo);
+            if (Audio) Audio.playArcadeShot();
+            scene.cameras.main.shake(72, 0.0045);
+            scene.tweens.killTweensOf(crosshairWrap);
+            crosshairWrap.setScale(1.38).setAngle(Phaser.Math.Between(-10, 10));
+            scene.tweens.add({ targets: crosshairWrap, scale: 1.0, angle: 0, duration: 110, ease: 'Cubic.easeOut' });
+            showMuzzleSpark(px, py, false);
+
+            // Hit Priority 1: Boss Weak-Point Cancel Circle (2x CRITICAL!)
+            if (bossActive && bossObj) {
+              var wp = bossObj.getWeakWorldPos();
+              if (wp && Phaser.Math.Distance.Between(px, py, wp.x, wp.y) <= wp.radius) {
+                flashHitMarker(0xfef08a, 24);
+                bossObj.applyHit(true, px, py);
+                checkEmptyAutoReload();
+                return;
+              }
+              if (Phaser.Math.Distance.Between(px, py, bossObj.wrap.x, bossObj.wrap.y) <= 148 * Math.max(0.85, bossObj.wrap.scaleX)) {
+                flashHitMarker(0xef4444, 18);
+                bossObj.applyHit(false, px, py);
+                checkEmptyAutoReload();
+                return;
+              }
+            }
+
+            // Hit Priority 2: Regular enemies (front-to-back depth order!)
+            var aliveSorted = activeEnemies.filter(function (e) { return e.alive && e.wrap && e.wrap.active; })
+              .sort(function (a, b) { return b.wrap.depth - a.wrap.depth; });
+            for (var i = 0; i < aliveSorted.length; i++) {
+              var en = aliveSorted[i];
+              var rad = 68 * en.wrap.scaleX + 34;
+              if (Phaser.Math.Distance.Between(px, py, en.wrap.x, en.wrap.y) <= rad) {
+                flashHitMarker(0xef4444, 18);
+                hitEnemy(en);
+                break;
+              }
+            }
+            checkEmptyAutoReload();
+          }
+
+          function checkEmptyAutoReload() {
+            if (ammo <= 0 && !autoReloadTimer && !stageCleared) {
+              showFloatingText(480, 415, '장전! 찰칵!', '#FEF08A', '28px');
+              autoReloadTimer = scheduleSafe(650, function () {
+                autoReloadTimer = null;
+                if (ammo <= 0 && !stageCleared && !cleanedUp) triggerReload(true);
+              });
+            }
+          }
+
+          var onPtrDown = function (p) { handleShoot(p); };
+          var onPtrMove = function (p) {
+            if (cleanedUp || !crosshairWrap.active) return;
+            crosshairWrap.setPosition(p.x, p.y);
+          };
+          activePtrHandlers = { down: onPtrDown, move: onPtrMove };
+          scene.input.on('pointerdown', onPtrDown);
+          scene.input.on('pointermove', onPtrMove);
+
+          syncAmmoVisual();
+          if (Audio) Audio.speakBilingual('Fire!', '해골 지하실 탐험! 빨간 원을 탕탕 쏴봐!');
+          advanceToRoom(1);
+
+          scene.spookyCleanup = function () {
+            cleanedUp = true;
+            clearPtrHandlers();
+            clearTrackedTimers();
+            if (spawnTimer) { spawnTimer.remove(false); spawnTimer = null; }
+            if (thunderTimer) { thunderTimer.remove(false); thunderTimer = null; }
+            if (autoReloadTimer) { autoReloadTimer.remove(false); autoReloadTimer = null; }
+            clearActiveEnemies();
+            bossActive = false;
+            bossObj = null;
+            restoreBgImage();
+            scene.activeSpookyTick = null;
+          };
+        }
+
+        startStage();
       },
 
       // =========================================================================
@@ -7468,32 +9816,67 @@
       });
     }
 
-    // Sticker Sandbox Modal Controls
+    // Sticker Sandbox Modal Controls (Direct click handlers — 100% reliable above main menu overlay!)
+    var stickerModalBackdrop = document.getElementById('sticker-book-modal');
+    if (stickerModalBackdrop) {
+      stickerModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === stickerModalBackdrop) {
+          closeStickerRoom();
+        }
+      });
+    }
+
     var openStickerBtn = document.getElementById('open-sticker-btn');
     if (openStickerBtn) {
-      openStickerBtn.addEventListener('pointerdown', function () {
+      openStickerBtn.addEventListener('click', function () {
         applyDomJellyBounce(openStickerBtn);
-        if (Audio) Audio.playPop();
-        if (Types) dispatchAction({ type: Types.ACTIONS.OPEN_STICKER_BOOK });
+        openStickerRoom(appState && isSpookyWorldMode(appState.mode) ? 'spooky' : 'playground');
       });
     }
 
     var closeStickerBtn = document.getElementById('close-sticker-btn');
     if (closeStickerBtn) {
-      closeStickerBtn.addEventListener('pointerdown', function () {
+      closeStickerBtn.addEventListener('click', function () {
         applyDomJellyBounce(closeStickerBtn);
-        if (Audio) Audio.playPop();
-        if (Types) dispatchAction({ type: Types.ACTIONS.CLOSE_STICKER_BOOK }, { silent: true });
+        closeStickerRoom();
+      });
+    }
+
+    var danceStickersBtn = document.getElementById('sticker-dance-btn');
+    if (danceStickersBtn) {
+      danceStickersBtn.addEventListener('click', function () {
+        applyDomJellyBounce(danceStickersBtn);
+        danceAllSandboxStickers();
       });
     }
 
     var clearStickersBtn = document.getElementById('clear-placed-stickers-btn');
     if (clearStickersBtn) {
-      clearStickersBtn.addEventListener('pointerdown', function () {
+      clearStickersBtn.addEventListener('click', function () {
         applyDomJellyBounce(clearStickersBtn);
         if (Audio) Audio.playPop();
         clearAllPlacedStickers();
       });
+    }
+
+    var stickerCatBtns = document.querySelectorAll('.sticker-cat-btn');
+    for (var sc = 0; sc < stickerCatBtns.length; sc++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          setStickerCategory(btn.getAttribute('data-sticker-cat'));
+          if (Audio) Audio.playPop();
+        });
+      })(stickerCatBtns[sc]);
+    }
+
+    var stickerBgBtns = document.querySelectorAll('.sticker-bg-btn');
+    for (var sb = 0; sb < stickerBgBtns.length; sb++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          applyStickerSandboxBg(btn.getAttribute('data-bg-key'));
+          if (Audio) Audio.playPop();
+        });
+      })(stickerBgBtns[sb]);
     }
 
     // Sound Mute Toggle (Custom Vector SVG Swap)
@@ -7924,12 +10307,17 @@
         }
       }
       if (titleEl) {
-        titleEl.textContent = clamped === 1 ? '으스스 도깨비·꼬마유령 월드' : '부릉이 & 루파·모시 놀이터';
+        titleEl.textContent = clamped === 1 ? '으스스 도깨비 월드' : '부릉이 & 루파·모시 놀이터';
       }
       if (subtitleEl) {
         subtitleEl.textContent = clamped === 1
-          ? '🌙 2페이지 으스스 월드 · 왼쪽 버튼으로 ☀️ 놀이터로 돌아가요!'
-          : '☀️ 1페이지 놀이터 · 오른쪽 🌙 으스스 도깨비 월드로 넘겨보세요!';
+          ? '두근두근 달빛 밤탐험 놀이'
+          : '자동차와 함께하는 미술·수학 놀이';
+      }
+      if (menuStickerBtn) {
+        menuStickerBtn.classList.toggle('spooky-sticker-pill', clamped === 1);
+        var stLbl = document.getElementById('menu-sticker-label');
+        if (stLbl) stLbl.textContent = clamped === 1 ? '👻 도깨비 스티커방' : '🎁 스티커북';
       }
       var tabBtns = document.querySelectorAll('.world-tab-btn, .page-dot-pill');
       for (var t = 0; t < tabBtns.length; t++) {
@@ -8029,6 +10417,10 @@
       if (homeBtn) homeBtn.classList.add('hidden');
       if (Audio && Audio.stopBgm) Audio.stopBgm();
       if (activeScene && activeScene.stopXyloAutoPlay) activeScene.stopXyloAutoPlay();
+      if (activeScene && typeof activeScene.spookyCleanup === 'function') {
+        try { activeScene.spookyCleanup(); } catch (e) {}
+        activeScene.spookyCleanup = null;
+      }
       if (activeScene && activeScene.scene && activeScene.scene.isActive()) {
         activeScene.scene.pause();
       }
@@ -8071,8 +10463,7 @@
       (function (card) {
         card.addEventListener('click', function () {
           if (card.getAttribute('data-open-sticker-book') === 'true') {
-            var origSt = document.getElementById('open-sticker-btn');
-            if (origSt) origSt.click();
+            openStickerRoom(currentWorldPage === 1 ? 'spooky' : 'playground');
             return;
           }
           var m = card.getAttribute('data-mode');
@@ -8090,18 +10481,27 @@
 
     if (menuStickerBtn) {
       menuStickerBtn.addEventListener('click', function () {
-        var orig = document.getElementById('open-sticker-btn');
-        if (orig) orig.click();
+        applyDomJellyBounce(menuStickerBtn);
+        openStickerRoom(currentWorldPage === 1 ? 'spooky' : 'playground');
       });
     }
 
     if (menuSoundBtn) {
       menuSoundBtn.addEventListener('click', function () {
-        var orig = document.getElementById('sound-toggle-btn');
-        if (orig) orig.click();
-        var offSvg = document.getElementById('sound-off-svg');
-        var isMuted = offSvg && !offSvg.classList.contains('hidden-svg');
-        menuSoundBtn.textContent = isMuted ? '🔇 음소거' : '🔊 소리';
+        applyDomJellyBounce(menuSoundBtn);
+        if (Audio) {
+          var isMuted = Audio.toggleMute();
+          var onSvg = document.getElementById('sound-on-svg');
+          var offSvg = document.getElementById('sound-off-svg');
+          if (onSvg && offSvg) {
+            onSvg.classList.toggle('hidden-svg', isMuted);
+            offSvg.classList.toggle('hidden-svg', !isMuted);
+          }
+          menuSoundBtn.textContent = isMuted ? '🔇 음소거' : '🔊 소리';
+          if (!isMuted) {
+            Audio.playHonk();
+          }
+        }
       });
     }
 
@@ -8119,8 +10519,9 @@
         menuParentBtn.textContent = '🔒 누르는 중...';
         holdTimer = window.setTimeout(function () {
           menuParentBtn.textContent = '🔒 학부모 (3초)';
+          if (Audio) Audio.playMagneticSnap();
           if (Types) {
-            dispatchAction({ type: Types.ACTIONS.HOLD_PARENTAL_GATE, holdMs: 3000 });
+            dispatchAction({ type: Types.ACTIONS.HOLD_PARENTAL_GATE, holdDurationMs: 3000 });
           }
           var modal = document.getElementById('parental-report-modal');
           if (modal) modal.classList.remove('hidden');

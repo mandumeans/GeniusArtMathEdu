@@ -30,7 +30,10 @@
     GOOD_HABITS: 'good_habits',
     SPOOKY_FLASHLIGHT: 'spooky_flashlight',
     DOKKAEBI_REDLIGHT: 'dokkaebi_redlight',
-    DOKKAEBI_MAGIC: 'dokkaebi_magic'
+    DOKKAEBI_MAGIC: 'dokkaebi_magic',
+    SPOOKY_DOOR_WATCH: 'spooky_door_watch',
+    SPOOKY_COBWEB_FOREST: 'spooky_cobweb_forest',
+    SPOOKY_SKELETON_CRYPT: 'spooky_skeleton_crypt'
   });
 
   var MODE_LIST = Object.freeze([
@@ -52,7 +55,10 @@
     MODES.GOOD_HABITS,
     MODES.SPOOKY_FLASHLIGHT,
     MODES.DOKKAEBI_REDLIGHT,
-    MODES.DOKKAEBI_MAGIC
+    MODES.DOKKAEBI_MAGIC,
+    MODES.SPOOKY_DOOR_WATCH,
+    MODES.SPOOKY_COBWEB_FOREST,
+    MODES.SPOOKY_SKELETON_CRYPT
   ]);
 
   var CHARACTER_IDS = Object.freeze(['lupa', 'mossi', 'vroomy']);
@@ -193,7 +199,13 @@
     'sticker_boo_ghost',
     'sticker_boo_ghost_shy',
     'sticker_dokkaebi_flame',
-    'sticker_dokkaebi_egg'
+    'sticker_dokkaebi_egg',
+    'sticker_spooky_spider',
+    'sticker_spooky_bat',
+    'sticker_spooky_pumpkin',
+    'sticker_spooky_skeleton',
+    'sticker_spooky_mummy',
+    'sticker_spooky_skeleton_king'
   ]);
 
   // Mobile Touch-First UX & Parental Gate Compatibility Constants
