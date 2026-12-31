@@ -252,9 +252,11 @@
         if (variant !== CAR_VARIANTS.RAINBOW_RACER) {
           state.carwash.baseVariant = variant;
         }
-        state.carwash.hasCustomPaint = false;
-        state.carwash.appliedPrimaries = [];
-        state.carwash.paintColor = 'red';
+        if (payload.keepPaint !== true) {
+          state.carwash.hasCustomPaint = false;
+          state.carwash.appliedPrimaries = [];
+          state.carwash.paintColor = 'red';
+        }
         state.stars += 1;
         state.eduMetrics.bilingualWords += 1;
 
@@ -275,7 +277,338 @@
           vInfo.voiceKey,
           vInfo.en,
           vInfo.ko,
-          { variant: variant }
+          { variant: variant, keepPaint: payload.keepPaint === true }
+        );
+        break;
+      }
+
+      case ACTIONS.COMPLETE_CAR_ASSEMBLY: {
+        var asmRaw = payload.variant || payload.carVariant || payload.id || state.selectedCarVariant;
+        var asmVariant = GameTypes.normalizeCarVariant(asmRaw);
+        state.selectedCarVariant = asmVariant;
+        if (asmVariant !== CAR_VARIANTS.RAINBOW_RACER) {
+          state.carwash.baseVariant = asmVariant;
+        }
+        state.carwash.mudLevel = 0;
+        state.carwash.foamLevel = 0;
+        state.carwash.isClean = true;
+        state.stars += 3;
+        state.eduMetrics.shapeLogicScore += 6;
+        state.eduMetrics.bilingualWords += 1;
+
+        var asmStickerMap = {
+          red_sport: 'sticker_vroomy_red',
+          fire_truck: 'sticker_fire_truck',
+          police_car: 'sticker_police_car',
+          dump_truck: 'sticker_dump_truck',
+          rainbow_racer: 'sticker_rainbow_racer'
+        };
+        unlockNextSticker(state, asmStickerMap[asmVariant]);
+
+        var asmInfo = CAR_VOICE_MAP[asmVariant] || CAR_VOICE_MAP.red_sport;
+        setLastEvent(
+          state,
+          ACTIONS.COMPLETE_CAR_ASSEMBLY,
+          VISUAL_EFFECTS.SIGNATURE_PARTICLE_VFX,
+          asmInfo.voiceKey,
+          asmInfo.en + ' Assembled!',
+          asmInfo.ko + ' 조립 완료! 타운에서 타 볼까!',
+          { variant: asmVariant }
+        );
+        break;
+      }
+
+      case ACTIONS.SPLASH_MUD_PUDDLE: {
+        var mudAdd = typeof payload.amount === 'number' && Number.isFinite(payload.amount) && payload.amount > 0
+          ? payload.amount
+          : 35;
+        state.carwash.mudLevel = GameTypes.clamp(state.carwash.mudLevel + mudAdd, 0, 100);
+        state.carwash.isClean = state.carwash.mudLevel === 0;
+        state.townWorld.mudSplashes += 1;
+        state.stars += 1;
+        state.eduMetrics.bilingualWords += 1;
+        setLastEvent(
+          state,
+          ACTIONS.SPLASH_MUD_PUDDLE,
+          VISUAL_EFFECTS.SIGNATURE_PARTICLE_VFX,
+          'red_car',
+          'Splat! Muddy puddle splash!',
+          '첨벙! 진흙탕에 첨벙! 부릉이에 진흙이 묻었어요!',
+          { mudLevel: state.carwash.mudLevel }
+        );
+        break;
+      }
+
+      case ACTIONS.SPLASH_WATER_PUDDLE: {
+        var waterClean = typeof payload.amount === 'number' && Number.isFinite(payload.amount) && payload.amount > 0
+          ? payload.amount
+          : 35;
+        state.carwash.mudLevel = GameTypes.clamp(state.carwash.mudLevel - waterClean, 0, 100);
+        state.carwash.isClean = state.carwash.mudLevel === 0;
+        state.townWorld.waterSplashes += 1;
+        state.stars += 1;
+        state.eduMetrics.artColorScore += 1;
+        state.eduMetrics.bilingualWords += 1;
+        setLastEvent(
+          state,
+          ACTIONS.SPLASH_WATER_PUDDLE,
+          VISUAL_EFFECTS.SIGNATURE_PARTICLE_VFX,
+          'color_blue',
+          'Splash! Sparkling water puddle!',
+          state.carwash.isClean ? '첨벙첨벙! 물웅덩이에서 반짝반짝 깨끗해졌어요!' : '첨벙! 시원한 물이 튀며 진흙이 씻겨 내려가요!',
+          { mudLevel: state.carwash.mudLevel, isClean: state.carwash.isClean }
+        );
+        break;
+      }
+
+      case ACTIONS.TRIGGER_TOWN_PROP: {
+        var propId = typeof payload.prop === 'string' ? payload.prop : (typeof payload.propId === 'string' ? payload.propId : 'sun');
+        state.townWorld.propTaps += 1;
+        state.stars += 1;
+        state.eduMetrics.bilingualWords += 1;
+
+        var propVoice = 'shape_star';
+        var propEn = 'Sparkle! Fun town surprise!';
+        var propKo = '반짝반짝! 즐거운 타운 깜짝 놀이!';
+
+        if (propId === 'cloud') {
+          state.carwash.mudLevel = GameTypes.clamp(state.carwash.mudLevel - 50, 0, 100);
+          state.carwash.isClean = state.carwash.mudLevel === 0;
+          state.eduMetrics.artColorScore += 2;
+          propVoice = 'color_blue';
+          propEn = 'Rain Cloud! Shower wash!';
+          propKo = '보슬보슬 비구름! 빗방울 세차 시원해!';
+        } else if (propId === 'sun') {
+          propVoice = 'color_yellow';
+          propEn = 'Sunny Sun! Twinkle twinkle!';
+          propKo = '방긋방긋 황금 해님! 반짝 별 선물!';
+        } else if (propId === 'tree') {
+          state.eduMetrics.mathCountScore += 1;
+          propVoice = 'count_1';
+          propEn = 'Apple Tree! Shake shake fruit!';
+          propKo = '흔들흔들 사과나무! 맛있는 사과가 톡!';
+        } else if (propId === 'mole') {
+          propVoice = 'friend_mossi';
+          propEn = 'Peek-a-boo Mole!';
+          propKo = '까꿍! 땅속 두더지 친구 안녕!';
+        } else if (propId === 'traffic_light') {
+          state.townWorld.trafficLightGreen = !state.townWorld.trafficLightGreen;
+          state.eduMetrics.shapeLogicScore += 1;
+          propVoice = state.townWorld.trafficLightGreen ? 'color_green' : 'color_red';
+          propEn = state.townWorld.trafficLightGreen ? 'Green Light! Go Vroomy!' : 'Red Light! Stop gently!';
+          propKo = state.townWorld.trafficLightGreen ? '초록불! 씽씽 출발!' : '빨간불! 잠깐 멈춰요!';
+        } else if (propId === 'mud_puddle') {
+          state.carwash.mudLevel = GameTypes.clamp(state.carwash.mudLevel + 35, 0, 100);
+          state.carwash.isClean = state.carwash.mudLevel === 0;
+          state.townWorld.mudSplashes += 1;
+          propVoice = 'red_car';
+          propEn = 'Splat! Mud puddle!';
+          propKo = '첨벙! 진흙탕 웅덩이!';
+        } else if (propId === 'water_puddle') {
+          state.carwash.mudLevel = GameTypes.clamp(state.carwash.mudLevel - 35, 0, 100);
+          state.carwash.isClean = state.carwash.mudLevel === 0;
+          state.townWorld.waterSplashes += 1;
+          propVoice = 'color_blue';
+          propEn = 'Splash! Water puddle!';
+          propKo = '첨벙! 시원한 물웅덩이!';
+        }
+
+        setLastEvent(
+          state,
+          ACTIONS.TRIGGER_TOWN_PROP,
+          VISUAL_EFFECTS.SQUASH_STRETCH_JELLY,
+          propVoice,
+          propEn,
+          propKo,
+          { prop: propId, trafficLightGreen: state.townWorld.trafficLightGreen, mudLevel: state.carwash.mudLevel }
+        );
+        break;
+      }
+
+      case ACTIONS.USE_VEHICLE_ACTION: {
+        var actVariant = GameTypes.normalizeCarVariant(payload.variant || state.selectedCarVariant);
+        state.townWorld.vehicleActionsUsed += 1;
+        state.stars += 1;
+        state.eduMetrics.bilingualWords += 1;
+
+        var actVoice = 'red_car';
+        var actEn = 'Vroom! Special Turbo Jump!';
+        var actKo = '부릉! 신나는 점프 트릭!';
+
+        if (actVariant === CAR_VARIANTS.FIRE_TRUCK) {
+          state.carwash.mudLevel = GameTypes.clamp(state.carwash.mudLevel - 40, 0, 100);
+          state.carwash.isClean = state.carwash.mudLevel === 0;
+          state.eduMetrics.artColorScore += 2;
+          actVoice = 'fire_truck';
+          actEn = 'Fire Truck! Water Spray!';
+          actKo = '소방차 쏴아~ 물대포 출동! 진흙 씻어내기!';
+        } else if (actVariant === CAR_VARIANTS.POLICE_CAR) {
+          state.eduMetrics.shapeLogicScore += 2;
+          actVoice = 'police_car';
+          actEn = 'Police Car! Siren Turbo!';
+          actKo = '경찰차 삐뽀삐뽀! 경광등 번쩍 초고속 출동!';
+        } else if (actVariant === CAR_VARIANTS.DUMP_TRUCK) {
+          state.eduMetrics.mathCountScore += 2;
+          actVoice = 'dump_truck';
+          actEn = 'Dump Truck! Rumble Shake!';
+          actKo = '덤프트럭 우르릉! 쿵쿵 과일 흔들기!';
+        } else if (actVariant === CAR_VARIANTS.RAINBOW_RACER) {
+          state.eduMetrics.artColorScore += 2;
+          actVoice = 'rainbow_car';
+          actEn = 'Rainbow Racer! Super Boost!';
+          actKo = '무지개 레이서! 반짝반짝 무지개 부스터!';
+        } else {
+          state.eduMetrics.artColorScore += 1;
+        }
+
+        setLastEvent(
+          state,
+          ACTIONS.USE_VEHICLE_ACTION,
+          VISUAL_EFFECTS.CAMERA_SHAKE_ZOOM_PUNCH,
+          actVoice,
+          actEn,
+          actKo,
+          { variant: actVariant, mudLevel: state.carwash.mudLevel }
+        );
+        break;
+      }
+
+      case ACTIONS.TRIGGER_STICKER_COMBO: {
+        var comboId = typeof payload.comboId === 'string' ? payload.comboId : (typeof payload.id === 'string' ? payload.id : 'dokkaebi_dance');
+        var validCombos = GameTypes.STICKER_COMBO_IDS || [];
+        if (validCombos.indexOf(comboId) === -1) {
+          comboId = 'dokkaebi_dance';
+        }
+        state.townWorld.stickerCombosTriggered += 1;
+        state.stars += 2;
+        state.eduMetrics.artColorScore += 3;
+        state.eduMetrics.bilingualWords += 2;
+
+        var comboMap = {
+          car_ghost_ride: { voice: 'spooky_boo', en: 'Zoom! Ghost car ride!', ko: '우와~ 유령이 자동차에 타서 씽씽 드라이브!' },
+          dokkaebi_dance: { voice: 'spooky_dokkaebi_boo', en: 'Dance party! Silly Dokkaebi!', ko: '얼씨구! 도깨비 친구들이 빙글빙글 춤춰요!' },
+          friend_eat_fruit: { voice: 'count_1', en: 'Yum yum! Delicious fruit!', ko: '냠냠 짭짭! 달콤한 과일 맛있어!' },
+          fire_extinguish_flame: { voice: 'fire_truck', en: 'Splash! Cool water spray!', ko: '소방차 쏴아~ 파란 불꽃이 꺄르르 줄어들어요!' },
+          egg_hatch_friend: { voice: 'spooky_egg', en: 'Crack! Baby Dino hatched!', ko: '똑딱! 신비한 알에서 아기 공룡이 까꿍 태어났어요!' }
+        };
+        var cb = comboMap[comboId] || comboMap.dokkaebi_dance;
+        setLastEvent(
+          state,
+          ACTIONS.TRIGGER_STICKER_COMBO,
+          VISUAL_EFFECTS.SIGNATURE_PARTICLE_VFX,
+          cb.voice,
+          cb.en,
+          cb.ko,
+          { comboId: comboId }
+        );
+        break;
+      }
+
+      case ACTIONS.HYDRATE_WORLD_STATE: {
+        var snap = (payload.snapshot && typeof payload.snapshot === 'object')
+          ? payload.snapshot
+          : ((payload.worldState && typeof payload.worldState === 'object') ? payload.worldState : payload);
+
+        if (snap && typeof snap === 'object') {
+          if (typeof snap.selectedCarVariant === 'string') {
+            state.selectedCarVariant = GameTypes.normalizeCarVariant(snap.selectedCarVariant);
+          }
+          if (typeof snap.stars === 'number' && Number.isFinite(snap.stars) && snap.stars >= 0) {
+            state.stars = Math.floor(snap.stars);
+          }
+          if (snap.carwash && typeof snap.carwash === 'object') {
+            var cwIn = snap.carwash;
+            if (typeof cwIn.mudLevel === 'number' && Number.isFinite(cwIn.mudLevel)) {
+              state.carwash.mudLevel = GameTypes.clamp(cwIn.mudLevel, 0, 100);
+            }
+            if (typeof cwIn.foamLevel === 'number' && Number.isFinite(cwIn.foamLevel)) {
+              state.carwash.foamLevel = GameTypes.clamp(cwIn.foamLevel, 0, 100);
+            }
+            state.carwash.isClean = typeof cwIn.isClean === 'boolean'
+              ? (cwIn.isClean && state.carwash.mudLevel === 0)
+              : (state.carwash.mudLevel === 0);
+            if (typeof cwIn.hasCustomPaint === 'boolean') {
+              state.carwash.hasCustomPaint = cwIn.hasCustomPaint;
+            }
+            if (typeof cwIn.paintColor === 'string' && GameTypes.ALL_PAINT_COLORS.indexOf(cwIn.paintColor) !== -1) {
+              state.carwash.paintColor = cwIn.paintColor;
+            }
+            if (Array.isArray(cwIn.appliedPrimaries)) {
+              state.carwash.appliedPrimaries = cwIn.appliedPrimaries.filter(function (c) {
+                return GameTypes.PRIMARY_COLORS.indexOf(c) !== -1;
+              });
+            }
+            if (Array.isArray(cwIn.decals)) {
+              state.carwash.decals = cwIn.decals.filter(function (d) {
+                return typeof d === 'string' && d.length > 0 && d.length <= 40;
+              }).slice(-6);
+            }
+            if (typeof cwIn.washCycles === 'number' && Number.isFinite(cwIn.washCycles) && cwIn.washCycles >= 0) {
+              state.carwash.washCycles = Math.floor(cwIn.washCycles);
+            }
+            if (typeof cwIn.baseVariant === 'string') {
+              state.carwash.baseVariant = GameTypes.normalizeCarVariant(cwIn.baseVariant);
+            }
+          }
+          if (snap.characterStats && typeof snap.characterStats === 'object') {
+            for (var chi = 0; chi < CHARACTER_IDS.length; chi++) {
+              var chKey = CHARACTER_IDS[chi];
+              var chIn = snap.characterStats[chKey];
+              if (chIn && typeof chIn === 'object') {
+                if (!state.characterStats[chKey]) state.characterStats[chKey] = { taps: 0, affinity: 0 };
+                if (typeof chIn.taps === 'number' && Number.isFinite(chIn.taps) && chIn.taps >= 0) {
+                  state.characterStats[chKey].taps = Math.floor(chIn.taps);
+                }
+                if (typeof chIn.affinity === 'number' && Number.isFinite(chIn.affinity) && chIn.affinity >= 0) {
+                  state.characterStats[chKey].affinity = Math.floor(chIn.affinity);
+                }
+              }
+            }
+          }
+          if (snap.eduMetrics && typeof snap.eduMetrics === 'object') {
+            var mKeys = ['artColorScore', 'mathCountScore', 'shapeLogicScore', 'bilingualWords', 'fineMotorTaps'];
+            for (var mi = 0; mi < mKeys.length; mi++) {
+              var mKey = mKeys[mi];
+              var mv = snap.eduMetrics[mKey];
+              if (typeof mv === 'number' && Number.isFinite(mv) && mv >= 0) {
+                state.eduMetrics[mKey] = Math.floor(mv);
+              }
+            }
+          }
+          if (Array.isArray(snap.unlockedStickers)) {
+            for (var sti = 0; sti < snap.unlockedStickers.length; sti++) {
+              var stId = snap.unlockedStickers[sti];
+              if (typeof stId === 'string' && STICKER_IDS.indexOf(stId) !== -1 && state.unlockedStickers.indexOf(stId) === -1) {
+                state.unlockedStickers.push(stId);
+              }
+            }
+          }
+          if (snap.townWorld && typeof snap.townWorld === 'object') {
+            var twIn = snap.townWorld;
+            if (twIn.returnMode === null) {
+              state.townWorld.returnMode = null;
+            } else if (typeof twIn.returnMode === 'string' && MODE_LIST.indexOf(twIn.returnMode) !== -1) {
+              state.townWorld.returnMode = twIn.returnMode;
+            }
+            var twKeys = ['propTaps', 'mudSplashes', 'waterSplashes', 'vehicleActionsUsed', 'stickerCombosTriggered'];
+            for (var twkIdx = 0; twkIdx < twKeys.length; twkIdx++) {
+              var twk = twKeys[twkIdx];
+              if (typeof twIn[twk] === 'number' && Number.isFinite(twIn[twk]) && twIn[twk] >= 0) {
+                state.townWorld[twk] = Math.floor(twIn[twk]);
+              }
+            }
+            if (typeof twIn.trafficLightGreen === 'boolean') {
+              state.townWorld.trafficLightGreen = twIn.trafficLightGreen;
+            }
+          }
+        }
+        setLastEvent(
+          state,
+          ACTIONS.HYDRATE_WORLD_STATE,
+          VISUAL_EFFECTS.GLOBAL_TOUCH_RIPPLE,
+          'red_car',
+          'Welcome back to your Car Town!',
+          '다시 만나 반가워! 내 자동차 타운 불러오기 완료!'
         );
         break;
       }

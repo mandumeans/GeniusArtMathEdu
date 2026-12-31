@@ -43,7 +43,10 @@
     dokkaebi_magic: 'bg_dokkaebi_house',
     spooky_door_watch: 'bg_spooky_attic',
     spooky_cobweb_forest: 'bg_spooky_forest',
-    spooky_skeleton_crypt: 'bg_spooky_crypt'
+    spooky_skeleton_crypt: 'bg_spooky_crypt',
+    dokkaebi_impostor_mirror: 'bg_dokkaebi_house',
+    dokkaebi_flame_escape: 'bg_spooky_forest',
+    dokkaebi_club_rhythm: 'bg_dokkaebi_yard'
   };
 
   var SPOOKY_WORLD_MODES = [
@@ -52,7 +55,10 @@
     'dokkaebi_magic',
     'spooky_door_watch',
     'spooky_cobweb_forest',
-    'spooky_skeleton_crypt'
+    'spooky_skeleton_crypt',
+    'dokkaebi_impostor_mirror',
+    'dokkaebi_flame_escape',
+    'dokkaebi_club_rhythm'
   ];
 
   function isSpookyWorldMode(modeId) {
@@ -123,7 +129,10 @@
     { id: 'sticker_spooky_pumpkin', nameKo: '호박 유령', nameEn: 'Pumpkin Ghost', spookyNightFrame: 2, voiceKey: 'spooky_pumpkin', category: 'spooky' },
     { id: 'sticker_spooky_skeleton', nameKo: '달그락 해골', nameEn: 'Rattle Skeleton', spookyNightFrame: 3, voiceKey: 'spooky_skeleton', category: 'spooky' },
     { id: 'sticker_spooky_mummy', nameKo: '붕대 미라', nameEn: 'Bandage Mummy', spookyNightFrame: 4, voiceKey: 'spooky_mummy', category: 'spooky' },
-    { id: 'sticker_spooky_skeleton_king', nameKo: '해골 대왕님', nameEn: 'Skeleton King', spookyNightFrame: 5, voiceKey: 'spooky_skeleton_king', category: 'spooky' }
+    { id: 'sticker_spooky_skeleton_king', nameKo: '해골 대왕님', nameEn: 'Skeleton King', spookyNightFrame: 5, voiceKey: 'spooky_skeleton_king', category: 'spooky' },
+    { id: 'sticker_magic_mirror', nameKo: '달빛 요술거울', nameEn: 'Magic Mirror', dokkaebiMoreFrame: 0, voiceKey: 'spooky_caught', category: 'spooky' },
+    { id: 'sticker_red_trick_flame', nameKo: '붉은 장난불', nameEn: 'Trick Flame', dokkaebiMoreFrame: 6, voiceKey: 'spooky_flame', category: 'spooky' },
+    { id: 'sticker_golden_club', nameKo: '황금 도깨비 방망이', nameEn: 'Golden Club', dokkaebiMoreFrame: 11, voiceKey: 'spooky_king', category: 'spooky' }
   ];
 
   // Oval Asphalt Road Track Parameters matching playworld_bg.png road loop
@@ -142,6 +151,8 @@
   var croppedFrameDataUris = {};
   var croppedToyDataUris = {};
   var croppedSpookyNightDataUris = {};
+  var croppedDokkaebiMoreDataUris = {};
+  var croppedTownPropsDataUris = {};
   var activeStickerCategory = 'spooky';
   var activeStickerBgKey = 'bg_dokkaebi_yard';
   var rawCarsSheetImage = null;
@@ -355,8 +366,25 @@
     if (vNode && cs.vroomy) vNode.textContent = '부릉이 교감: ' + cs.vroomy.taps + '회';
   }
 
+  function syncReturnTownButton() {
+    if (typeof document === 'undefined') return;
+    var retBtn = document.getElementById('ingame-return-town-btn');
+    if (!retBtn) return;
+    var menuOverlay = document.getElementById('main-menu-overlay');
+    var menuVisible = Boolean(menuOverlay && !menuOverlay.classList.contains('hidden'));
+    var shouldShow = Boolean(
+      !menuVisible &&
+      appState &&
+      appState.townWorld &&
+      appState.townWorld.returnMode === 'town_hub' &&
+      appState.mode !== 'town_hub'
+    );
+    retBtn.classList.toggle('hidden', !shouldShow);
+  }
+
   function syncHudFromState() {
     if (typeof document === 'undefined' || !appState) return;
+    syncReturnTownButton();
     var starCountEl = document.getElementById('star-count-val');
     if (starCountEl) starCountEl.textContent = String(appState.stars);
 
@@ -422,6 +450,7 @@
 
     appState = Engine.dispatch(appState, action);
     saveStickerBookPersistence();
+    saveWorldStatePersistence();
     syncHudFromState();
 
     if (opts.silent || action.type === 'TAP_WORLD') {
@@ -507,6 +536,40 @@
   }
 
   var STICKER_STORAGE_KEY = 'GAME_STICKER_SAVE_V1';
+  var WORLD_STATE_STORAGE_KEY = 'GAME_WORLD_STATE_V1';
+
+  function saveWorldStatePersistence() {
+    if (typeof localStorage === 'undefined' || !appState) return;
+    try {
+      localStorage.setItem(WORLD_STATE_STORAGE_KEY, JSON.stringify({
+        selectedCarVariant: appState.selectedCarVariant,
+        carwash: appState.carwash,
+        stars: appState.stars,
+        characterStats: appState.characterStats,
+        eduMetrics: appState.eduMetrics,
+        unlockedStickers: appState.unlockedStickers,
+        townWorld: appState.townWorld
+      }));
+    } catch (err) {}
+  }
+
+  function restoreWorldStatePersistence() {
+    if (typeof localStorage === 'undefined' || !appState) return;
+    var Engine = getEngine();
+    var Types = getTypes();
+    if (!Engine || !Types || !Types.ACTIONS || !Types.ACTIONS.HYDRATE_WORLD_STATE) return;
+    try {
+      var raw = localStorage.getItem(WORLD_STATE_STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        appState = Engine.dispatch(appState, {
+          type: Types.ACTIONS.HYDRATE_WORLD_STATE,
+          snapshot: parsed
+        });
+      }
+    } catch (err) {}
+  }
 
   function saveStickerBookPersistence() {
     if (typeof localStorage === 'undefined' || !appState) return;
@@ -594,6 +657,9 @@
     var bundle = typeof window !== 'undefined' ? window.SnowmanAssetBundle : null;
     if (typeof item.spookyNightFrame === 'number' && croppedSpookyNightDataUris[item.spookyNightFrame]) {
       return croppedSpookyNightDataUris[item.spookyNightFrame];
+    }
+    if (typeof item.dokkaebiMoreFrame === 'number' && croppedDokkaebiMoreDataUris[item.dokkaebiMoreFrame]) {
+      return croppedDokkaebiMoreDataUris[item.dokkaebiMoreFrame];
     }
     if (item.singleKey && bundle && bundle.PNG_TEXTURES && bundle.PNG_TEXTURES[item.singleKey]) {
       return bundle.PNG_TEXTURES[item.singleKey].dataUri;
@@ -689,6 +755,183 @@
     }
   }
 
+  var SANDBOX_CAR_IDS = ['sticker_vroomy_red', 'sticker_fire_truck', 'sticker_police_car', 'sticker_dump_truck', 'sticker_rainbow_racer'];
+  var SANDBOX_GHOST_IDS = ['sticker_boo_ghost', 'sticker_boo_ghost_shy', 'sticker_shadow_ender', 'sticker_spooky_pumpkin'];
+  var SANDBOX_DOKKAEBI_IDS = ['sticker_dokkaebi_creep', 'sticker_dokkaebi_shy', 'sticker_dokkaebi_king', 'sticker_spooky_skeleton', 'sticker_spooky_mummy', 'sticker_spooky_skeleton_king'];
+  var SANDBOX_FRUIT_IDS = ['sticker_happy_apple', 'sticker_sunny_banana', 'sticker_sweet_strawberry'];
+  var SANDBOX_FRIEND_IDS = ['sticker_lupa_bubble', 'sticker_mossi_smash'];
+
+  function spawnStickerComboBurst(stage, x, y, symbol) {
+    if (!stage || typeof document === 'undefined') return;
+    var fx = document.createElement('span');
+    fx.className = 'sticker-combo-burst';
+    fx.textContent = symbol || '✨';
+    fx.style.left = Math.round(x) + 'px';
+    fx.style.top = Math.round(y) + 'px';
+    stage.appendChild(fx);
+    setTimeout(function () {
+      if (fx.parentNode) fx.remove();
+    }, 980);
+  }
+
+  function playSandboxComboAnim(el, cls) {
+    if (!el) return;
+    el.classList.remove('combo-ride', 'combo-munch', 'combo-shrink', 'combo-egg-shake', 'combo-hatch-pop', 'dancing');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function triggerSandboxEggProgression(stage, eggEl, forceHatch) {
+    if (!eggEl) return false;
+    var Audio = getAudio();
+    var Types = getTypes();
+    if (eggEl.getAttribute('data-egg-hatched') === 'true') {
+      playSandboxComboAnim(eggEl, 'combo-hatch-pop');
+      if (Audio) Audio.playGiggle();
+      showBilingualToast('ROAR! BABY DINO!', '까꿍! 아기 초록 공룡 안녕!');
+      return false;
+    }
+    var prevTaps = parseInt(eggEl.getAttribute('data-egg-taps') || '0', 10) || 0;
+    var nextTaps = forceHatch ? 3 : (prevTaps + 1);
+    eggEl.setAttribute('data-egg-taps', String(nextTaps));
+    var ex = parseFloat(eggEl.style.left) || 120;
+    var ey = parseFloat(eggEl.style.top) || 96;
+
+    if (nextTaps === 1) {
+      playSandboxComboAnim(eggEl, 'combo-egg-shake');
+      spawnStickerComboBurst(stage, ex, ey - 18, '✨');
+      if (Audio && Audio.playEggCrack) Audio.playEggCrack();
+      showBilingualToast('TAP TAP! MYSTERY EGG!', '똑똑! 흔들흔들 신비한 알!');
+      return false;
+    }
+    if (nextTaps === 2) {
+      playSandboxComboAnim(eggEl, 'combo-egg-shake');
+      if (croppedTownPropsDataUris[12]) {
+        eggEl.src = croppedTownPropsDataUris[12];
+      }
+      spawnStickerComboBurst(stage, ex, ey - 18, '⚡');
+      if (Audio && Audio.playEggCrack) Audio.playEggCrack();
+      showBilingualToast('CRACK! IT IS GLOWING!', '앗! 반짝반짝 알에 금이 갔어요!');
+      return false;
+    }
+    // Tap 3 or Friend contact -> HATCH into happy baby green dino (town_props_sheet frame 13)!
+    eggEl.setAttribute('data-egg-hatched', 'true');
+    if (croppedTownPropsDataUris[13]) {
+      eggEl.src = croppedTownPropsDataUris[13];
+    }
+    playSandboxComboAnim(eggEl, 'combo-hatch-pop');
+    spawnStickerComboBurst(stage, ex - 18, ey - 18, '🎉');
+    spawnStickerComboBurst(stage, ex + 18, ey - 24, '🌟');
+    if (Audio) {
+      if (Audio.playEggCrack) Audio.playEggCrack();
+      Audio.playFanfare();
+      Audio.playGiggle();
+    }
+    if (Types) {
+      dispatchAction({ type: Types.ACTIONS.TRIGGER_STICKER_COMBO, comboId: 'egg_hatch_friend' }, { silent: true });
+    }
+    showBilingualToast('CRACK! BABY DINO HATCHED!', '까꿍! 알에서 아기 초록 공룡이 태어났어요!');
+    return true;
+  }
+
+  function tryTriggerStickerSandboxCombo(stage, draggedEl) {
+    if (!stage || !draggedEl) return false;
+    var Types = getTypes();
+    var Audio = getAudio();
+    var nodes = stage.querySelectorAll('.placed-sandbox-sticker');
+    var ax = parseFloat(draggedEl.style.left) || 0;
+    var ay = parseFloat(draggedEl.style.top) || 0;
+    var idA = draggedEl.getAttribute('data-sticker-id') || '';
+
+    var partner = null;
+    var bestDist = 92.001;
+    for (var i = 0; i < nodes.length; i++) {
+      var cand = nodes[i];
+      if (cand === draggedEl) continue;
+      var bx = parseFloat(cand.style.left) || 0;
+      var by = parseFloat(cand.style.top) || 0;
+      var dist = Math.hypot(ax - bx, ay - by);
+      if (dist <= 92 && dist < bestDist) {
+        bestDist = dist;
+        partner = cand;
+      }
+    }
+    if (!partner) return false;
+
+    var idB = partner.getAttribute('data-sticker-id') || '';
+    var px = parseFloat(partner.style.left) || 0;
+    var py = parseFloat(partner.style.top) || 0;
+    var mx = (ax + px) * 0.5;
+    var my = (ay + py) * 0.5;
+
+    var isCar = function (id) { return SANDBOX_CAR_IDS.indexOf(id) !== -1; };
+    var isGhost = function (id) { return SANDBOX_GHOST_IDS.indexOf(id) !== -1; };
+    var isDokkaebi = function (id) { return SANDBOX_DOKKAEBI_IDS.indexOf(id) !== -1; };
+    var isFruit = function (id) { return SANDBOX_FRUIT_IDS.indexOf(id) !== -1; };
+    var isEater = function (id) {
+      return SANDBOX_FRIEND_IDS.indexOf(id) !== -1 || isCar(id) || isDokkaebi(id) || isGhost(id);
+    };
+
+    // 1. Fire Truck + Blue Spirit Flame
+    if ((idA === 'sticker_fire_truck' && idB === 'sticker_dokkaebi_flame') || (idB === 'sticker_fire_truck' && idA === 'sticker_dokkaebi_flame')) {
+      var truckEl = idA === 'sticker_fire_truck' ? draggedEl : partner;
+      var flameEl = idA === 'sticker_dokkaebi_flame' ? draggedEl : partner;
+      playSandboxComboAnim(truckEl, 'combo-ride');
+      playSandboxComboAnim(flameEl, 'combo-shrink');
+      spawnStickerComboBurst(stage, mx, my - 12, '💧');
+      if (Audio) { Audio.playWaterSpray(); Audio.playGiggle(); }
+      if (Types) dispatchAction({ type: Types.ACTIONS.TRIGGER_STICKER_COMBO, comboId: 'fire_extinguish_flame' }, { silent: true });
+      showBilingualToast('SPLASH! WATER SPRAY!', '소방차 쏴아~ 파란 불꽃이 꺄르르 작아졌어요!');
+      return true;
+    }
+
+    // 2. Friend/Character + Mystery Egg
+    if ((idA === 'sticker_dokkaebi_egg' && isEater(idB)) || (idB === 'sticker_dokkaebi_egg' && isEater(idA))) {
+      var eggNode = idA === 'sticker_dokkaebi_egg' ? draggedEl : partner;
+      var friendNode = eggNode === draggedEl ? partner : draggedEl;
+      playSandboxComboAnim(friendNode, 'dancing');
+      triggerSandboxEggProgression(stage, eggNode, true);
+      return true;
+    }
+
+    // 3. Car + Ghost Ride
+    if ((isCar(idA) && isGhost(idB)) || (isCar(idB) && isGhost(idA))) {
+      playSandboxComboAnim(draggedEl, 'combo-ride');
+      playSandboxComboAnim(partner, 'combo-ride');
+      spawnStickerComboBurst(stage, mx, my - 18, '💨');
+      if (Audio) { Audio.playGiggle(); Audio.playHonk(); }
+      if (Types) dispatchAction({ type: Types.ACTIONS.TRIGGER_STICKER_COMBO, comboId: 'car_ghost_ride' }, { silent: true });
+      showBilingualToast('ZOOM! GHOST CAR RIDE!', '우와~ 유령이 자동차에 타서 씽씽 드라이브!');
+      return true;
+    }
+
+    // 4. Dokkaebi + Dokkaebi Dance Party
+    if (isDokkaebi(idA) && isDokkaebi(idB)) {
+      playSandboxComboAnim(draggedEl, 'dancing');
+      playSandboxComboAnim(partner, 'dancing');
+      spawnStickerComboBurst(stage, mx, my - 16, '🎵');
+      if (Audio) { Audio.playGiggle(); Audio.playFanfare(); }
+      if (Types) dispatchAction({ type: Types.ACTIONS.TRIGGER_STICKER_COMBO, comboId: 'dokkaebi_dance' }, { silent: true });
+      showBilingualToast('DANCE PARTY!', '얼씨구! 도깨비 친구들이 빙글빙글 춤춰요!');
+      return true;
+    }
+
+    // 5. Friend/Car/Dokkaebi/Ghost + Fruit
+    if ((isEater(idA) && isFruit(idB)) || (isEater(idB) && isFruit(idA))) {
+      var eaterEl = isFruit(idA) ? partner : draggedEl;
+      var fruitEl = isFruit(idA) ? draggedEl : partner;
+      playSandboxComboAnim(eaterEl, 'combo-munch');
+      playSandboxComboAnim(fruitEl, 'combo-shrink');
+      spawnStickerComboBurst(stage, mx, my - 14, '❤️');
+      if (Audio) { Audio.playPop(); Audio.playGiggle(); }
+      if (Types) dispatchAction({ type: Types.ACTIONS.TRIGGER_STICKER_COMBO, comboId: 'friend_eat_fruit' }, { silent: true });
+      showBilingualToast('YUM YUM! SWEET FRUIT!', '냠냠 짭짭! 달콤한 과일 정말 맛있어!');
+      return true;
+    }
+
+    return false;
+  }
+
   function spawnStickerInSandboxAndWorld(item, presetLeft, presetTop, skipSave, sandboxOnly) {
     var Audio = getAudio();
     var imgSrc = getStickerDataUri(item);
@@ -751,18 +994,24 @@
         endDrag();
         if (wasTap) {
           var now = Date.now();
-          if (now - lastTapAt < 320) {
+          if (now - lastTapAt < 320 && item.id !== 'sticker_dokkaebi_egg') {
             stEl.remove();
             saveStickerBookPersistence();
             return;
           }
           lastTapAt = now;
+          if (item.id === 'sticker_dokkaebi_egg') {
+            triggerSandboxEggProgression(stage, stEl, false);
+            return;
+          }
           applyDomJellyBounce(stEl);
           if (Audio) {
             Audio.playPop();
             Audio.speakSimpleWord(item.nameEn, item.nameKo);
           }
           showBilingualToast(item.nameEn.toUpperCase(), item.nameKo);
+        } else {
+          tryTriggerStickerSandboxCombo(stage, stEl);
         }
       });
       stEl.addEventListener('pointercancel', endDrag);
@@ -924,6 +1173,8 @@
                     if (bundle.bg_spooky_forest) extraList.push({ key: 'bg_spooky_forest', uri: bundle.bg_spooky_forest, sheet: false });
                     if (bundle.bg_spooky_crypt) extraList.push({ key: 'bg_spooky_crypt', uri: bundle.bg_spooky_crypt, sheet: false });
                     if (bundle.spooky_night_sheet_clean) extraList.push({ key: 'spooky_night_sheet', uri: bundle.spooky_night_sheet_clean, sheet: true });
+                    if (bundle.town_props_sheet_clean) extraList.push({ key: 'town_props_sheet', uri: bundle.town_props_sheet_clean, sheet: true });
+                    if (bundle.dokkaebi_more_sheet_clean) extraList.push({ key: 'dokkaebi_more_sheet', uri: bundle.dokkaebi_more_sheet_clean, sheet: true });
                     if (bundle.house_fire_clean) extraList.push({ key: 'house_fire_clean', uri: bundle.house_fire_clean, sheet: false });
                     if (bundle.paper_sheet_clean) extraList.push({ key: 'paper_sheet_clean', uri: bundle.paper_sheet_clean, sheet: false });
                     if (bundle.crosswalk_road_clean) extraList.push({ key: 'crosswalk_road_clean', uri: bundle.crosswalk_road_clean, sheet: false });
@@ -986,6 +1237,43 @@
                                   }
                                 } catch (e) {}
                               }
+                              // Dedicated namespace cache for town_props_sheet (256x256 4x4) — NEVER touches [data-new-frame] or [data-spooky-night-frame]!
+                              if (item.key === 'town_props_sheet') {
+                                try {
+                                  for (var tp = 0; tp < 16; tp++) {
+                                    var tpc = document.createElement('canvas');
+                                    tpc.width = 96;
+                                    tpc.height = 96;
+                                    var tpg = tpc.getContext('2d');
+                                    var tpsx = (tp % 4) * 256;
+                                    var tpsy = Math.floor(tp / 4) * 256;
+                                    tpg.drawImage(exImg, tpsx, tpsy, 256, 256, 0, 0, 96, 96);
+                                    croppedTownPropsDataUris[tp] = tpc.toDataURL('image/png');
+                                  }
+                                } catch (e) {}
+                              }
+                              // Dedicated namespace hydration for [data-dokkaebi-more-frame] ONLY from dokkaebi_more_sheet!
+                              if (item.key === 'dokkaebi_more_sheet') {
+                                try {
+                                  for (var dm = 0; dm < 16; dm++) {
+                                    var dmc = document.createElement('canvas');
+                                    dmc.width = 96;
+                                    dmc.height = 96;
+                                    var dmg = dmc.getContext('2d');
+                                    var dmsx = (dm % 4) * 256;
+                                    var dmsy = Math.floor(dm / 4) * 256;
+                                    dmg.drawImage(exImg, dmsx, dmsy, 256, 256, 0, 0, 96, 96);
+                                    croppedDokkaebiMoreDataUris[dm] = dmc.toDataURL('image/png');
+                                  }
+                                  var dmSlots = document.querySelectorAll('.mode-icon-slot[data-dokkaebi-more-frame]');
+                                  for (var di = 0; di < dmSlots.length; di++) {
+                                    var dmIdx = parseInt(dmSlots[di].getAttribute('data-dokkaebi-more-frame'), 10);
+                                    if (!isNaN(dmIdx) && croppedDokkaebiMoreDataUris[dmIdx]) {
+                                      dmSlots[di].innerHTML = '<img src="' + croppedDokkaebiMoreDataUris[dmIdx] + '" alt="" />';
+                                    }
+                                  }
+                                } catch (e) {}
+                              }
                             } else {
                               scene.textures.addImage(item.key, exImg);
                             }
@@ -1034,6 +1322,7 @@
         scene.trackAngle = Math.PI * 0.52;
         scene.targetTrackAngle = null;
         scene.trackBoostTimer = 0;
+        scene.townTrafficPausedUntil = 0;
         scene.lastDustTime = 0;
         scene.isJumpingRamp = false;
         scene.jumpOffsetY = 0;
@@ -1145,6 +1434,7 @@
         scene.passengerSprite = scene.add.image(6, -26, 'mossi_clean').setDisplaySize(60, 60).setVisible(false);
         scene.vroomy = scene.add.sprite(0, 0, 'cars_sheet', 0).setDisplaySize(138, 138);
         scene.vroomyDecalBadge = scene.add.sprite(-28, 14, 'cars_sheet', 15).setDisplaySize(28, 28).setVisible(false);
+        scene.vroomyMudGroup = scene.add.container(0, 0);
         scene.vroomyDecalsGroup = scene.add.container(0, 0);
 
         scene.vroomyContainer.add([
@@ -1153,6 +1443,7 @@
           scene.nitroFlameInner,
           scene.passengerSprite,
           scene.vroomy,
+          scene.vroomyMudGroup,
           scene.vroomyDecalBadge,
           scene.vroomyDecalsGroup
         ]);
@@ -1245,7 +1536,7 @@
         }
         var isIdleBusy = Boolean(this.isFuelLaunching || this.isSmashingTower || this.isXyloAutoPlaying || this.isBoardingAnim);
         var isModalOpen = Boolean(appState && (appState.stickerBookOpen || appState.parentalReportOpen));
-        var isNewLogicMode = Boolean(appState && ['peekaboo_safari', 'kitchen_treats', 'car_assembly', 'picture_puzzle', 'color_sort', 'size_order', 'memory_cards', 'hangul_play', 'alphabet_play', 'number_play', 'good_habits', 'spooky_flashlight', 'dokkaebi_redlight', 'dokkaebi_magic', 'spooky_door_watch', 'spooky_cobweb_forest', 'spooky_skeleton_crypt'].indexOf(appState.mode) !== -1);
+        var isNewLogicMode = Boolean(appState && ['peekaboo_safari', 'kitchen_treats', 'car_assembly', 'picture_puzzle', 'color_sort', 'size_order', 'memory_cards', 'hangul_play', 'alphabet_play', 'number_play', 'good_habits', 'spooky_flashlight', 'dokkaebi_redlight', 'dokkaebi_magic', 'spooky_door_watch', 'spooky_cobweb_forest', 'spooky_skeleton_crypt', 'dokkaebi_impostor_mirror', 'dokkaebi_flame_escape', 'dokkaebi_club_rhythm'].indexOf(appState.mode) !== -1);
         if (isIdleBusy || isModalOpen || isNewLogicMode) {
           this.lastInputTime = time;
           if (this.guideHandVisible) {
@@ -1705,6 +1996,32 @@
         if (!skipSave) saveStickerBookPersistence();
       },
 
+      syncVroomyMudOverlay: function (carDisplaySize) {
+        if (!this.vroomyMudGroup) return;
+        this.vroomyMudGroup.removeAll(true);
+        if (!appState || !appState.carwash || appState.mode === 'art_carwash') return;
+        var mudLevel = appState.carwash.mudLevel || 0;
+        if (mudLevel <= 0 || !this.textures.exists('toys_sheet')) return;
+        var sz = carDisplaySize || (this.vroomy ? this.vroomy.displayWidth : 138) || 138;
+        var ratio = sz / 232;
+        var splatSlots = [
+          { x: -34, y: 18, size: 58, rot: -14 },
+          { x: 26, y: 20, size: 56, rot: 12 },
+          { x: 2, y: -6, size: 52, rot: 24 }
+        ];
+        var count = mudLevel >= 70 ? 3 : (mudLevel >= 35 ? 2 : 1);
+        var alpha = Math.max(0.45, Math.min(0.95, 0.35 + (mudLevel / 100) * 0.65));
+        for (var i = 0; i < count; i++) {
+          var s = splatSlots[i];
+          var dSz = Math.round(s.size * ratio);
+          var mudSpr = this.add.sprite(Math.round(s.x * ratio), Math.round(s.y * ratio), 'toys_sheet', 5)
+            .setDisplaySize(dSz, dSz)
+            .setAngle(s.rot)
+            .setAlpha(alpha);
+          this.vroomyMudGroup.add(mudSpr);
+        }
+      },
+
       syncVroomyDecals: function (carDisplaySize) {
         if (!this.vroomyDecalsGroup) return;
         this.vroomyDecalsGroup.removeAll(true);
@@ -1778,6 +2095,7 @@
 
         this.vroomy.clearTint();
         this.vroomy.setDisplaySize(sz, sz);
+        this.syncVroomyMudOverlay(sz);
         this.syncVroomyDecals(sz);
         this.playSquashStretch(this.vroomy, sz, sz);
       },
@@ -1917,14 +2235,15 @@
 
       updateTownTrackDriving: function (time, delta) {
         var dt = Math.min(delta, 50) / 1000;
-        var isBoosting = this.trackBoostTimer > 0;
-        var speed = 0.58;
+        var isPausedByLight = Boolean(this.townTrafficPausedUntil && time < this.townTrafficPausedUntil);
+        var isBoosting = !isPausedByLight && this.trackBoostTimer > 0;
+        var speed = isPausedByLight ? 0 : 0.58;
         if (isBoosting) {
           this.trackBoostTimer -= delta;
           speed = 1.45;
         }
 
-        if (typeof this.targetTrackAngle === 'number') {
+        if (!isPausedByLight && typeof this.targetTrackAngle === 'number') {
           var forwardDiff = this.targetTrackAngle - this.trackAngle;
           while (forwardDiff < 0) forwardDiff += Math.PI * 2;
           while (forwardDiff >= Math.PI * 2) forwardDiff -= Math.PI * 2;
@@ -1936,7 +2255,9 @@
           }
         }
 
-        this.trackAngle = normalizeAngle(this.trackAngle + speed * dt);
+        if (!isPausedByLight) {
+          this.trackAngle = normalizeAngle(this.trackAngle + speed * dt);
+        }
 
         var pt = getTrackPoint(this.trackAngle);
         var depthFactor = 0.84 + ((pt.y - (TRACK_CENTER_Y - TRACK_RADIUS_Y)) / (TRACK_RADIUS_Y * 2)) * 0.22;
@@ -1999,6 +2320,17 @@
             }
           }
         }
+        if (scene.townPuddles && scene.time) {
+          var pNow = scene.time.now;
+          var tireY = carY + 34;
+          for (var pIdx = 0; pIdx < scene.townPuddles.length; pIdx++) {
+            var pd = scene.townPuddles[pIdx];
+            if (pNow > pd.cooldownUntil && Phaser.Math.Distance.Between(carX, tireY, pd.x, pd.y) < 58) {
+              pd.cooldownUntil = pNow + 2800;
+              if (pd.onSplash) pd.onSplash(true);
+            }
+          }
+        }
         if (!scene.townCollectibles) return;
 
         for (var i = 0; i < scene.townCollectibles.length; i++) {
@@ -2053,6 +2385,12 @@
         scene.carOverlayContainer.removeAll(true);
         scene.foregroundFxContainer.removeAll(true);
         if (scene.stopXyloAutoPlay) scene.stopXyloAutoPlay();
+        if (scene.townMissionTimer) {
+          scene.townMissionTimer.remove(false);
+          scene.townMissionTimer = null;
+        }
+        scene.townPuddles = [];
+        scene.townTrafficPausedUntil = 0;
         if (typeof scene.spookyCleanup === 'function') {
           try { scene.spookyCleanup(); } catch (e) {}
           scene.spookyCleanup = null;
@@ -2150,6 +2488,15 @@
           } else if (modeId === 'spooky_skeleton_crypt') {
             scene.vroomyContainer.setVisible(false);
             scene.buildSpookySkeletonCryptMode();
+          } else if (modeId === 'dokkaebi_impostor_mirror') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildDokkaebiImpostorMirrorMode();
+          } else if (modeId === 'dokkaebi_flame_escape') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildDokkaebiFlameEscapeMode();
+          } else if (modeId === 'dokkaebi_club_rhythm') {
+            scene.vroomyContainer.setVisible(false);
+            scene.buildDokkaebiClubRhythmMode();
           }
         }
 
@@ -2609,10 +2956,10 @@
         scene.setCharacterAnchors(96, 488, 864, 488);
 
         var VEHICLES = [
-          { name: '소방차', bodyFrame: 1, topFrame: 15, voice: 'fire_truck' },
-          { name: '경찰차', bodyFrame: 2, topFrame: 15, voice: 'police_car' },
-          { name: '덤프트럭', bodyFrame: 3, topFrame: 14, voice: 'dump_truck' },
-          { name: '빨간 부릉이', bodyFrame: 0, topFrame: 15, voice: 'red_car' }
+          { name: '소방차', variant: 'fire_truck', bodyFrame: 1, topFrame: 15, voice: 'fire_truck' },
+          { name: '경찰차', variant: 'police_car', bodyFrame: 2, topFrame: 15, voice: 'police_car' },
+          { name: '덤프트럭', variant: 'dump_truck', bodyFrame: 3, topFrame: 14, voice: 'dump_truck' },
+          { name: '빨간 부릉이', variant: 'red_sport', bodyFrame: 0, topFrame: 15, voice: 'red_car' }
         ];
         var roundIdx = 0;
 
@@ -2701,7 +3048,11 @@
                     Audio.playFanfare();
                     Audio.speakByKey(veh.voice);
                   }
-                  if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
+                  if (Types && Types.ACTIONS.COMPLETE_CAR_ASSEMBLY) {
+                    dispatchAction({ type: Types.ACTIONS.COMPLETE_CAR_ASSEMBLY, variant: veh.variant }, { silent: true });
+                  } else if (Types) {
+                    dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
+                  }
                   scene.spawnConfettiShower();
                   // Drive assembled car off to the right!
                   scene.time.delayedCall(650, function () {
@@ -5814,8 +6165,10 @@
       },
 
       // =========================================================================
-      // MODE 19: DOKKAEBI PEEK-A-BOO HANOK HOUSE (`dokkaebi_magic`) — v6 Giant Close-Up Visceral Boo!
-      // 3 Giant Hiding Spots + Gliding Window Silhouette + 280px In-Your-Face Boo + Ceiling Fake-Out!
+      // MODE 19: "도깨비 까꿍집" (`dokkaebi_magic`) — True Tip-Peek Hide-and-Seek!
+      // 5->8 HD Hanok Props (Back/Front Perspective, >=140px spacing)
+      // Monster behind Prop ([0] hiderSpr -> [1] propSpr), exact opaque-bounds tip peek,
+      // Empty Prop Decoy Pop (도토리묵/고추/송편), Lv.2+ King Dokkaebi + Golden Club Finale!
       // =========================================================================
       buildDokkaebiMagicMode: function () {
         var scene = this;
@@ -5823,383 +6176,1002 @@
         var Types = getTypes();
 
         scene.setCharacterAnchors(88, 486, 872, 486);
+        if (scene.lupaContainer) scene.lupaContainer.setVisible(false);
+        if (scene.mossiContainer) scene.mossiContainer.setVisible(false);
 
         var level = 1;
         var cleanedUp = false;
         var trackedTimers = [];
+        var trackedTweens = [];
+
+        function removeFromList(list, item) {
+          var idx = list.indexOf(item);
+          if (idx !== -1) list.splice(idx, 1);
+        }
+
         function scheduleSafe(ms, fn) {
-          var ev = scene.time.delayedCall(ms, function () {
+          var ev = null;
+          ev = scene.time.delayedCall(ms, function () {
+            if (ev) removeFromList(trackedTimers, ev);
             if (cleanedUp) return;
             fn();
           });
-          trackedTimers.push(ev);
-          return ev;
-        }
-        function addTrackedEvent(cfg) {
-          var ev = scene.time.addEvent(cfg);
-          trackedTimers.push(ev);
+          if (ev) trackedTimers.push(ev);
           return ev;
         }
 
-        var MONSTER_POOL = [
-          { key: 'dokkaebi_creep_clean', name: '청도깨비', voice: 'spooky_dokkaebi_boo' },
-          { key: 'boo_ghost_creep_clean', name: '부끄유령', voice: 'spooky_boo' },
-          { key: 'shadow_ender_clean', name: '보라눈 그림자', voice: 'spooky_warp' },
-          { sheet: 'spooky_night_sheet', frame: 2, name: '호박유령', voice: 'spooky_pumpkin' }
+        function addTrackedEvent(cfg) {
+          var ev = null;
+          var wrappedCfg = {};
+          for (var k in cfg) {
+            if (Object.prototype.hasOwnProperty.call(cfg, k)) wrappedCfg[k] = cfg[k];
+          }
+          var origCb = cfg.callback;
+          var isRepeating = Boolean(cfg.loop || (typeof cfg.repeat === 'number' && cfg.repeat > 0));
+          if (typeof origCb === 'function') {
+            wrappedCfg.callback = function () {
+              if (!isRepeating && ev) removeFromList(trackedTimers, ev);
+              return origCb.apply(this, arguments);
+            };
+          }
+          ev = scene.time.addEvent(wrappedCfg);
+          if (ev) trackedTimers.push(ev);
+          return ev;
+        }
+
+        function addTrackedTween(cfg) {
+          var tw = null;
+          var wrappedCfg = {};
+          for (var k in cfg) {
+            if (Object.prototype.hasOwnProperty.call(cfg, k)) wrappedCfg[k] = cfg[k];
+          }
+          var origOnComplete = cfg.onComplete;
+          var origOnStop = cfg.onStop;
+          wrappedCfg.onComplete = function () {
+            if (tw) removeFromList(trackedTweens, tw);
+            if (typeof origOnComplete === 'function') {
+              return origOnComplete.apply(this, arguments);
+            }
+          };
+          wrappedCfg.onStop = function () {
+            if (tw) removeFromList(trackedTweens, tw);
+            if (typeof origOnStop === 'function') {
+              return origOnStop.apply(this, arguments);
+            }
+          };
+          tw = scene.tweens.add(wrappedCfg);
+          if (tw) trackedTweens.push(tw);
+          return tw;
+        }
+
+        function clearTimersAndTweens() {
+          var timersToClear = trackedTimers.slice();
+          trackedTimers = [];
+          timersToClear.forEach(function (t) {
+            if (t && t.remove) t.remove(false);
+          });
+          var tweensToClear = trackedTweens.slice();
+          trackedTweens = [];
+          tweensToClear.forEach(function (tw) {
+            if (tw && tw.stop) {
+              try { tw.stop(); } catch (e) {}
+            }
+          });
+        }
+
+        function cancelSpeechSafe() {
+          if (typeof window !== 'undefined' && window.speechSynthesis) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+        }
+
+        function speakKoOnly(koText) {
+          if (Audio && Audio.speakBilingual) {
+            Audio.speakBilingual('', koText, { priority: true });
+          }
+        }
+
+        function createTexObj(x, y, texKey, frameOrNull, sizePx, depth) {
+          var obj;
+          if (frameOrNull !== null && frameOrNull !== undefined && scene.textures.exists(texKey)) {
+            obj = scene.add.sprite(x, y, texKey, frameOrNull);
+          } else {
+            obj = scene.add.image(x, y, texKey);
+          }
+          obj.setDisplaySize(sizePx, sizePx);
+          if (typeof depth === 'number') obj.setDepth(depth);
+          obj._baseScaleX = obj.scaleX;
+          obj._baseScaleY = obj.scaleY;
+          return obj;
+        }
+
+        // Exact measured opaque body bounds of all 8 HD props (closed_door replaces open-arch tile_gate!)
+        var ALL_SLOTS = [
+          {
+            id: 'wardrobe', name: '장롱', sheet: 'spooky_props_sheet', frame: 4,
+            x: 138, y: 256, size: 164, depth: 24, isBig: true, sideY: -0.04,
+            allowedDirs: ['top', 'right'],
+            bounds: { l: 0.14, r: 0.86, t: 0.06, b: 0.93 }
+          },
+          {
+            id: 'folding_screen', name: '병풍', sheet: 'spooky_props_sheet', frame: 2,
+            x: 368, y: 244, size: 162, depth: 22, isBig: true, sideY: -0.04,
+            allowedDirs: ['top', 'left', 'right'],
+            bounds: { l: 0.06, r: 0.93, t: 0.11, b: 0.89 }
+          },
+          {
+            id: 'closed_door', name: '나무문', sheet: 'spooky_night_sheet', frame: 8,
+            x: 594, y: 244, size: 162, depth: 22, isBig: true, sideY: -0.04,
+            // 100% opaque closed arched wooden door (zero doorway leg leak!)
+            allowedDirs: ['top', 'left', 'right'],
+            bounds: { l: 0.18, r: 0.82, t: 0.06, b: 0.94 }
+          },
+          {
+            id: 'jangdok', name: '장독대', sheet: 'spooky_props_sheet', frame: 0,
+            x: 822, y: 256, size: 156, depth: 24, isBig: false, sideY: -0.04,
+            allowedDirs: ['top', 'left'],
+            bounds: { l: 0.14, r: 0.86, t: 0.08, b: 0.92 }
+          },
+          {
+            id: 'stump', name: '나무 그루터기', sheet: 'spooky_props_sheet', frame: 3,
+            x: 170, y: 408, size: 176, depth: 37, isBig: false, sideY: -0.04,
+            allowedDirs: ['top', 'right'],
+            bounds: { l: 0.14, r: 0.86, t: 0.11, b: 0.91 }
+          },
+          {
+            id: 'treasure_chest', name: '보물 궤짝', sheet: 'spooky_props_sheet', frame: 1,
+            x: 378, y: 416, size: 174, depth: 38, isBig: false, sideY: -0.04,
+            allowedDirs: ['top', 'left', 'right'],
+            bounds: { l: 0.07, r: 0.93, t: 0.15, b: 0.84 }
+          },
+          {
+            id: 'cauldron', name: '마녀 가마솥', sheet: 'spooky_night_sheet', frame: 12,
+            x: 586, y: 416, size: 174, depth: 38, isBig: false, sideY: 0.15,
+            allowedDirs: ['top', 'left', 'right'],
+            bounds: { l: 0.16, r: 0.84, t: 0.36, b: 0.94 }
+          },
+          {
+            id: 'sarcophagus', name: '고대 석함', sheet: 'spooky_night_sheet', frame: 11,
+            x: 794, y: 408, size: 184, depth: 37, isBig: false, sideY: -0.04,
+            allowedDirs: ['top', 'left'],
+            bounds: { l: 0.09, r: 0.91, t: 0.16, b: 0.86 }
+          }
         ];
 
-        var vignetteKey = 'hanok_v6_vignette';
+        // Pixel-alpha calibrated shifts [Lv.1(84%), Lv.2(87%), Lv.3(89%), Lv.4+(90.5%)]
+        // Verified across all valid (prop, monster, dir) combos with zero complete-hide!
+        var TIP_PEEK_SHIFTS = {
+          wardrobe: {
+            dokkaebi_blue: { top: [44, 41, 40, 39], right: [42, 40, 39, 38] },
+            boo_ghost: { top: [43, 41, 39, 37], right: [42, 39, 37, 36] },
+            shadow_ender: { top: [40, 38, 36, 34], right: [45, 44, 43, 43] },
+            pumpkin_ghost: { top: [47, 44, 43, 41], right: [37, 34, 33, 31] },
+            purple_spider: { top: [52, 49, 48, 47], right: [36, 34, 33, 32] },
+            midnight_bat: { top: [58, 56, 55, 54], right: [37, 35, 33, 32] },
+            dokkaebi_king: { top: [47, 45, 43, 42], right: [42, 40, 39, 38] }
+          },
+          folding_screen: {
+            dokkaebi_blue: { top: [33, 30, 29, 27], left: [51, 49, 47, 46], right: [54, 52, 51, 50] },
+            boo_ghost: { top: [32, 30, 28, 26], left: [43, 41, 40, 39], right: [54, 51, 49, 48] },
+            shadow_ender: { top: [27, 24, 23, 21], left: [57, 56, 55, 55], right: [57, 56, 55, 55] },
+            pumpkin_ghost: { top: [36, 34, 32, 30], left: [48, 46, 44, 43], right: [49, 47, 45, 43] },
+            purple_spider: { top: [40, 37, 36, 34], left: [48, 46, 45, 44], right: [48, 46, 45, 44] },
+            midnight_bat: { top: [45, 44, 42, 41], left: [49, 47, 46, 44], right: [49, 47, 46, 44] },
+            dokkaebi_king: { top: [36, 33, 31, 29], left: [54, 52, 50, 49], right: [54, 52, 51, 50] }
+          },
+          closed_door: {
+            dokkaebi_blue: { top: [43, 41, 39, 38], left: [31, 28, 27, 25], right: [33, 31, 30, 29] },
+            boo_ghost: { top: [41, 38, 37, 35], left: [23, 21, 19, 18], right: [33, 30, 29, 27] },
+            shadow_ender: { top: [41, 39, 37, 36], left: [36, 35, 34, 34], right: [36, 35, 34, 33] },
+            pumpkin_ghost: { top: [44, 42, 41, 40], left: [28, 26, 24, 23], right: [28, 26, 24, 23] },
+            purple_spider: { top: [49, 47, 47, 46], left: [28, 26, 25, 24], right: [28, 26, 25, 24] },
+            midnight_bat: { top: [54, 53, 52, 51], left: [29, 27, 26, 24], right: [29, 27, 26, 24] },
+            dokkaebi_king: { top: [46, 44, 42, 41], left: [32, 30, 29, 27], right: [33, 31, 30, 29] }
+          },
+          jangdok: {
+            dokkaebi_blue: { top: [43, 40, 39, 37], left: [34, 32, 30, 29] },
+            boo_ghost: { top: [41, 38, 37, 35], left: [27, 25, 24, 22] },
+            shadow_ender: { top: [39, 37, 35, 34], left: [39, 38, 37, 35] },
+            pumpkin_ghost: { top: [44, 42, 40, 39], left: [32, 30, 29, 28] },
+            purple_spider: { top: [49, 47, 46, 45], left: [33, 31, 29, 29] },
+            midnight_bat: { top: [55, 54, 53, 52], left: [35, 33, 31, 30] }
+          },
+          stump: {
+            dokkaebi_blue: { top: [43, 41, 39, 37], right: [33, 30, 28, 26] },
+            boo_ghost: { top: [42, 39, 37, 35], right: [33, 29, 26, 24] },
+            shadow_ender: { top: [40, 37, 35, 34], right: [36, 33, 31, 30] },
+            pumpkin_ghost: { top: [46, 43, 42, 40], right: [26, 23, 21, 19] },
+            purple_spider: { top: [51, 48, 46, 45], right: [25, 22, 20, 19] },
+            midnight_bat: { top: [58, 55, 54, 53], right: [26, 21, 19, 18] }
+          },
+          treasure_chest: {
+            dokkaebi_blue: { top: [33, 30, 28, 27], left: [51, 49, 47, 45], right: [54, 52, 51, 50] },
+            boo_ghost: { top: [31, 28, 26, 25], left: [43, 40, 39, 38], right: [54, 51, 49, 48] },
+            shadow_ender: { top: [28, 25, 23, 22], left: [56, 55, 54, 53], right: [57, 56, 55, 54] },
+            pumpkin_ghost: { top: [35, 33, 31, 30], left: [49, 46, 44, 43], right: [49, 46, 45, 44] },
+            purple_spider: { top: [40, 38, 36, 35], left: [50, 47, 45, 44], right: [50, 48, 46, 44] },
+            midnight_bat: { top: [47, 45, 43, 42], left: [50, 48, 46, 44], right: [51, 48, 46, 44] }
+          },
+          cauldron: {
+            dokkaebi_blue: { top: [17, 13, 9, 7], left: [39, 37, 36, 35], right: [39, 37, 36, 34] },
+            boo_ghost: { top: [15, 11, 8, 6], left: [27, 24, 22, 21], right: [42, 39, 38, 37] },
+            shadow_ender: { top: [11, 8, 6, 5], left: [47, 45, 44, 43], right: [46, 45, 44, 43] },
+            pumpkin_ghost: { top: [16, 13, 11, 10], left: [37, 34, 32, 31], right: [35, 33, 31, 30] },
+            purple_spider: { top: [22, 19, 17, 16], left: [35, 32, 30, 29], right: [34, 32, 30, 28] },
+            midnight_bat: { top: [29, 27, 26, 25], left: [38, 35, 32, 31], right: [38, 34, 32, 30] }
+          },
+          sarcophagus: {
+            dokkaebi_blue: { top: [34, 31, 29, 27], left: [51, 49, 47, 46] },
+            boo_ghost: { top: [33, 30, 28, 26], left: [42, 39, 38, 37] },
+            shadow_ender: { top: [29, 26, 24, 23], left: [58, 56, 55, 54] },
+            pumpkin_ghost: { top: [36, 33, 31, 30], left: [50, 48, 47, 45] },
+            purple_spider: { top: [41, 39, 38, 36], left: [52, 50, 48, 46] },
+            midnight_bat: { top: [48, 47, 45, 44], left: [53, 50, 47, 45] }
+          }
+        };
+
+        // Exact measured opaque bounds of hiding monsters (ZERO frame 6!)
+        var HIDER_POOL = [
+          {
+            id: 'dokkaebi_blue', name: '청도깨비', key: 'dokkaebi_creep_clean',
+            shyKey: 'dokkaebi_shy_clean', bounds: { l: 0.15, r: 0.85, t: 0.06, b: 0.94 }
+          },
+          {
+            id: 'boo_ghost', name: '부끄유령', key: 'boo_ghost_creep_clean',
+            shyKey: 'boo_ghost_shy_clean', bounds: { l: 0.10, r: 0.90, t: 0.06, b: 0.94 }
+          },
+          {
+            id: 'shadow_ender', name: '보라눈 그림자', key: 'shadow_ender_clean',
+            shyKey: 'shadow_ender_clean', bounds: { l: 0.30, r: 0.70, t: 0.06, b: 0.94 }
+          },
+          {
+            id: 'pumpkin_ghost', name: '호박유령', sheet: 'spooky_night_sheet', frame: 2,
+            bounds: { l: 0.13, r: 0.86, t: 0.05, b: 0.94 }
+          },
+          {
+            id: 'purple_spider', name: '거미', sheet: 'spooky_night_sheet', frame: 0,
+            bounds: { l: 0.05, r: 0.94, t: 0.16, b: 0.84 }
+          },
+          {
+            id: 'midnight_bat', name: '박쥐', sheet: 'spooky_night_sheet', frame: 1,
+            bounds: { l: 0.05, r: 0.94, t: 0.23, b: 0.77 }
+          }
+        ];
+
+        var KING_HIDER = {
+          id: 'dokkaebi_king', name: '대왕 적도깨비', key: 'dokkaebi_king_clean',
+          shyKey: 'dokkaebi_king_clean', isKing: true,
+          bounds: { l: 0.19, r: 0.80, t: 0.06, b: 0.94 }
+        };
+
+        var DECOY_PROPS = [
+          { frame: 12, name: '도토리묵' },
+          { frame: 13, name: '매운 고추' },
+          { frame: 14, name: '송편' }
+        ];
+
+        function getLevelSlotIndices(lv) {
+          if (lv === 1) return [0, 1, 2, 5, 6];             // 5 props
+          if (lv === 2) return [0, 1, 2, 3, 5, 6];          // 6 props
+          if (lv === 3) return [0, 1, 2, 3, 4, 5, 6];       // 7 props
+          return [0, 1, 2, 3, 4, 5, 6, 7];                  // 8 props
+        }
+
+        function getLevelPeekProfile(lv) {
+          // Proportional tip reveal scaled strictly harder Lv.1 -> Lv.4+ (min 10px clamp on fallback)
+          if (lv === 1) return { tipRatio: 0.22, swayPx: 6 };
+          if (lv === 2) return { tipRatio: 0.18, swayPx: 5 };
+          if (lv === 3) return { tipRatio: 0.14, swayPx: 4 };
+          return { tipRatio: 0.11, swayPx: 4 };
+        }
+
+        var vignetteKey = 'hanok_peek_vignette';
         if (!scene.textures.exists(vignetteKey)) {
           var vt = scene.textures.createCanvas(vignetteKey, 960, 540);
           var vc = vt.getContext();
-          var vg = vc.createRadialGradient(480, 260, 170, 480, 260, 560);
-          vg.addColorStop(0, 'rgba(10, 8, 28, 0.04)');
-          vg.addColorStop(1, 'rgba(4, 2, 14, 0.78)');
-          vc.fillStyle = vg;
-          vc.fillRect(0, 0, 960, 540);
-          vt.refresh();
+          if (vc) {
+            var vg = vc.createRadialGradient(480, 260, 180, 480, 260, 560);
+            vg.addColorStop(0, 'rgba(10, 8, 28, 0.02)');
+            vg.addColorStop(1, 'rgba(4, 2, 14, 0.52)');
+            vc.fillStyle = vg;
+            vc.fillRect(0, 0, 960, 540);
+            vt.refresh();
+          }
         }
 
-        function createMonsterImg(mDef, sizePx) {
-          if (mDef.key && scene.textures.exists(mDef.key)) {
-            return scene.add.image(0, 0, mDef.key).setDisplaySize(sizePx, sizePx);
+        function spawnGoldCoinShower(cx, cy, count) {
+          for (var ci = 0; ci < count; ci++) {
+            var coin = scene.textures.exists('spooky_props_sheet')
+              ? createTexObj(cx, cy, 'spooky_props_sheet', 15, 50, 76)
+              : createTexObj(cx, cy, 'dokkaebi_flame_clean', null, 44, 76);
+            scene.foregroundFxContainer.add(coin);
+            var ang = -Math.PI * 0.92 + (Math.PI * 0.84 * ci) / Math.max(1, count - 1);
+            (function (cObj) {
+              addTrackedTween({
+                targets: cObj,
+                x: cx + Math.cos(ang) * Phaser.Math.Between(125, 250),
+                y: cy + Math.sin(ang) * Phaser.Math.Between(95, 195),
+                angle: Phaser.Math.Between(-240, 240),
+                alpha: { from: 1, to: 0 },
+                duration: 820,
+                ease: 'Cubic.easeOut',
+                onComplete: function () {
+                  if (cObj && cObj.active) cObj.destroy();
+                }
+              });
+            })(coin);
           }
-          return scene.add.sprite(0, 0, mDef.sheet, mDef.frame).setDisplaySize(sizePx, sizePx);
         }
 
         function startBooHouseRound() {
+          clearTimersAndTweens();
+          cancelSpeechSafe();
           scene.modeContainer.removeAll(true);
           scene.foregroundFxContainer.removeAll(true);
-          trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
-          trackedTimers = [];
+          scene.activeSpookyTick = null;
 
-          var totalGoal = level === 1 ? 3 : (level === 2 ? 4 : 5);
+          var slotIndices = getLevelSlotIndices(level);
+          var hasKingFinale = level >= 2;
+          var regularGoal = level === 1 ? 3 : (level <= 3 ? 4 : 5);
+          var totalGoal = regularGoal + (hasKingFinale ? 1 : 0);
           var clearedCount = 0;
-          var busyOpening = false;
-          var finaleActive = false;
+          var busy = true;
           var roundCleared = false;
-          var activeSpots = [];
+          var lastHiddenIdx = -1;
+          var currentHiderIdx = -1;
+          var currentHiderDef = null;
+          var currentPeekDir = 'top';
+          var currentPeekVec = { dx: 0, dy: -1, baseX: 0, baseY: 0 };
+          var peekLoopTween = null;
+          var idleHintTimer = null;
+          var lastMissVoiceAt = 0;
+          var peekProfile = getLevelPeekProfile(level);
+          var slots = [];
 
-          // Dim vignette + suspense darkening layer
+          // Subtle room vignette (under props) + blackout blink overlay (added last!)
           var vigImg = scene.add.image(480, 270, vignetteKey).setDepth(12);
-          var dimOverlay = scene.add.rectangle(480, 270, 960, 540, 0x050314, 0.14).setDepth(42);
-          scene.modeContainer.add([vigImg, dimOverlay]);
+          scene.modeContainer.add(vigImg);
+          var blackoutRect = scene.add.rectangle(480, 270, 960, 540, 0x020108, 0).setDepth(86);
 
-          // Gliding dark silhouette behind the REAL Hanok moonlit window (x:480, y:222)
-          var winSil = scene.add.image(420, 222, 'dokkaebi_creep_clean')
-            .setDisplaySize(148, 148).setTint(0x0b0820).setAlpha(0.72).setDepth(14);
-          scene.modeContainer.add(winSil);
-          scene.tweens.add({
-            targets: winSil, x: 540, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
-          });
+          // Top HUD Pill (y <= 78 clearance guaranteed!)
+          var hudW = Math.max(330, 178 + totalGoal * 42);
+          var hudBg = drawRoundedCard(scene, 480, 40, hudW, 50, 24, 0x1e1b4b, 0.94, 0xfbbf24, 3).setDepth(78);
+          var lvTxt = scene.add.text(480 - hudW / 2 + 52, 40, 'Lv.' + level, {
+            fontFamily: FONT_STACK, fontSize: '20px', fontStyle: '900', color: '#FEF08A'
+          }).setOrigin(0.5).setDepth(79);
+          var propCountTxt = scene.add.text(480 + hudW / 2 - 52, 40, '0/' + totalGoal, {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: '900', color: '#FFFFFF'
+          }).setOrigin(0.5).setDepth(79);
+          scene.foregroundFxContainer.add([hudBg, lvTxt, propCountTxt]);
 
-          // Top Progress HUD
-          var lvBg = drawRoundedCard(scene, 480, 44, 320, 46, 22, 0x1e1b4b, 0.94, 0xfbbf24, 3).setDepth(76);
-          var lvTxt = scene.add.text(364, 44, 'Lv.' + level, {
-            fontFamily: FONT_STACK, fontSize: '19px', fontStyle: '900', color: '#FEF08A'
-          }).setOrigin(0.5).setDepth(77);
-          var flameHud = scene.add.image(432, 44, 'dokkaebi_flame_clean').setDisplaySize(30, 30).setDepth(77);
-          var countTxt = scene.add.text(514, 44, '0 / ' + totalGoal, {
-            fontFamily: FONT_STACK, fontSize: '20px', fontStyle: '900', color: '#FFFFFF'
-          }).setOrigin(0.5).setDepth(77);
-          scene.foregroundFxContainer.add([lvBg, lvTxt, flameHud, countTxt]);
-
-          function updateHud() {
-            countTxt.setText(clearedCount + ' / ' + totalGoal);
+          var slotBadges = [];
+          var badgeStartX = 480 - ((totalGoal - 1) * 38) / 2;
+          for (var bi = 0; bi < totalGoal; bi++) {
+            var bx = badgeStartX + bi * 38;
+            var isBossSlot = hasKingFinale && bi === totalGoal - 1;
+            var plate = scene.add.circle(bx, 40, 15, 0x334155, 0.95)
+              .setStrokeStyle(2.5, isBossSlot ? 0xf87171 : 0x64748b, 1)
+              .setDepth(79);
+            var bIcon = isBossSlot && scene.textures.exists('dokkaebi_king_clean')
+              ? createTexObj(bx, 40, 'dokkaebi_king_clean', null, 24, 80)
+              : createTexObj(bx, 40, 'dokkaebi_flame_clean', null, 22, 80);
+            bIcon.setAlpha(isBossSlot ? 0.55 : 0.25);
+            scene.foregroundFxContainer.add([plate, bIcon]);
+            slotBadges.push({ plate: plate, icon: bIcon });
           }
 
-          var rightFrame = (level % 2 === 1) ? 0 : 1; // Alternating Jangdok / Treasure Chest
-          var SPOTS = [
-            { id: 'cabinet', x: 200, y: 318, sheet: 'spooky_props_sheet', frame: 4, size: 220, hitR: 112 },
-            { id: 'window', x: 480, y: 222, isWindow: true, size: 210, hitR: 108 },
-            { id: 'right_prop', x: 760, y: 324, sheet: 'spooky_props_sheet', frame: rightFrame, size: 210, hitR: 108 }
-          ];
-
-          function makeSpotLive(so) {
-            if (!so || so.live || !so.wrap || !so.wrap.active) return;
-            so.live = true;
-            so.flame.setAlpha(0.95);
-            scene.tweens.killTweensOf(so.wrap);
-            so.wrap.setAngle(0);
-            scene.tweens.add({
-              targets: so.wrap, angle: { from: -5.5, to: 5.5 }, duration: 150, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
-            });
-          }
-
-          function calmSpot(so) {
-            if (!so) return;
-            so.live = false;
-            so.flame.setAlpha(0);
-            scene.tweens.killTweensOf(so.wrap);
-            if (so.wrap && so.wrap.active) so.wrap.setAngle(0);
-          }
-
-          function refreshAliveSpots() {
-            if (finaleActive || roundCleared) return;
-            activeSpots.forEach(calmSpot);
-            var order = [0, 1, 2];
-            Phaser.Utils.Array.Shuffle(order);
-            makeSpotLive(activeSpots[order[0]]);
-            makeSpotLive(activeSpots[order[1]]);
-          }
-
-          SPOTS.forEach(function (sd, idx) {
-            var wrap = scene.add.container(sd.x, sd.y).setDepth(28);
-            var spr = (!sd.isWindow && scene.textures.exists(sd.sheet))
-              ? scene.add.sprite(0, 0, sd.sheet, sd.frame).setDisplaySize(sd.size, sd.size)
-              : null;
-            var flame = scene.add.image(0, sd.isWindow ? 24 : -sd.size * 0.42, 'dokkaebi_flame_clean')
-              .setDisplaySize(54, 54).setTint(0x7dd3fc).setAlpha(0);
-            var hit = scene.add.circle(0, 0, sd.hitR, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-            wrap.add(spr ? [spr, flame, hit] : [flame, hit]);
-            scene.modeContainer.add(wrap);
-
-            var so = { def: sd, idx: idx, wrap: wrap, spr: spr, flame: flame, live: false };
-            activeSpots.push(so);
-
-            var triggerOpen = function (p, lx, ly, ev) {
-              if (ev && ev.stopPropagation) ev.stopPropagation();
-              if (busyOpening || finaleActive || roundCleared) return;
-              openGiantDoor(so);
-            };
-            hit.on('pointerdown', triggerOpen);
-            hit.on('pointerover', function (pointer) { if (pointer.isDown) triggerOpen(pointer); });
-          });
-
-          function spawnGoldCoinShower(cx, cy, count) {
-            for (var ci = 0; ci < count; ci++) {
-              var coin = scene.textures.exists('spooky_props_sheet')
-                ? scene.add.sprite(cx, cy, 'spooky_props_sheet', 15).setDisplaySize(50, 50).setDepth(74)
-                : scene.add.image(cx, cy, 'dokkaebi_flame_clean').setDisplaySize(44, 44).setDepth(74);
-              scene.foregroundFxContainer.add(coin);
-              var ang = -Math.PI * 0.9 + (Math.PI * 0.8 * ci) / Math.max(1, count - 1);
-              scene.tweens.add({
-                targets: coin,
-                x: cx + Math.cos(ang) * Phaser.Math.Between(140, 250),
-                y: cy + Math.sin(ang) * Phaser.Math.Between(100, 190),
-                angle: Phaser.Math.Between(-240, 240),
-                alpha: { from: 1, to: 0 }, duration: 760,
-                ease: 'Cubic.easeOut',
-                onComplete: function () { coin.destroy(); }
-              });
+          function updateHud(litIdx) {
+            propCountTxt.setText(clearedCount + '/' + totalGoal);
+            var sb = slotBadges[litIdx];
+            if (!sb) return;
+            sb.plate.setFillStyle(0xfbbf24, 1).setStrokeStyle(2.5, 0xffffff, 1);
+            if (scene.textures.exists('spooky_props_sheet')) {
+              sb.icon.setTexture('spooky_props_sheet', 15).setDisplaySize(24, 24);
+              sb.icon._baseScaleX = sb.icon.scaleX;
+              sb.icon._baseScaleY = sb.icon.scaleY;
             }
-          }
-
-          function openGiantDoor(so) {
-            busyOpening = true;
-            if (Audio) Audio.playCreakDoor();
-            scene.tweens.add({ targets: dimOverlay, alpha: 0.56, duration: 160 });
-            scene.tweens.add({ targets: so.wrap, scaleX: 1.18, scaleY: 0.88, duration: 160, yoyo: true, ease: 'Back.easeOut' });
-
-            // 75% Giant 280px monster jumps right into your face; 25% Empty door -> CEILING FAKE-OUT!
-            var isFakeOut = Math.random() < 0.25;
-            var monster = MONSTER_POOL[Phaser.Math.Between(0, MONSTER_POOL.length - 1)];
-
-            scheduleSafe(180, function () {
-              if (roundCleared) return;
-              if (!isFakeOut) {
-                spawnGiantFaceBoo(monster, so.def.x, so.def.y, false);
-              } else {
-                // Empty door beat ("어? 없네...?") -> 0.55s later drops from CEILING!
-                if (Audio) Audio.playPop();
-                showBilingualToast('HUH?', '어? 없네... 어?! 천장을 봐!');
-                scheduleSafe(550, function () {
-                  if (roundCleared) return;
-                  spawnGiantFaceBoo(monster, 480, -40, true);
-                });
-              }
-            });
-          }
-
-          function spawnGiantFaceBoo(monster, sx, sy, fromCeiling) {
-            var hp = 2;
-            var booWrap = scene.add.container(sx, sy).setDepth(66).setScale(fromCeiling ? 0.85 : 0.25);
-            var booSpr = createMonsterImg(monster, 280);
-            var bsX = booSpr.scaleX; var bsY = booSpr.scaleY;
-            var booHit = scene.add.circle(0, 0, 148, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-            booWrap.add([booSpr, booHit]);
-            scene.foregroundFxContainer.add(booWrap);
-
-            if (Audio) {
-              Audio.playJumpScareSting();
-              Audio.playHeavyStomp();
-              Audio.speakBilingual('BOO!', fromCeiling ? '뒤에 있지롱! 까꿍! 2번 톡톡!' : '어흥! 까꿍! 2번 간지럽혀 봐!');
-            }
-            scene.cameras.main.flash(180, 254, 226, 226);
-            scene.cameras.main.shake(260, 0.017);
-            scene.playGroundedCharacterBounce(scene.lupa);
-            scene.playGroundedCharacterBounce(scene.mossi);
-            showBilingualToast(fromCeiling ? 'GOTCHA!!' : 'BOO!!', fromCeiling ? '뒤에 있지롱!! 까꿍!! 톡톡!' : '어흥!! 까꿍!! 2번 톡톡 잡자!');
-
-            // Slam straight into center-front!
-            scene.tweens.add({
-              targets: booWrap,
-              x: 480, y: 268,
-              scale: 1.55,
-              duration: 210,
+            sb.icon.setAlpha(1).setScale(sb.icon._baseScaleX * 0.35, sb.icon._baseScaleY * 0.35);
+            addTrackedTween({
+              targets: sb.icon,
+              scaleX: sb.icon._baseScaleX * 1.28,
+              scaleY: sb.icon._baseScaleY * 1.28,
+              duration: 240,
               ease: 'Back.easeOut',
               onComplete: function () {
-                if (cleanedUp || !booWrap.active) return;
-                // Settle big & giggling in front of the player until tickled twice!
-                scene.tweens.add({
-                  targets: booWrap, scale: 1.12, duration: 190, ease: 'Sine.easeOut',
-                  onComplete: function () {
-                    if (cleanedUp || !booWrap.active) return;
-                    scene.tweens.add({ targets: booWrap, angle: { from: -6, to: 6 }, duration: 240, yoyo: true, repeat: -1 });
-                  }
+                if (sb.icon && sb.icon.active) {
+                  addTrackedTween({
+                    targets: sb.icon,
+                    scaleX: sb.icon._baseScaleX,
+                    scaleY: sb.icon._baseScaleY,
+                    duration: 180
+                  });
+                }
+              }
+            });
+          }
+
+          function stopPeekAndIdle() {
+            if (peekLoopTween) {
+              try { peekLoopTween.stop(); } catch (e) {}
+              removeFromList(trackedTweens, peekLoopTween);
+              peekLoopTween = null;
+            }
+            if (idleHintTimer) {
+              idleHintTimer.remove(false);
+              removeFromList(trackedTimers, idleHintTimer);
+              idleHintTimer = null;
+            }
+          }
+
+          function buildSlotContainer(sd, slotArrIdx) {
+            var wrap = scene.add.container(sd.x, sd.y).setDepth(sd.depth);
+
+            // [0] Hidden monster BEHIND prop (strictly index 0!)
+            var hiderSpr = createTexObj(0, 0, 'dokkaebi_creep_clean', null, Math.round(sd.size * 0.66));
+            hiderSpr.setVisible(false);
+
+            // [1] Opaque HD prop IN FRONT (covers 82-90% of monster!)
+            var propSpr = createTexObj(0, 0, sd.sheet, sd.frame, sd.size);
+
+            // [2] Empty-prop decoy pop item (도토리묵/매운고추/송편 — hidden until miss tap)
+            var decoySpr = createTexObj(0, 0, 'spooky_props_sheet', 12, 74);
+            decoySpr.setVisible(false).setAlpha(0);
+
+            // [3] Giant toddler-friendly hit area
+            var hitR = Math.round(sd.size * 0.48);
+            var hit = scene.add.circle(0, 0, hitR, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+
+            wrap.add([hiderSpr, propSpr, decoySpr, hit]);
+            scene.modeContainer.add(wrap);
+
+            var slotObj = {
+              def: sd,
+              idx: slotArrIdx,
+              wrap: wrap,
+              hiderSpr: hiderSpr,
+              propSpr: propSpr,
+              decoySpr: decoySpr,
+              hit: hit,
+              decoyBusy: false
+            };
+
+            hit.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (cleanedUp || roundCleared || busy) return;
+              handleSlotTap(slotObj);
+            });
+
+            return slotObj;
+          }
+
+          slotIndices.forEach(function (globalIdx, arrIdx) {
+            slots.push(buildSlotContainer(ALL_SLOTS[globalIdx], arrIdx));
+          });
+          if (scene.modeContainer && scene.modeContainer.sort) {
+            scene.modeContainer.sort('depth');
+          }
+
+          // Keep blackoutRect strictly on top of all HUD/slots
+          scene.foregroundFxContainer.add(blackoutRect);
+
+          function applyMonsterTexture(spr, mDef, sizePx, useShy) {
+            if (mDef.key && scene.textures.exists(mDef.key)) {
+              var texKey = (useShy && mDef.shyKey && scene.textures.exists(mDef.shyKey)) ? mDef.shyKey : mDef.key;
+              spr.setTexture(texKey);
+            } else {
+              spr.setTexture(mDef.sheet, mDef.frame);
+            }
+            spr.setDisplaySize(sizePx, sizePx);
+            spr._baseScaleX = spr.scaleX;
+            spr._baseScaleY = spr.scaleY;
+          }
+
+          function computeTipPeekPlacement(slotDef, mDef, dir, prof, lv) {
+            var hSize = Math.round(slotDef.size * (mDef.isKing ? 0.72 : 0.66));
+            var sideYOffset = slotDef.size * (typeof slotDef.sideY === 'number' ? slotDef.sideY : -0.04);
+            var lvIdx = Math.min(3, Math.max(0, (lv || 1) - 1));
+            var calibratedShift = (
+              TIP_PEEK_SHIFTS[slotDef.id] &&
+              TIP_PEEK_SHIFTS[slotDef.id][mDef.id] &&
+              TIP_PEEK_SHIFTS[slotDef.id][mDef.id][dir]
+            ) ? TIP_PEEK_SHIFTS[slotDef.id][mDef.id][dir][lvIdx] : null;
+
+            if (typeof calibratedShift === 'number') {
+              if (dir === 'left') {
+                return { hSize: hSize, x: -calibratedShift, y: sideYOffset, angle: -18, dx: -1, dy: 0 };
+              }
+              if (dir === 'right') {
+                return { hSize: hSize, x: calibratedShift, y: sideYOffset, angle: 18, dx: 1, dy: 0 };
+              }
+              return { hSize: hSize, x: 0, y: -calibratedShift, angle: 0, dx: 0, dy: -1 };
+            }
+
+            // Proportional fallback (clamped >= 10px)
+            var pb = slotDef.bounds;
+            var mb = mDef.bounds;
+            var mOpW = (mb.r - mb.l) * hSize;
+            var mOpH = (mb.b - mb.t) * hSize;
+            var span = dir === 'top' ? mOpH : mOpW;
+            var tipAmt = Math.max(10, Math.round(span * prof.tipRatio));
+
+            var propTop = (0.5 - pb.t) * slotDef.size;
+            var propLeft = (0.5 - pb.l) * slotDef.size;
+            var propRight = (pb.r - 0.5) * slotDef.size;
+
+            var mTop = (0.5 - mb.t) * hSize;
+            var mLeft = (0.5 - mb.l) * hSize;
+            var mRight = (mb.r - 0.5) * hSize;
+
+            if (dir === 'left') {
+              return { hSize: hSize, x: -(propLeft + tipAmt - mLeft), y: sideYOffset, angle: -18, dx: -1, dy: 0 };
+            }
+            if (dir === 'right') {
+              return { hSize: hSize, x: propRight + tipAmt - mRight, y: sideYOffset, angle: 18, dx: 1, dy: 0 };
+            }
+            return { hSize: hSize, x: 0, y: -(propTop + tipAmt - mTop), angle: 0, dx: 0, dy: -1 };
+          }
+
+          function startLivingPeekLoop(slotObj) {
+            stopPeekAndIdle();
+            var hs = slotObj.hiderSpr;
+            var pv = currentPeekVec;
+            var sway = peekProfile.swayPx + 2;
+            peekLoopTween = addTrackedTween({
+              targets: hs,
+              x: pv.baseX + pv.dx * sway,
+              y: pv.baseY + pv.dy * sway,
+              duration: Phaser.Math.Between(1400, 2100),
+              yoyo: true,
+              repeat: -1,
+              ease: 'Sine.easeInOut'
+            });
+
+            // 6.5s gentle No-Fail hint nudge
+            idleHintTimer = scheduleSafe(6500, function () {
+              if (cleanedUp || roundCleared || busy) return;
+              nudgeTrueHiderHint(14, true);
+            });
+          }
+
+          function nudgeTrueHiderHint(extraPx, speakHint) {
+            if (cleanedUp || roundCleared || currentHiderIdx < 0) return;
+            var so = slots[currentHiderIdx];
+            if (!so || !so.hiderSpr || !so.hiderSpr.active) return;
+            if (peekLoopTween) {
+              try { peekLoopTween.stop(); } catch (e) {}
+              removeFromList(trackedTweens, peekLoopTween);
+              peekLoopTween = null;
+            }
+            var pv = currentPeekVec;
+            scene.tweens.killTweensOf(so.hiderSpr);
+            so.hiderSpr.setPosition(pv.baseX, pv.baseY);
+            if (speakHint) {
+              speakKoOnly('히히~ 여기 숨어있지롱! 잘 찾아봐!');
+            }
+            addTrackedTween({
+              targets: so.hiderSpr,
+              x: pv.baseX + pv.dx * extraPx,
+              y: pv.baseY + pv.dy * extraPx,
+              duration: 240,
+              yoyo: true,
+              repeat: 1,
+              ease: 'Sine.easeInOut',
+              onComplete: function () {
+                if (!cleanedUp && !roundCleared && !busy && currentHiderIdx === so.idx) {
+                  startLivingPeekLoop(so);
+                }
+              }
+            });
+          }
+
+          function resetAllPropsVisual() {
+            slots.forEach(function (so) {
+              scene.tweens.killTweensOf(so.hiderSpr);
+              scene.tweens.killTweensOf(so.propSpr);
+              scene.tweens.killTweensOf(so.decoySpr);
+              so.hiderSpr.setVisible(false).setAngle(0).setPosition(0, 0).clearTint();
+              so.propSpr.setAngle(0).setPosition(0, 0).setScale(so.propSpr._baseScaleX, so.propSpr._baseScaleY);
+              so.decoySpr.setVisible(false).setAlpha(0).setPosition(0, 0);
+              so.decoyBusy = false;
+            });
+          }
+
+          function hideNextMonster() {
+            if (cleanedUp || roundCleared) return;
+            busy = true;
+            stopPeekAndIdle();
+            resetAllPropsVisual();
+
+            var isKingTurn = hasKingFinale && clearedCount >= regularGoal;
+            currentHiderDef = isKingTurn
+              ? KING_HIDER
+              : HIDER_POOL[Phaser.Math.Between(0, HIDER_POOL.length - 1)];
+
+            // Choose a DIFFERENT prop slot from previous turn (King prefers big wardrobe/folding_screen/tile_gate!)
+            var candidateIdxs = slots.map(function (so) { return so.idx; }).filter(function (idx) {
+              if (slots.length > 1 && idx === lastHiddenIdx) return false;
+              if (isKingTurn && !slots[idx].def.isBig) return false;
+              return true;
+            });
+            if (candidateIdxs.length === 0) {
+              candidateIdxs = slots.map(function (so) { return so.idx; });
+            }
+            currentHiderIdx = candidateIdxs[Phaser.Math.Between(0, candidateIdxs.length - 1)];
+            lastHiddenIdx = currentHiderIdx;
+
+            var targetSlot = slots[currentHiderIdx];
+            var dirs = targetSlot.def.allowedDirs || ['top', 'left', 'right'];
+            var peekDir = dirs[Phaser.Math.Between(0, dirs.length - 1)];
+            currentPeekDir = peekDir;
+
+            var placement = computeTipPeekPlacement(targetSlot.def, currentHiderDef, peekDir, peekProfile, level);
+            currentPeekVec = {
+              dx: placement.dx,
+              dy: placement.dy,
+              baseX: placement.x,
+              baseY: placement.y
+            };
+
+            applyMonsterTexture(targetSlot.hiderSpr, currentHiderDef, placement.hSize, false);
+            targetSlot.hiderSpr
+              .setPosition(placement.x, placement.y)
+              .setAngle(placement.angle)
+              .setAlpha(1)
+              .setVisible(true);
+
+            // Brief 0.28s blackout blink so monster secretly moves into place!
+            if (scene.foregroundFxContainer && scene.foregroundFxContainer.bringToTop) {
+              scene.foregroundFxContainer.bringToTop(blackoutRect);
+            }
+            blackoutRect.setAlpha(0.92);
+            speakKoOnly(isKingTurn
+              ? '우르릉! 대왕 도깨비가 어디 숨었을까?'
+              : '꼭꼭 숨어라~ 어디 숨었을까?');
+            showBilingualToast(isKingTurn ? 'BOSS HIDE!' : 'HIDE & SEEK!', isKingTurn ? '대왕 도깨비가 어디 숨었을까?' : '꼭꼭 숨어라~ 끝트머리를 찾아봐!');
+
+            scheduleSafe(280, function () {
+              if (cleanedUp || roundCleared) return;
+              addTrackedTween({
+                targets: blackoutRect,
+                alpha: 0,
+                duration: 240,
+                onComplete: function () {
+                  if (cleanedUp || roundCleared) return;
+                  busy = false;
+                  startLivingPeekLoop(targetSlot);
+                }
+              });
+            });
+          }
+
+          function handleFoundHider(slotObj) {
+            busy = true;
+            stopPeekAndIdle();
+            var mDef = currentHiderDef;
+            var tiltSign = currentPeekDir === 'left' ? 1 : -1;
+
+            // Creak door + prop swings aside!
+            if (Audio) Audio.playCreakDoor();
+            addTrackedTween({
+              targets: slotObj.propSpr,
+              x: tiltSign * 38,
+              angle: tiltSign * 22,
+              scaleX: slotObj.propSpr._baseScaleX * 0.94,
+              scaleY: slotObj.propSpr._baseScaleY * 1.05,
+              duration: 260,
+              ease: 'Back.easeOut'
+            });
+
+            // Hide slot's behind-prop sprite & pop HUGE shy/surprised sprite on TOP layer!
+            slotObj.hiderSpr.setVisible(false);
+            var popSize = mDef.isKing ? 268 : 228;
+            var popSpr = createTexObj(slotObj.def.x, slotObj.def.y, 'dokkaebi_creep_clean', null, popSize, 68);
+            applyMonsterTexture(popSpr, mDef, popSize, true);
+            popSpr.setScale(popSpr._baseScaleX * 0.35, popSpr._baseScaleY * 0.35);
+            scene.foregroundFxContainer.add(popSpr);
+
+            if (Audio) {
+              Audio.playGiggle();
+              if (mDef.isKing) Audio.playHeavyStomp();
+              else Audio.playJumpScareSting();
+            }
+            scene.cameras.main.shake(mDef.isKing ? 260 : 180, mDef.isKing ? 0.016 : 0.011);
+            scene.spawnStarburst(slotObj.def.x, slotObj.def.y, mDef.isKing ? 26 : 18);
+            spawnGoldCoinShower(slotObj.def.x, slotObj.def.y - 10, mDef.isKing ? 10 : 6);
+            if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' }, { silent: true });
+
+            addTrackedTween({
+              targets: popSpr,
+              x: 480,
+              y: 262,
+              scaleX: popSpr._baseScaleX * 1.12,
+              scaleY: popSpr._baseScaleY * 1.12,
+              duration: 300,
+              ease: 'Back.easeOut',
+              onComplete: function () {
+                if (cleanedUp || roundCleared) {
+                  if (popSpr && popSpr.active) popSpr.destroy();
+                  return;
+                }
+                addTrackedTween({
+                  targets: popSpr,
+                  angle: { from: -8, to: 8 },
+                  duration: 240,
+                  yoyo: true,
+                  repeat: 2
                 });
               }
             });
 
-            booHit.on('pointerdown', function (p, lx, ly, ev) {
-              if (ev && ev.stopPropagation) ev.stopPropagation();
-              if (hp <= 0 || roundCleared) return;
-              hp -= 1;
-              scene.spawnStarburst(booWrap.x, booWrap.y, 18);
-              scene.tweens.killTweensOf(booSpr);
-              booSpr.setScale(bsX, bsY);
-              scene.tweens.add({ targets: booSpr, scaleX: bsX * 1.24, scaleY: bsY * 0.78, duration: 100, yoyo: true });
+            if (mDef.isKing) {
+              speakKoOnly('으악! 들켰다! 대왕 도깨비다! 황금 방망이로 뚝딱 해봐!');
+              showBilingualToast('FOUND KING!!', '으악! 들켰다! 황금 방망이로 뚝딱!');
+              clearedCount += 1;
+              updateHud(clearedCount - 1);
+              scheduleSafe(1600, function () {
+                if (cleanedUp || roundCleared) {
+                  if (popSpr && popSpr.active) popSpr.destroy();
+                  return;
+                }
+                showGoldenClubFinale(popSpr);
+              });
+              return;
+            }
 
-              if (hp > 0) {
-                if (Audio) { Audio.playDokkaebiClub(); Audio.playGiggle(); }
-                scene.cameras.main.shake(130, 0.009);
+            speakKoOnly('으악! 들켰다! 까꿍! 어떻게 찾았지? 히히!');
+            showBilingualToast('FOUND!!', '으악! 들켰다! 까꿍! ' + mDef.name + '!');
+            clearedCount += 1;
+            updateHud(clearedCount - 1);
+
+            scheduleSafe(2600, function () {
+              if (cleanedUp || roundCleared) {
+                if (popSpr && popSpr.active) popSpr.destroy();
                 return;
               }
-
-              // Defeated! Shower stars & coins and giggle away!
-              if (Audio) { Audio.playGiggle(); Audio.speakByKey('spooky_tickle'); }
-              if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' }, { silent: true });
-              spawnGoldCoinShower(480, 268, 7);
-              scene.tweens.killTweensOf(booWrap);
-              scene.tweens.add({
-                targets: booWrap, y: 120, scale: 0.14, angle: 420, alpha: 0, duration: 360, ease: 'Back.easeIn',
+              addTrackedTween({
+                targets: popSpr,
+                scaleX: popSpr._baseScaleX * 0.16,
+                scaleY: popSpr._baseScaleY * 0.16,
+                alpha: 0,
+                angle: 360,
+                duration: 320,
+                ease: 'Cubic.easeIn',
                 onComplete: function () {
-                  booWrap.destroy();
-                  clearedCount += 1;
-                  updateHud();
-                  scene.tweens.add({ targets: dimOverlay, alpha: 0.14, duration: 200 });
-                  busyOpening = false;
+                  if (popSpr && popSpr.active) popSpr.destroy();
                   if (clearedCount >= totalGoal) {
-                    startKingWindowFinale();
+                    triggerRoundComplete();
                   } else {
-                    refreshAliveSpots();
+                    hideNextMonster();
                   }
                 }
               });
             });
           }
 
-          function startKingWindowFinale() {
-            if (finaleActive || roundCleared) return;
-            finaleActive = true;
-            busyOpening = true;
+          function handleEmptyPropMiss(slotObj) {
+            if (slotObj.decoyBusy) return;
+            slotObj.decoyBusy = true;
+            if (Audio) Audio.playPop();
 
-            // All 3 spots shake wildly + lightning flash!
-            activeSpots.forEach(function (so) {
-              so.flame.setAlpha(1).setTint(0xfbbf24);
-              scene.tweens.killTweensOf(so.wrap);
-              scene.tweens.add({ targets: so.wrap, angle: { from: -9, to: 9 }, duration: 75, yoyo: true, repeat: -1 });
+            // Prop wobbles ("덜컹!")
+            scene.tweens.killTweensOf(slotObj.propSpr);
+            slotObj.propSpr.setAngle(0);
+            addTrackedTween({
+              targets: slotObj.propSpr,
+              angle: { from: -9, to: 9 },
+              duration: 95,
+              yoyo: true,
+              repeat: 2,
+              onComplete: function () {
+                if (slotObj.propSpr && slotObj.propSpr.active) slotObj.propSpr.setAngle(0);
+              }
             });
-            if (Audio) {
-              Audio.playLightningStrike();
-              Audio.playHeavyStomp();
-              Audio.speakByKey('spooky_king');
+
+            // Pop random decoy Hanok food prop (도토리묵 12 / 매운 고추 13 / 송편 14)
+            var decoy = DECOY_PROPS[Phaser.Math.Between(0, DECOY_PROPS.length - 1)];
+            scene.tweens.killTweensOf(slotObj.decoySpr);
+            if (scene.textures.exists('spooky_props_sheet')) {
+              slotObj.decoySpr.setTexture('spooky_props_sheet', decoy.frame).setDisplaySize(74, 74);
+              slotObj.decoySpr._baseScaleX = slotObj.decoySpr.scaleX;
+              slotObj.decoySpr._baseScaleY = slotObj.decoySpr.scaleY;
             }
-            scene.cameras.main.flash(220, 224, 242, 254);
-            scene.cameras.main.shake(300, 0.016);
-            showBilingualToast('KING!!', '우르릉!! 창문을 뚫고 대왕 도깨비 등장!');
+            slotObj.decoySpr
+              .setPosition(0, -18)
+              .setVisible(true)
+              .setAlpha(1)
+              .setScale(slotObj.decoySpr._baseScaleX * 0.35, slotObj.decoySpr._baseScaleY * 0.35);
 
-            scheduleSafe(480, function () {
-              if (roundCleared) return;
-              activeSpots.forEach(calmSpot);
-              var hp = 4;
-              var kingWrap = scene.add.container(480, 232).setDepth(70).setScale(0.28);
-              var kingSpr = scene.add.image(0, 0, 'dokkaebi_king_clean').setDisplaySize(300, 300);
-              var kBsX = kingSpr.scaleX; var kBsY = kingSpr.scaleY;
-              var kHit = scene.add.circle(0, 0, 152, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-              var clubBadge = scene.textures.exists('spooky_props_sheet')
-                ? scene.add.sprite(110, 96, 'spooky_props_sheet', 6).setDisplaySize(86, 86)
-                : null;
-              kingWrap.add(clubBadge ? [kingSpr, clubBadge, kHit] : [kingSpr, kHit]);
-              scene.foregroundFxContainer.add(kingWrap);
-              if (clubBadge) scene.tweens.add({ targets: clubBadge, angle: { from: -16, to: 16 }, duration: 180, yoyo: true, repeat: -1 });
+            addTrackedTween({
+              targets: slotObj.decoySpr,
+              y: -slotObj.def.size * 0.56,
+              scaleX: slotObj.decoySpr._baseScaleX * 1.15,
+              scaleY: slotObj.decoySpr._baseScaleY * 1.15,
+              duration: 240,
+              ease: 'Back.easeOut',
+              onComplete: function () {
+                scheduleSafe(750, function () {
+                  if (!slotObj.decoySpr || !slotObj.decoySpr.active) {
+                    slotObj.decoyBusy = false;
+                    return;
+                  }
+                  addTrackedTween({
+                    targets: slotObj.decoySpr,
+                    y: -14,
+                    alpha: 0,
+                    scaleX: slotObj.decoySpr._baseScaleX * 0.4,
+                    scaleY: slotObj.decoySpr._baseScaleY * 0.4,
+                    duration: 200,
+                    onComplete: function () {
+                      if (slotObj.decoySpr && slotObj.decoySpr.active) slotObj.decoySpr.setVisible(false);
+                      slotObj.decoyBusy = false;
+                    }
+                  });
+                });
+              }
+            });
 
-              if (Audio) Audio.playJumpScareSting();
-              scene.tweens.add({ targets: kingWrap, scale: 1.06, duration: 280, ease: 'Back.easeOut' });
-              showBilingualToast('BONK!!', '황금 방망이로 4번 쿵! 쿵! 금 나와라 뚝딱!');
+            // 900ms voice cooldown on empty taps
+            var nowMs = Date.now();
+            if (nowMs - lastMissVoiceAt >= 900) {
+              lastMissVoiceAt = nowMs;
+              speakKoOnly('어? 여긴 없네! 다른 데를 잘 살펴봐!');
+            }
+            showBilingualToast('EMPTY!', '어? ' + decoy.name + '만 있네! 여긴 없어요!');
 
-              kHit.on('pointerdown', function (p, lx, ly, ev) {
-                if (ev && ev.stopPropagation) ev.stopPropagation();
-                if (hp <= 0 || roundCleared) return;
-                hp -= 1;
-                if (Audio) { Audio.playDokkaebiClub(); Audio.playHeavyStomp(); }
-                scene.cameras.main.shake(190, 0.014);
-                scene.spawnStarburst(480, 240, 20);
-                scene.tweens.killTweensOf(kingSpr);
-                kingSpr.setScale(kBsX, kBsY);
-                scene.tweens.add({ targets: kingSpr, scaleX: kBsX * 1.24, scaleY: kBsY * 0.78, duration: 110, yoyo: true });
+            // True hider peeks 10px extra as subtle visual nudge!
+            nudgeTrueHiderHint(10, false);
+          }
 
-                if (hp <= 0) {
-                  if (Audio) Audio.playDokkaebiClub();
-                  spawnGoldCoinShower(480, 248, 8);
-                  scene.tweens.add({ targets: kingWrap, y: 80, scale: 0.14, angle: 540, alpha: 0, duration: 420, onComplete: function () { kingWrap.destroy(); } });
-                  showGoldenClubFinale();
+          function handleSlotTap(slotObj) {
+            if (slotObj.idx === currentHiderIdx) {
+              handleFoundHider(slotObj);
+            } else {
+              handleEmptyPropMiss(slotObj);
+            }
+          }
+
+          function showGoldenClubFinale(kingPopSpr) {
+            if (roundCleared) return;
+            var bonksLeft = 3;
+            var clubWrap = scene.add.container(480, 392).setDepth(78).setScale(0.2);
+            var clubBg = drawRoundedCard(scene, 0, 0, 294, 108, 28, 0xd97706, 0.96, 0xfef08a, 4.5);
+            var clubIcon = scene.textures.exists('spooky_props_sheet')
+              ? createTexObj(-84, 0, 'spooky_props_sheet', 6, 82, 79)
+              : null;
+            var clubTxt = scene.add.text(38, 0, '뚝딱! (3)', {
+              fontFamily: FONT_STACK, fontSize: '28px', fontStyle: '900', color: '#FFFFFF',
+              stroke: '#78350f', strokeThickness: 4
+            }).setOrigin(0.5);
+            var clubHit = scene.add.rectangle(0, 0, 314, 126, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+            clubWrap.add(clubIcon ? [clubBg, clubIcon, clubTxt, clubHit] : [clubBg, clubTxt, clubHit]);
+            scene.foregroundFxContainer.add(clubWrap);
+
+            addTrackedTween({
+              targets: clubWrap,
+              scaleX: 1,
+              scaleY: 1,
+              duration: 280,
+              ease: 'Back.easeOut'
+            });
+
+            clubHit.on('pointerdown', function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (cleanedUp || roundCleared || bonksLeft <= 0) return;
+              bonksLeft -= 1;
+              if (Audio) {
+                Audio.playDokkaebiClub();
+                Audio.playHeavyStomp();
+              }
+              scene.cameras.main.shake(170, 0.013);
+              scene.spawnStarburst(480, 260, 22);
+              if (clubIcon) {
+                scene.tweens.killTweensOf(clubIcon);
+                clubIcon.setAngle(-28);
+                addTrackedTween({
+                  targets: clubIcon,
+                  angle: 20,
+                  duration: 140,
+                  yoyo: true,
+                  onComplete: function () {
+                    if (clubIcon && clubIcon.active) clubIcon.setAngle(0);
+                  }
+                });
+              }
+              if (kingPopSpr && kingPopSpr.active) {
+                scene.tweens.killTweensOf(kingPopSpr);
+                kingPopSpr.setScale(kingPopSpr._baseScaleX * 1.24, kingPopSpr._baseScaleY * 0.80);
+                addTrackedTween({
+                  targets: kingPopSpr,
+                  scaleX: kingPopSpr._baseScaleX,
+                  scaleY: kingPopSpr._baseScaleY,
+                  duration: 160,
+                  ease: 'Back.easeOut'
+                });
+              }
+
+              if (bonksLeft > 0) {
+                clubTxt.setText('뚝딱! (' + bonksLeft + ')');
+              } else {
+                roundCleared = true;
+                clubHit.disableInteractive();
+                clubWrap.setVisible(false);
+                if (kingPopSpr && kingPopSpr.active) {
+                  addTrackedTween({
+                    targets: kingPopSpr,
+                    y: -90,
+                    angle: 540,
+                    scaleX: kingPopSpr._baseScaleX * 0.16,
+                    scaleY: kingPopSpr._baseScaleY * 0.16,
+                    alpha: 0,
+                    duration: 520,
+                    ease: 'Cubic.easeIn',
+                    onComplete: function () {
+                      if (kingPopSpr && kingPopSpr.active) kingPopSpr.destroy();
+                    }
+                  });
                 }
-              });
+                if (Audio) {
+                  Audio.playDokkaebiClub();
+                  Audio.playFanfare();
+                }
+                speakKoOnly('금 나와라 뚝딱! 우와, 보물이 와르르 쏟아진다!');
+                showBilingualToast('TREASURE!!', '금 나와라 뚝딱! Lv.' + level + ' 대성공!');
+                spawnGoldCoinShower(480, 260, 14);
+                scene.spawnConfettiShower();
+                scene.spawnStarburst(480, 260, 28);
+                level += 1;
+                scheduleSafe(3100, function () {
+                  if (cleanedUp) return;
+                  if (appState && appState.mode === 'dokkaebi_magic') {
+                    startBooHouseRound();
+                  }
+                });
+              }
             });
           }
 
-          function showGoldenClubFinale() {
+          function triggerRoundComplete() {
             if (roundCleared) return;
             roundCleared = true;
-            var clubWrap = scene.add.container(480, 326).setDepth(78).setScale(0.15);
-            var clubBg = drawRoundedCard(scene, 0, 0, 290, 114, 30, 0xd97706, 0.96, 0xfef08a, 4.5);
-            var clubIcon = scene.textures.exists('spooky_props_sheet')
-              ? scene.add.sprite(-76, 0, 'spooky_props_sheet', 6).setDisplaySize(88, 88)
-              : null;
-            var clubTxt = scene.add.text(42, 0, '금 나와라\n뚝딱!', {
-              fontFamily: FONT_STACK, fontSize: '22px', fontStyle: '900', color: '#FFFFFF', align: 'center'
-            }).setOrigin(0.5);
-            var clubHit = scene.add.rectangle(0, 0, 290, 114, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-            clubWrap.add(clubIcon ? [clubBg, clubIcon, clubTxt, clubHit] : [clubBg, clubTxt, clubHit]);
-            scene.foregroundFxContainer.add(clubWrap);
-            scene.tweens.add({ targets: clubWrap, scale: 1, duration: 320, ease: 'Back.easeOut' });
-            if (Audio) Audio.speakByKey('spooky_club');
-            clubHit.on('pointerdown', function (p, lx, ly, ev) {
-              if (ev && ev.stopPropagation) ev.stopPropagation();
-              clubHit.disableInteractive();
-              if (Audio) { Audio.playDokkaebiClub(); Audio.playFanfare(); Audio.speakByKey('spooky_treasure'); }
-              scene.cameras.main.shake(190, 0.012);
-              spawnGoldCoinShower(480, 248, 12);
-              scene.spawnConfettiShower();
-              scene.spawnStarburst(480, 260, 26);
-              level += 1;
-              scheduleSafe(2100, function () {
-                if (appState && appState.mode === 'dokkaebi_magic') startBooHouseRound();
-              });
+            if (Audio) Audio.playFanfare();
+            speakKoOnly('우와! 꼭꼭 숨은 도깨비를 모두 찾았어! 최고야!');
+            showBilingualToast('GREAT JOB!!', '우와! Lv.' + level + ' 숨바꼭질 대성공!');
+            spawnGoldCoinShower(480, 260, 12);
+            scene.spawnConfettiShower();
+            scene.spawnStarburst(480, 260, 26);
+            level += 1;
+            scheduleSafe(3000, function () {
+              if (cleanedUp) return;
+              if (appState && appState.mode === 'dokkaebi_magic') {
+                startBooHouseRound();
+              }
             });
           }
 
           scene.spookyCleanup = function () {
             cleanedUp = true;
-            trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
-            trackedTimers = [];
+            stopPeekAndIdle();
+            clearTimersAndTweens();
+            cancelSpeechSafe();
             scene.activeSpookyTick = null;
+            slots.forEach(function (so) {
+              if (so.hit && so.hit.removeAllListeners) so.hit.removeAllListeners('pointerdown');
+            });
+            if (scene.lupaContainer) scene.lupaContainer.setVisible(true);
+            if (scene.mossiContainer) scene.mossiContainer.setVisible(true);
           };
 
-          refreshAliveSpots();
-          if (Audio) {
-            Audio.playSpookyCreep();
-            Audio.speakBilingual('Open it!', '흔들리는 큰 문과 창문을 확 열어봐!');
-          }
+          hideNextMonster();
         }
 
         startBooHouseRound();
       },
 
       // =========================================================================
-      // MODE 20: HAUNTED ATTIC DOOR WATCH (`spooky_door_watch`) — v6 Real-Time Tug-of-War Push-Back!
-      // ZERO pasted doors + Live progress 0->1 + Heavy Slam Push-Back + 0.14s Blackout 340px Lunge!
+      // MODE 20: "똑똑! 누구세요? (엄마 vs 귀신 목소리 맞추기)" (`spooky_door_watch`)
+      // 4-Phase Voice Deduction: knocking -> listening -> choosing -> reveal
+      // Korean-ONLY modulated voice (cachedKoVoice), Lv.1->4+ escalation,
+      // Lv.3+ King Dokkaebi 3-tap lock finale, 100% No-Fail & Zero Slop!
       // =========================================================================
       buildSpookyDoorWatchMode: function () {
         var scene = this;
@@ -6207,466 +7179,1145 @@
         var Types = getTypes();
 
         scene.setCharacterAnchors(88, 486, 872, 486);
+        if (scene.lupaContainer) scene.lupaContainer.setVisible(false);
+        if (scene.mossiContainer) scene.mossiContainer.setVisible(false);
 
         var level = 1;
         var cleanedUp = false;
         var trackedTimers = [];
+        var trackedTweens = [];
+
+        function removeFromList(list, item) {
+          var idx = list.indexOf(item);
+          if (idx !== -1) list.splice(idx, 1);
+        }
+
         function scheduleSafe(ms, fn) {
-          var ev = scene.time.delayedCall(ms, function () {
+          var ev = null;
+          ev = scene.time.delayedCall(ms, function () {
+            if (ev) removeFromList(trackedTimers, ev);
             if (cleanedUp) return;
             fn();
           });
-          trackedTimers.push(ev);
+          if (ev) trackedTimers.push(ev);
           return ev;
         }
+
         function addTrackedEvent(cfg) {
-          var ev = scene.time.addEvent(cfg);
-          trackedTimers.push(ev);
+          var ev = null;
+          var wrappedCfg = {};
+          for (var k in cfg) {
+            if (Object.prototype.hasOwnProperty.call(cfg, k)) wrappedCfg[k] = cfg[k];
+          }
+          var origCb = cfg.callback;
+          var isRepeating = Boolean(cfg.loop || (typeof cfg.repeat === 'number' && cfg.repeat > 0));
+          if (typeof origCb === 'function') {
+            wrappedCfg.callback = function () {
+              if (!isRepeating && ev) removeFromList(trackedTimers, ev);
+              return origCb.apply(this, arguments);
+            };
+          }
+          ev = scene.time.addEvent(wrappedCfg);
+          if (ev) trackedTimers.push(ev);
           return ev;
         }
 
-        // Exact bg_spooky_attic.png openings (ZERO pasted door/window sprites!)
-        var OPENINGS = [
-          { id: 'window', x: 155, y: 255, size: 138 },
-          { id: 'center_door', x: 480, y: 270, size: 150 },
-          { id: 'closet', x: 790, y: 295, size: 146 },
-          { id: 'rafter', x: 480, y: 105, size: 120 }
-        ];
-        var MONSTERS = [
-          { key: 'boo_ghost_creep_clean', voice: 'spooky_boo' },
-          { sheet: 'spooky_night_sheet', frame: 1, voice: 'spooky_bat' },
-          { sheet: 'spooky_night_sheet', frame: 2, voice: 'spooky_pumpkin' },
-          { key: 'dokkaebi_creep_clean', voice: 'spooky_dokkaebi_boo' },
-          { sheet: 'spooky_night_sheet', frame: 3, voice: 'spooky_skeleton' }
+        function addTrackedTween(cfg) {
+          var tw = null;
+          var wrappedCfg = {};
+          for (var k in cfg) {
+            if (Object.prototype.hasOwnProperty.call(cfg, k)) wrappedCfg[k] = cfg[k];
+          }
+          var origOnComplete = cfg.onComplete;
+          var origOnStop = cfg.onStop;
+          wrappedCfg.onComplete = function () {
+            if (tw) removeFromList(trackedTweens, tw);
+            if (typeof origOnComplete === 'function') {
+              return origOnComplete.apply(this, arguments);
+            }
+          };
+          wrappedCfg.onStop = function () {
+            if (tw) removeFromList(trackedTweens, tw);
+            if (typeof origOnStop === 'function') {
+              return origOnStop.apply(this, arguments);
+            }
+          };
+          tw = scene.tweens.add(wrappedCfg);
+          if (tw) trackedTweens.push(tw);
+          return tw;
+        }
+
+        function clearTimersAndTweens() {
+          var timersToClear = trackedTimers.slice();
+          trackedTimers = [];
+          timersToClear.forEach(function (t) {
+            if (t && t.remove) t.remove(false);
+          });
+          var tweensToClear = trackedTweens.slice();
+          trackedTweens = [];
+          tweensToClear.forEach(function (tw) {
+            if (tw && tw.stop) {
+              try { tw.stop(); } catch (e) {}
+            }
+          });
+        }
+
+        function cancelSpeechSafe() {
+          if (typeof window !== 'undefined' && window.speechSynthesis) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+        }
+
+        // Dedicated soft radial/linear crack glow texture (zero harsh rectangle blocks!)
+        var crackTexKey = 'attic_door_crack_glow_tex';
+        function ensureCrackGlowTexture() {
+          if (scene.textures.exists(crackTexKey)) return;
+          var tex = scene.textures.createCanvas(crackTexKey, 240, 120);
+          var c = tex.getContext();
+          if (!c) return;
+          var grad = c.createRadialGradient(120, 74, 6, 120, 74, 112);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+          grad.addColorStop(0.35, 'rgba(255, 255, 255, 0.72)');
+          grad.addColorStop(0.75, 'rgba(255, 255, 255, 0.22)');
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          c.fillStyle = grad;
+          c.fillRect(0, 0, 240, 120);
+          tex.refresh();
+        }
+        ensureCrackGlowTexture();
+
+        var GOOD_VISITORS = [
+          {
+            id: 'mom_candy',
+            isGhost: false,
+            name: '엄마',
+            revealType: 'candy_lupa',
+            line: '엄마야~ 문 열어줘~ 맛있는 간식 사왔어!',
+            winLine: '우와! 엄마 왔다! 맛있는 사탕 바구니도 가져왔어! 잘 맞췄어!',
+            wrongLockLine: '어이쿠~ 나 진짜 엄마야! 다시 한번 문 열어줄래? 호호!'
+          },
+          {
+            id: 'mom_hug',
+            isGhost: false,
+            name: '엄마',
+            revealType: 'lupa_mossi',
+            line: '우리 아기, 엄마 왔어~ 문 열어줄래?',
+            winLine: '우와! 엄마 왔다! 우리 아기 귀가 정말 밝구나! 최고야!',
+            wrongLockLine: '어이쿠~ 나 진짜 엄마야! 다시 한번 문 열어줄래? 호호!'
+          },
+          {
+            id: 'lupa_visit',
+            isGhost: false,
+            name: '루파',
+            revealType: 'lupa_clean',
+            line: '안녕! 나 루파야~ 같이 놀자! 문 열어줘!',
+            winLine: '우와! 루파 친구 왔다! 잘 맞췄어! 신나게 놀자!',
+            wrongLockLine: '어이쿠~ 나 진짜 루파야! 다시 한번 문 열어줄래? 호호!'
+          },
+          {
+            id: 'mossi_visit',
+            isGhost: false,
+            name: '모시',
+            revealType: 'mossi_clean',
+            line: '멍멍! 나 모시야~ 문 열어줘!',
+            winLine: '멍멍! 모시 친구 왔다! 잘 맞췄어! 꺄르르!',
+            wrongLockLine: '어이쿠~ 멍멍! 나 진짜 모시야! 다시 한번 문 열어줄래? 호호!'
+          }
         ];
 
-        var maskKey = 'attic_fnaf_mask_tex';
-        var maskTex = scene.textures.exists(maskKey)
-          ? scene.textures.get(maskKey)
-          : scene.textures.createCanvas(maskKey, 960, 540);
-        var maskCtx = maskTex.getContext();
+        var GHOST_VISITORS = [
+          {
+            id: 'dokkaebi_blue',
+            isGhost: true,
+            isKing: false,
+            key: 'dokkaebi_creep_clean',
+            name: '청도깨비',
+            line: '으흐흐... 나 엄마야... 문 열어줘어어...'
+          },
+          {
+            id: 'boo_ghost',
+            isGhost: true,
+            isKing: false,
+            key: 'boo_ghost_creep_clean',
+            name: '부끄유령',
+            line: '히히히... 귀신 아니야... 문 좀 열어봐아아...'
+          },
+          {
+            id: 'pumpkin_ghost',
+            isGhost: true,
+            isKing: false,
+            sheet: 'spooky_night_sheet',
+            frame: 2,
+            name: '호박유령',
+            line: '어흥... 아니 엄마야... 빨리 열어줘어어...'
+          },
+          {
+            id: 'shadow_ender',
+            isGhost: true,
+            isKing: false,
+            key: 'shadow_ender_clean',
+            name: '보라눈 그림자',
+            line: '크흐흐... 나 엄마 왔다... 문 열어어어...'
+          }
+        ];
 
-        var lightX = 480;
-        var lightY = 270;
-        var lanternDim = 0.24;
-        var flashFull = false;
-        var activeAtticMove = null;
+        var KING_VISITOR = {
+          id: 'dokkaebi_king',
+          isGhost: true,
+          isKing: true,
+          key: 'dokkaebi_king_clean',
+          name: '대왕 적도깨비',
+          line: '엄마 왔다... 어흥!! 아니 엄마야! 열어줘어어!'
+        };
+
+        function shuffleArray(arr) {
+          var copy = arr.slice();
+          for (var i = copy.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = copy[i];
+            copy[i] = copy[j];
+            copy[j] = tmp;
+          }
+          return copy;
+        }
+
+        function buildRoundQueue(lv) {
+          var count = lv === 1 ? 3 : 4;
+          var goodPool = shuffleArray(GOOD_VISITORS);
+          var ghostPool = shuffleArray(GHOST_VISITORS);
+          var list = [];
+
+          if (lv >= 3) {
+            // Lv.3+: guaranteed good + mixed regular visitors + King Dokkaebi FINALE last!
+            list.push(goodPool[0]);
+            list.push(ghostPool[0]);
+            list.push(Math.random() < 0.5 ? goodPool[1] : ghostPool[1]);
+            list = shuffleArray(list);
+            list.push(KING_VISITOR);
+            return list;
+          }
+
+          if (count === 3) {
+            list.push(goodPool[0]);
+            list.push(ghostPool[0]);
+            list.push(Math.random() < 0.55 ? goodPool[1] : ghostPool[1]);
+          } else {
+            list.push(goodPool[0]);
+            list.push(goodPool[1]);
+            list.push(ghostPool[0]);
+            list.push(ghostPool[1]);
+          }
+          return shuffleArray(list);
+        }
+
+        function createTextureObj(x, y, texKey, frameOrNull, w, h, depth) {
+          var obj;
+          if (frameOrNull !== null && frameOrNull !== undefined && scene.textures.exists(texKey)) {
+            obj = scene.add.sprite(x, y, texKey, frameOrNull);
+          } else {
+            obj = scene.add.image(x, y, texKey);
+          }
+          obj.setDisplaySize(w, h);
+          obj.setDepth(depth || 35);
+          obj._baseScaleX = obj.scaleX;
+          obj._baseScaleY = obj.scaleY;
+          return obj;
+        }
 
         function startDoorWatchRound() {
+          clearTimersAndTweens();
+          cancelSpeechSafe();
           scene.modeContainer.removeAll(true);
           scene.foregroundFxContainer.removeAll(true);
-          trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
-          trackedTimers = [];
-          if (activeAtticMove) {
-            scene.input.off('pointermove', activeAtticMove);
-            scene.input.off('pointerdown', activeAtticMove);
-            activeAtticMove = null;
-          }
+          scene.activeSpookyTick = null;
 
-          var goalBlocks = level === 1 ? 4 : (level === 2 ? 5 : 6);
-          var blockedCount = 0;
-          var bossActive = false;
-          var bossHp = level >= 4 ? 6 : 5;
+          var queue = buildRoundQueue(level);
+          var totalVisitors = queue.length;
+          var currentIdx = 0;
+          var clearedCount = 0;
+          var phase = 'knocking';
           var roundCleared = false;
-          var inJumpScare = false;
-          var lastHbAt = 0;
-          var spawnTimer = null;
+          var actionLocked = false;
+          var kingFinaleActive = false;
+          var kingTapsLeft = 0;
+          var lastReplayAt = 0;
+          var knockReminderTimer = null;
+          var wispTimer = null;
+          var activeVisitorObjs = [];
+          var windowSilObj = null;
 
-          // Progressive dawn light + FNAF darkness mask + pulsing danger border + blackout screen
+          // Subtle warm dawn overlay brightening as visitors are matched
           var dawnTint = scene.add.rectangle(480, 270, 960, 540, 0xfef08a, 0).setDepth(14);
+          // Fullscreen flash/blackout overlay (added to foregroundFxContainer AFTER all HUD/buttons for top Z-order!)
+          var blackoutRect = scene.add.rectangle(480, 270, 960, 540, 0x020108, 0).setDepth(82);
           scene.modeContainer.add(dawnTint);
 
-          var darkSpr = scene.add.image(480, 270, maskKey).setDepth(46);
-          var dangerBorder = scene.add.graphics().setDepth(64).setAlpha(0);
-          dangerBorder.lineStyle(18, 0xef4444, 0.85);
-          dangerBorder.strokeRect(9, 9, 942, 522);
-          var blackoutRect = scene.add.rectangle(480, 270, 960, 540, 0x020108, 0).setDepth(66);
-          scene.foregroundFxContainer.add([darkSpr, dangerBorder, blackoutRect]);
+          // Door crack light glow at exact threshold of bg_spooky_attic arched door (x:480, y:342)
+          var crackGlow = createTextureObj(480, 326, crackTexKey, null, 210, 98, 22);
+          crackGlow.setAlpha(0);
+          var doorFlood = createTextureObj(480, 276, crackTexKey, null, 300, 240, 23);
+          doorFlood.setAlpha(0);
+          scene.modeContainer.add([crackGlow, doorFlood]);
 
-          // Top Dawn Clock Gauge (12시 -> 새벽 6시!)
-          var hudBg = drawRoundedCard(scene, 480, 44, 390, 48, 22, 0x1e1b4b, 0.94, 0xfacc15, 3).setDepth(74);
-          var lvTxt = scene.add.text(336, 44, 'Lv.' + level, {
-            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: '900', color: '#FEF08A'
+          // Subtle knock ripple rings on center wooden door (UI cue only)
+          var knockRing = scene.add.graphics().setDepth(32);
+          scene.modeContainer.add(knockRing);
+
+          // Top HUD: Lv.N + Visitor Progress Slots (3~4 golden bells/stars)
+          var hudW = totalVisitors === 4 ? 364 : 316;
+          var hudBg = drawRoundedCard(scene, 480, 44, hudW, 54, 24, 0x1e1b4b, 0.92, 0xfacc15, 3).setDepth(74);
+          var lvTxt = scene.add.text(480 - hudW / 2 + 54, 44, 'Lv.' + level, {
+            fontFamily: FONT_STACK, fontSize: '21px', fontStyle: '900', color: '#FEF08A'
           }).setOrigin(0.5).setDepth(75);
-          var clockTrack = scene.add.rectangle(502, 44, 210, 18, 0x334155, 1).setDepth(75);
-          var clockFill = scene.add.rectangle(397, 44, 8, 18, 0xfbbf24, 1).setOrigin(0, 0.5).setDepth(76);
-          var clockTxt = scene.add.text(636, 44, '12시', {
-            fontFamily: FONT_STACK, fontSize: '16px', fontStyle: '900', color: '#FDE047'
-          }).setOrigin(0.5).setDepth(75);
-          scene.foregroundFxContainer.add([hudBg, lvTxt, clockTrack, clockFill, clockTxt]);
+          scene.foregroundFxContainer.add([hudBg, lvTxt]);
 
-          function updateDawnGauge(ratio) {
-            var r = Phaser.Math.Clamp(ratio, 0, 1);
-            clockFill.width = Math.max(8, 210 * r);
-            var hr = r >= 1 ? 6 : Math.min(5, Math.floor(r * 6));
-            clockTxt.setText(hr === 0 ? '12시' : (hr >= 6 ? '새벽!' : (hr + '시')));
-            dawnTint.setAlpha(r * 0.28);
+          var slotIcons = [];
+          var slotStartX = 480 - ((totalVisitors - 1) * 58) / 2 + 34;
+          for (var sIdx = 0; sIdx < totalVisitors; sIdx++) {
+            var sx = slotStartX + sIdx * 58;
+            var slotPlate = scene.add.circle(sx, 44, 21, 0x334155, 0.95).setStrokeStyle(3, 0x64748b, 1).setDepth(75);
+            var isKingSlot = level >= 3 && sIdx === totalVisitors - 1;
+            var slotIcon = isKingSlot && scene.textures.exists('dokkaebi_king_clean')
+              ? createTextureObj(sx, 44, 'dokkaebi_king_clean', null, 34, 34, 76)
+              : createTextureObj(sx, 44, 'spooky_night_sheet', 13, 30, 30, 76);
+            slotIcon.setAlpha(isKingSlot ? 0.55 : 0.28);
+            scene.foregroundFxContainer.add([slotPlate, slotIcon]);
+            slotIcons.push({ plate: slotPlate, icon: slotIcon, x: sx, y: 44, isKingSlot: isKingSlot });
           }
 
-          function redrawAtticMask() {
-            if (!maskCtx) return;
-            var baseAlpha = Math.max(0.28, (level >= 3 ? 0.88 : 0.78) - (blockedCount / Math.max(1, goalBlocks)) * 0.26);
-            darkSpr.setAlpha(flashFull ? 0.06 : 1);
-            maskCtx.globalCompositeOperation = 'source-over';
-            maskCtx.clearRect(0, 0, 960, 540);
-            maskCtx.fillStyle = 'rgba(6, 5, 18, ' + baseAlpha.toFixed(2) + ')';
-            maskCtx.fillRect(0, 0, 960, 540);
-
-            maskCtx.globalCompositeOperation = 'destination-out';
-            var fg = maskCtx.createRadialGradient(lightX, lightY, 36, lightX, lightY, 160);
-            fg.addColorStop(0, 'rgba(0,0,0,1)');
-            fg.addColorStop(0.72, 'rgba(0,0,0,0.88)');
-            fg.addColorStop(1, 'rgba(0,0,0,0)');
-            maskCtx.fillStyle = fg;
-            maskCtx.beginPath();
-            maskCtx.arc(lightX, lightY, 160, 0, Math.PI * 2);
-            maskCtx.fill();
-
-            [355, 605].forEach(function (lx) {
-              var wg = maskCtx.createRadialGradient(lx, 212, 8, lx, 212, 74);
-              wg.addColorStop(0, 'rgba(0,0,0,' + lanternDim.toFixed(2) + ')');
-              wg.addColorStop(1, 'rgba(0,0,0,0)');
-              maskCtx.fillStyle = wg;
-              maskCtx.beginPath();
-              maskCtx.arc(lx, 212, 74, 0, Math.PI * 2);
-              maskCtx.fill();
-            });
-            maskTex.refresh();
-          }
-
-          var slots = OPENINGS.map(function (op, idx) {
-            var wrap = scene.add.container(op.x, op.y).setDepth(34);
-            var monsterSpr = scene.add.image(0, 0, 'boo_ghost_creep_clean').setDisplaySize(op.size, op.size).setAlpha(0);
-            var mBsX = monsterSpr.scaleX; var mBsY = monsterSpr.scaleY;
-            var warnRing = scene.add.graphics().setDepth(52);
-            var eyeFlame = scene.add.image(op.x, op.y - 30, 'dokkaebi_flame_clean').setDisplaySize(48, 48).setAlpha(0).setDepth(54);
-            var hit = scene.add.circle(0, 0, op.id === 'rafter' ? 84 : 104, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-            wrap.add([monsterSpr, hit]);
-            scene.modeContainer.add(wrap);
-            scene.foregroundFxContainer.add([warnRing, eyeFlame]);
-
-            var slotObj = {
-              def: op, idx: idx, wrap: wrap, monsterSpr: monsterSpr,
-              monsterBaseScaleX: mBsX, monsterBaseScaleY: mBsY,
-              warnRing: warnRing, eyeFlame: eyeFlame,
-              occupied: false, intrusion: null
-            };
-
-            hit.on('pointerdown', function (p, lx, ly, ev) {
-              if (ev && ev.stopPropagation) ev.stopPropagation();
-              lightX = op.x; lightY = op.y;
-              redrawAtticMask();
-              if (roundCleared || inJumpScare) return;
-              if (bossActive && op.id === 'center_door') {
-                handleBossSlam();
-                return;
-              }
-              if (slotObj.occupied && slotObj.intrusion && !slotObj.intrusion.resolved) {
-                pushBackSlot(slotObj);
-              } else if (Audio) {
-                Audio.playDoorSlam();
+          function lightUpSlot(idx) {
+            var sl = slotIcons[idx];
+            if (!sl) return;
+            sl.plate.setFillStyle(0xfbbf24, 1).setStrokeStyle(3, 0xffffff, 1);
+            if (scene.textures.exists('spooky_night_sheet')) {
+              sl.icon.setTexture('spooky_night_sheet', 13).setDisplaySize(32, 32);
+              sl.icon._baseScaleX = sl.icon.scaleX;
+              sl.icon._baseScaleY = sl.icon.scaleY;
+            }
+            sl.icon.setAlpha(1);
+            sl.icon.setScale(sl.icon._baseScaleX * 0.35, sl.icon._baseScaleY * 0.35);
+            addTrackedTween({
+              targets: sl.icon,
+              scaleX: sl.icon._baseScaleX * 1.24,
+              scaleY: sl.icon._baseScaleY * 1.24,
+              duration: 240,
+              ease: 'Back.easeOut',
+              onComplete: function () {
+                if (sl.icon && sl.icon.active) {
+                  addTrackedTween({
+                    targets: sl.icon,
+                    scaleX: sl.icon._baseScaleX,
+                    scaleY: sl.icon._baseScaleY,
+                    duration: 180
+                  });
+                }
               }
             });
-            return slotObj;
-          });
-
-          function clearAllIntrusions() {
-            slots.forEach(function (s) {
-              if (s.intrusion) s.intrusion.resolved = true;
-              s.occupied = false; s.intrusion = null;
-              s.eyeFlame.setAlpha(0).clearTint();
-              s.warnRing.clear();
-              scene.tweens.killTweensOf(s.monsterSpr);
-              s.monsterSpr.setAlpha(0).setAngle(0);
-            });
-            dangerBorder.setAlpha(0);
+            dawnTint.setAlpha(((idx + 1) / Math.max(1, totalVisitors)) * 0.16);
           }
 
-          function showGoldenBellFlash(x, y) {
-            if (!scene.textures.exists('spooky_night_sheet')) return;
-            var bell = scene.add.sprite(x, y - 16, 'spooky_night_sheet', 13).setDisplaySize(94, 94).setDepth(68);
-            var bsX = bell.scaleX; var bsY = bell.scaleY;
-            bell.setScale(bsX * 0.3, bsY * 0.3);
-            scene.foregroundFxContainer.add(bell);
-            scene.tweens.add({
-              targets: bell, scaleX: bsX * 1.28, scaleY: bsY * 1.28, y: y - 58,
-              alpha: { from: 1, to: 0 }, duration: 480, ease: 'Back.easeOut',
-              onComplete: function () { bell.destroy(); }
-            });
-          }
+          // Center Door Giant Hit Area (tapping anywhere on the arched door works in knocking/king finale!)
+          var doorHit = scene.add.rectangle(480, 270, 200, 240, 0xffffff, 0.001)
+            .setDepth(58)
+            .setInteractive({ useHandCursor: true });
+          scene.modeContainer.add(doorHit);
 
-          function pushBackSlot(slotObj) {
-            var intr = slotObj.intrusion;
-            if (!intr || intr.resolved) return;
-            // Physical push-back combat!
-            var pushAmt = level === 1 ? 0.56 : (level === 2 ? 0.44 : 0.40);
-            intr.progress = Math.max(0, intr.progress - pushAmt);
+          // Phase 1 Button: "👂 누구세요?" golden speech bubble button
+          var knockBtn = scene.add.container(480, 266).setDepth(70).setVisible(false);
+          var knockCard = drawRoundedCard(scene, 0, 0, 226, 86, 30, 0xfbbf24, 0.98, 0xffffff, 4);
+          var knockGloss = scene.add.graphics();
+          knockGloss.fillStyle(0xffffff, 0.28);
+          knockGloss.fillRoundedRect(-96, -34, 192, 20, 10);
+          var knockTxt = scene.add.text(0, 1, '👂 누구세요?', {
+            fontFamily: FONT_STACK, fontSize: '28px', fontStyle: '900', color: '#451a03',
+            stroke: '#FEF9C3', strokeThickness: 3
+          }).setOrigin(0.5);
+          var knockHit = scene.add.rectangle(0, 0, 246, 106, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          knockBtn.add([knockCard, knockGloss, knockTxt, knockHit]);
+          scene.foregroundFxContainer.add(knockBtn);
 
-            if (Audio) { Audio.playDoorSlam(); Audio.playHeavyStomp(); }
-            scene.cameras.main.shake(150, 0.012);
-            showGoldenBellFlash(slotObj.def.x, slotObj.def.y);
-            scene.spawnStarburst(slotObj.def.x, slotObj.def.y, 14);
-            scene.cameras.main.flash(90, 254, 240, 138);
+          // Phase 2/3 Button: "🔊 다시 듣기" replay voice button on center door
+          var replayBtn = scene.add.container(480, 268).setDepth(70).setVisible(false);
+          var replayCard = drawRoundedCard(scene, 0, 0, 210, 76, 26, 0x3b82f6, 0.96, 0xfef08a, 4);
+          var replayGloss = scene.add.graphics();
+          replayGloss.fillStyle(0xffffff, 0.25);
+          replayGloss.fillRoundedRect(-90, -30, 180, 18, 9);
+          var replayTxt = scene.add.text(0, 1, '🔊 다시 듣기', {
+            fontFamily: FONT_STACK, fontSize: '24px', fontStyle: '900', color: '#FFFFFF',
+            stroke: '#1E3A8A', strokeThickness: 3
+          }).setOrigin(0.5);
+          var replayHit = scene.add.rectangle(0, 0, 232, 96, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          replayBtn.add([replayCard, replayGloss, replayTxt, replayHit]);
+          scene.foregroundFxContainer.add(replayBtn);
 
-            // Instant recoil shrink!
-            var s = 0.35 + intr.progress * 1.2;
-            slotObj.monsterSpr.setTint(0xfef08a);
-            scheduleSafe(90, function () { if (slotObj.monsterSpr && slotObj.monsterSpr.active) slotObj.monsterSpr.clearTint(); });
-            scene.tweens.killTweensOf(slotObj.monsterSpr);
-            slotObj.monsterSpr.setScale(slotObj.monsterBaseScaleX * Math.max(0.2, s * 0.72), slotObj.monsterBaseScaleY * Math.max(0.2, s * 0.72));
+          // Phase 3 Choice Button LEFT: "🚪 문 열기!" (Mom & Friends) — x:245, y:428, 250x112
+          var openBtn = scene.add.container(245, 428).setDepth(72).setVisible(false);
+          var openCard = drawRoundedCard(scene, 0, 0, 250, 112, 28, 0x16a34a, 0.98, 0xf9a8d4, 5);
+          var openGloss = scene.add.graphics();
+          openGloss.fillStyle(0xffffff, 0.24);
+          openGloss.fillRoundedRect(-112, -47, 224, 24, 12);
+          var openIcon = createTextureObj(-76, 0, 'lupa_clean', null, 60, 60, 73);
+          var openTxt = scene.add.text(28, 1, '🚪 문 열기!', {
+            fontFamily: FONT_STACK, fontSize: '26px', fontStyle: '900', color: '#FFFFFF',
+            stroke: '#064E3B', strokeThickness: 4
+          }).setOrigin(0.5);
+          var openHit = scene.add.rectangle(0, 0, 268, 126, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          openBtn.add([openCard, openGloss, openIcon, openTxt, openHit]);
+          scene.foregroundFxContainer.add(openBtn);
 
-            if (intr.progress <= 0.01) {
-              // Banished! Door slammed shut!
-              intr.resolved = true;
-              slotObj.occupied = false; slotObj.intrusion = null;
-              slotObj.eyeFlame.setAlpha(0).clearTint();
-              slotObj.warnRing.clear();
-              scene.tweens.add({
-                targets: slotObj.monsterSpr,
-                scaleX: slotObj.monsterBaseScaleX * 0.1, scaleY: slotObj.monsterBaseScaleY * 0.1,
-                alpha: 0, angle: 360, duration: 240,
-                onComplete: function () { slotObj.monsterSpr.setAngle(0); }
-              });
-              if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
-              if (Audio) Audio.speakByKey('door_slam');
-              blockedCount += 1;
-              updateDawnGauge(blockedCount / goalBlocks);
-              redrawAtticMask();
-              showBilingualToast('SLAM!!', '쾅! 문을 꽉 닫아 밀어냈어요!');
+          // Phase 3 Choice Button RIGHT: "🔒 쾅! 안 열어!" (Ghost Shield) — x:715, y:428, 250x112
+          var lockBtn = scene.add.container(715, 428).setDepth(72).setVisible(false);
+          var lockCard = drawRoundedCard(scene, 0, 0, 250, 112, 28, 0xdc2626, 0.98, 0xfacc15, 5);
+          var lockGloss = scene.add.graphics();
+          lockGloss.fillStyle(0xffffff, 0.22);
+          lockGloss.fillRoundedRect(-112, -47, 224, 24, 12);
+          var lockIcon = createTextureObj(-82, 0, 'spooky_night_sheet', 13, 60, 60, 73);
+          var lockTxt = scene.add.text(28, 1, '🔒 쾅! 안 열어!', {
+            fontFamily: FONT_STACK, fontSize: '22px', fontStyle: '900', color: '#FEF08A',
+            stroke: '#7F1D1D', strokeThickness: 4
+          }).setOrigin(0.5);
+          var lockHit = scene.add.rectangle(0, 0, 268, 126, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          lockBtn.add([lockCard, lockGloss, lockIcon, lockTxt, lockHit]);
+          scene.foregroundFxContainer.add(lockBtn);
 
-              if (blockedCount >= goalBlocks && !roundCleared) {
-                if (level >= 2 && !bossActive) startKingBoss();
-                else triggerDawnVictory();
+          // Lv.3+ King Dokkaebi 3-Tap Lock Shield Button
+          var kingLockBtn = scene.add.container(480, 270).setDepth(76).setVisible(false);
+          var kingLockCard = drawRoundedCard(scene, 0, 0, 256, 98, 30, 0xef4444, 0.98, 0xfacc15, 5);
+          var kingLockIcon = createTextureObj(-84, 0, 'spooky_night_sheet', 13, 56, 56, 77);
+          var kingLockTxt = scene.add.text(28, 0, '🔒 쾅! (3)', {
+            fontFamily: FONT_STACK, fontSize: '25px', fontStyle: '900', color: '#FEF08A',
+            stroke: '#450A0A', strokeThickness: 4
+          }).setOrigin(0.5);
+          var kingLockHit = scene.add.rectangle(0, 0, 286, 130, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          kingLockBtn.add([kingLockCard, kingLockIcon, kingLockTxt, kingLockHit]);
+          scene.foregroundFxContainer.add(kingLockBtn);
+          // Keep blackoutRect strictly above all HUD & buttons!
+          scene.foregroundFxContainer.add(blackoutRect);
+
+          function clearActiveVisitorObjs() {
+            activeVisitorObjs.forEach(function (obj) {
+              if (obj) {
+                scene.tweens.killTweensOf(obj);
+                if (obj.active) obj.destroy();
               }
+            });
+            activeVisitorObjs = [];
+            if (windowSilObj) {
+              scene.tweens.killTweensOf(windowSilObj);
+              if (windowSilObj.active) windowSilObj.destroy();
+              windowSilObj = null;
+            }
+            if (wispTimer) {
+              wispTimer.remove(false);
+              wispTimer = null;
             }
           }
 
-          function triggerBlackoutJumpScare(slotObj) {
-            if (cleanedUp || roundCleared || bossActive || inJumpScare) return;
-            var intr = slotObj.intrusion;
-            if (!intr || intr.resolved) return;
-            intr.resolved = true;
-            inJumpScare = true;
-            clearAllIntrusions();
+          function stopKnockReminder() {
+            if (knockReminderTimer) {
+              knockReminderTimer.remove(false);
+              knockReminderTimer = null;
+            }
+          }
 
-            // 0.14s pitch-black blackout -> 340px fullscreen jump-scare-lite!
-            blackoutRect.setAlpha(0.95);
-            scheduleSafe(140, function () {
+          function hideAllActionButtons() {
+            [knockBtn, replayBtn, openBtn, lockBtn, kingLockBtn].forEach(function (b) {
+              scene.tweens.killTweensOf(b);
+              b.setVisible(false).setScale(1, 1);
+            });
+          }
+
+          function playDoorKnockFx() {
+            if (Audio && Audio.playDoorKnock) Audio.playDoorKnock();
+            var delays = [0, 240, 480];
+            delays.forEach(function (d) {
+              scheduleSafe(d, function () {
+                if (phase !== 'knocking' || cleanedUp) return;
+                crackGlow.setTint(0xfde047).setAlpha(0.75);
+                addTrackedTween({
+                  targets: crackGlow,
+                  alpha: 0.25,
+                  duration: 180
+                });
+                var pulse = { r: 22, a: 0.9 };
+                var ringTw = addTrackedTween({
+                  targets: pulse,
+                  r: 86,
+                  a: 0,
+                  duration: 210,
+                  onUpdate: function () {
+                    if (cleanedUp || !knockRing || !knockRing.active) return;
+                    knockRing.clear();
+                    knockRing.lineStyle(5, 0xfef08a, pulse.a);
+                    knockRing.strokeCircle(480, 268, pulse.r);
+                  },
+                  onComplete: function () {
+                    if (knockRing && knockRing.active) knockRing.clear();
+                  }
+                });
+                void ringTw;
+                scene.cameras.main.shake(65, 0.004);
+              });
+            });
+          }
+
+          function showCrackHint(visitor, boostAlpha) {
+            scene.tweens.killTweensOf(crackGlow);
+            var baseHintAlpha = level === 1 ? 0.85 : (level === 2 ? 0.50 : 0.24);
+            var finalAlpha = Math.min(0.95, baseHintAlpha + (boostAlpha || 0));
+            if (visitor.isGhost) {
+              crackGlow.setTint(0x8b5cf6).setAlpha(finalAlpha);
+              addTrackedTween({
+                targets: crackGlow,
+                alpha: Math.max(0.08, finalAlpha * 0.45),
+                duration: 680,
+                yoyo: true,
+                repeat: -1
+              });
+              // Faint drifting dokkaebi flame mist from door threshold
+              if (wispTimer) { wispTimer.remove(false); wispTimer = null; }
+              var wispAlpha = level === 1 ? 0.70 : (level === 2 ? 0.40 : 0.18);
+              wispTimer = addTrackedEvent({
+                delay: level === 1 ? 460 : (level === 2 ? 680 : 980),
+                loop: true,
+                callback: function () {
+                  if (cleanedUp || (phase !== 'listening' && phase !== 'choosing')) return;
+                  if (!scene.textures.exists('dokkaebi_flame_clean')) return;
+                  var wx = 446 + Math.random() * 68;
+                  var wisp = createTextureObj(wx, 344, 'dokkaebi_flame_clean', null, 34, 42, 26);
+                  wisp.setTint(Math.random() < 0.55 ? 0x4ade80 : 0xc084fc).setAlpha(wispAlpha);
+                  scene.modeContainer.add(wisp);
+                  addTrackedTween({
+                    targets: wisp,
+                    y: 288 - Math.random() * 24,
+                    x: wx + (Math.random() - 0.5) * 34,
+                    alpha: 0,
+                    scaleX: wisp._baseScaleX * 1.25,
+                    scaleY: wisp._baseScaleY * 1.25,
+                    duration: 920,
+                    onComplete: function () {
+                      if (wisp && wisp.active) wisp.destroy();
+                    }
+                  });
+                }
+              });
+            } else {
+              crackGlow.setTint(0xfbbf24).setAlpha(finalAlpha);
+              addTrackedTween({
+                targets: crackGlow,
+                alpha: Math.min(1, finalAlpha * 0.65),
+                duration: 820,
+                yoyo: true,
+                repeat: -1
+              });
+            }
+          }
+
+          function playWindowSilhouettePass(visitor) {
+            if (level >= 3 || !visitor.isGhost) return;
+            if (windowSilObj) {
+              scene.tweens.killTweensOf(windowSilObj);
+              if (windowSilObj.active) windowSilObj.destroy();
+              windowSilObj = null;
+            }
+            var sil = visitor.key && scene.textures.exists(visitor.key)
+              ? createTextureObj(110, 255, visitor.key, null, 88, 88, 18)
+              : createTextureObj(110, 255, visitor.sheet, visitor.frame, 88, 88, 18);
+            sil.setTint(0x05030d).setAlpha(level === 1 ? 0.72 : 0.45);
+            scene.modeContainer.add(sil);
+            windowSilObj = sil;
+            addTrackedTween({
+              targets: sil,
+              x: 202,
+              y: 248,
+              alpha: 0,
+              duration: level === 1 ? 1650 : 1250,
+              ease: 'Sine.easeInOut',
+              onComplete: function () {
+                if (sil && sil.active) sil.destroy();
+                if (windowSilObj === sil) windowSilObj = null;
+              }
+            });
+          }
+
+          function showGoldenBellShieldFlash(x, y) {
+            if (!scene.textures.exists('spooky_night_sheet')) return;
+            var bell = createTextureObj(x, y, 'spooky_night_sheet', 13, 128, 128, 78);
+            bell.setScale(bell._baseScaleX * 0.35, bell._baseScaleY * 0.35);
+            scene.foregroundFxContainer.add(bell);
+            addTrackedTween({
+              targets: bell,
+              scaleX: bell._baseScaleX * 1.28,
+              scaleY: bell._baseScaleY * 1.28,
+              y: y - 34,
+              alpha: { from: 1, to: 0 },
+              duration: 540,
+              ease: 'Back.easeOut',
+              onComplete: function () {
+                if (bell && bell.active) bell.destroy();
+              }
+            });
+          }
+
+          function speakCurrentVisitor(visitor) {
+            if (Audio && Audio.speakVisitorVoice) {
+              Audio.speakVisitorVoice(visitor.line, visitor.isGhost, level);
+            }
+          }
+
+          function startKnockingPhase() {
+            if (cleanedUp || roundCleared) return;
+            clearActiveVisitorObjs();
+            stopKnockReminder();
+            hideAllActionButtons();
+            phase = 'knocking';
+            actionLocked = false;
+            kingFinaleActive = false;
+            doorFlood.setAlpha(0);
+
+            playDoorKnockFx();
+            knockBtn.setVisible(true).setScale(0.35, 0.35);
+            addTrackedTween({
+              targets: knockBtn,
+              scaleX: 1,
+              scaleY: 1,
+              duration: 280,
+              ease: 'Back.easeOut',
+              onComplete: function () {
+                if (phase !== 'knocking' || cleanedUp) return;
+                addTrackedTween({
+                  targets: knockBtn,
+                  scaleX: 1.08,
+                  scaleY: 0.94,
+                  duration: 460,
+                  yoyo: true,
+                  repeat: -1,
+                  ease: 'Sine.easeInOut'
+                });
+              }
+            });
+
+            showBilingualToast('KNOCK KNOCK!', '똑똑똑! 누구세요? 문을 톡 눌러보세요!');
+
+            // Gentle periodic re-knock reminder if toddler pauses
+            knockReminderTimer = addTrackedEvent({
+              delay: 5200,
+              loop: true,
+              callback: function () {
+                if (cleanedUp || phase !== 'knocking') return;
+                playDoorKnockFx();
+              }
+            });
+          }
+
+          function startListeningPhase() {
+            if (cleanedUp || roundCleared || phase !== 'knocking' || actionLocked) return;
+            actionLocked = true;
+            stopKnockReminder();
+            scene.tweens.killTweensOf(knockBtn);
+            knockBtn.setVisible(false);
+            phase = 'listening';
+
+            if (Audio && Audio.speakVisitorVoice) {
+              Audio.speakVisitorVoice('누구세요?', false, 1);
+            }
+            showBilingualToast('WHO IS IT?', '누구세요~? 귀를 쫑긋! 잘 들어봐요!');
+
+            var visitor = queue[currentIdx];
+            scheduleSafe(950, function () {
               if (cleanedUp || roundCleared) return;
-              blackoutRect.setAlpha(0);
-              if (Audio) { Audio.playJumpScareSting(); Audio.speakByKey(intr.monster.voice); }
-              scene.cameras.main.flash(220, 239, 68, 68);
-              scene.cameras.main.shake(460, 0.020);
-              showBilingualToast('BOO!!', '으아악!! 들어왔다!! 까꿍!!');
+              showCrackHint(visitor, 0);
+              playWindowSilhouettePass(visitor);
+              speakCurrentVisitor(visitor);
 
-              var scareSpr = intr.monster.key && scene.textures.exists(intr.monster.key)
-                ? scene.add.image(480, 270, intr.monster.key).setDisplaySize(340, 340).setDepth(70)
-                : scene.add.sprite(480, 270, intr.monster.sheet, intr.monster.frame).setDisplaySize(340, 340).setDepth(70);
-              var scX = scareSpr.scaleX; var scY = scareSpr.scaleY;
-              scareSpr.setScale(scX * 0.45, scY * 0.45);
-              scene.foregroundFxContainer.add(scareSpr);
-              scene.tweens.add({
-                targets: scareSpr, scaleX: scX * 1.15, scaleY: scY * 1.15, duration: 180, ease: 'Back.easeOut',
+              replayBtn.setVisible(true).setScale(0.4, 0.4);
+              addTrackedTween({
+                targets: replayBtn,
+                scaleX: 1,
+                scaleY: 1,
+                duration: 260,
+                ease: 'Back.easeOut'
+              });
+
+              showBilingualToast('LISTEN!', '문 너머 목소리는 엄마일까? 귀신일까?');
+
+              scheduleSafe(1050, function () {
+                if (cleanedUp || roundCleared) return;
+                startChoosingPhase();
+              });
+            });
+          }
+
+          function startChoosingPhase(boostHint) {
+            if (cleanedUp || roundCleared) return;
+            phase = 'choosing';
+            actionLocked = false;
+
+            if (boostHint) {
+              showCrackHint(queue[currentIdx], 0.35);
+            }
+
+            replayBtn.setVisible(true).setScale(1, 1);
+            openBtn.setVisible(true).setScale(0.3, 0.3);
+            lockBtn.setVisible(true).setScale(0.3, 0.3);
+
+            addTrackedTween({
+              targets: openBtn,
+              scaleX: 1,
+              scaleY: 1,
+              duration: 300,
+              ease: 'Back.easeOut'
+            });
+            addTrackedTween({
+              targets: lockBtn,
+              scaleX: 1,
+              scaleY: 1,
+              duration: 300,
+              delay: 80,
+              ease: 'Back.easeOut'
+            });
+          }
+
+          function spawnGoodRevealSprites(visitor) {
+            if (visitor.revealType === 'candy_lupa') {
+              var chest = createTextureObj(432, 326, 'spooky_night_sheet', 15, 134, 134, 44);
+              var lupa = createTextureObj(534, 322, 'lupa_clean', null, 128, 128, 45);
+              scene.modeContainer.add([chest, lupa]);
+              activeVisitorObjs.push(chest, lupa);
+              return [chest, lupa];
+            }
+            if (visitor.revealType === 'lupa_mossi') {
+              var l2 = createTextureObj(428, 322, 'lupa_clean', null, 132, 132, 44);
+              var m2 = createTextureObj(534, 324, 'mossi_clean', null, 126, 126, 45);
+              scene.modeContainer.add([l2, m2]);
+              activeVisitorObjs.push(l2, m2);
+              return [l2, m2];
+            }
+            var singleKey = visitor.revealType === 'mossi_clean' ? 'mossi_clean' : 'lupa_clean';
+            var friend = createTextureObj(480, 318, singleKey, null, 156, 156, 45);
+            scene.modeContainer.add(friend);
+            activeVisitorObjs.push(friend);
+            return [friend];
+          }
+
+          function finishVisitorSuccess() {
+            clearedCount += 1;
+            lightUpSlot(currentIdx);
+            currentIdx += 1;
+
+            if (currentIdx >= totalVisitors) {
+              triggerDawnVictory();
+            } else {
+              startKnockingPhase();
+            }
+          }
+
+          function handleGoodOpenCorrect(visitor) {
+            if (Audio) Audio.playFanfare();
+            if (Audio && Audio.speakVisitorVoice) {
+              Audio.speakVisitorVoice(visitor.winLine, false, level);
+            }
+            doorFlood.setTint(0xfde68a).setAlpha(0.88);
+            addTrackedTween({
+              targets: doorFlood,
+              alpha: 0.55,
+              duration: 500,
+              yoyo: true,
+              repeat: 2
+            });
+
+            var revealObjs = spawnGoodRevealSprites(visitor);
+            revealObjs.forEach(function (spr, idx) {
+              spr.setScale(spr._baseScaleX * 0.28, spr._baseScaleY * 0.28);
+              addTrackedTween({
+                targets: spr,
+                scaleX: spr._baseScaleX * 1.12,
+                scaleY: spr._baseScaleY * 1.12,
+                y: spr.y - 24,
+                duration: 320,
+                delay: idx * 70,
+                ease: 'Back.easeOut',
                 onComplete: function () {
-                  scheduleSafe(450, function () {
-                    scene.tweens.add({
-                      targets: scareSpr, scaleX: scX * 0.2, scaleY: scY * 0.2, alpha: 0, duration: 240,
-                      onComplete: function () { scareSpr.destroy(); inJumpScare = false; }
-                    });
+                  if (!spr || !spr.active) return;
+                  addTrackedTween({
+                    targets: spr,
+                    scaleX: spr._baseScaleX,
+                    scaleY: spr._baseScaleY,
+                    y: spr.y + 18,
+                    duration: 240,
+                    ease: 'Bounce.easeOut'
                   });
                 }
               });
             });
+
+            scene.spawnStarburst(480, 290, 20);
+            scene.spawnConfettiShower();
+            showBilingualToast('WELCOME!', '우와! ' + visitor.name + ' 왔다! 잘 맞췄어!');
+            if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
+
+            scheduleSafe(2300, function () {
+              if (cleanedUp || roundCleared) return;
+              finishVisitorSuccess();
+            });
           }
 
-          function spawnDoorThreat() {
-            if (cleanedUp || roundCleared || bossActive || inJumpScare || !appState || appState.mode !== 'spooky_door_watch') return;
-            var maxOpen = level >= 2 ? 4 : 3;
-            var maxActive = level >= 3 ? 2 : 1;
-            var activeCount = slots.filter(function (s) { return s.occupied; }).length;
-            if (activeCount >= maxActive) return;
-
-            var free = slots.slice(0, maxOpen).filter(function (s) { return !s.occupied; });
-            if (free.length === 0) return;
-
-            var slotObj = free[Phaser.Math.Between(0, free.length - 1)];
-            var monster = slotObj.def.id === 'rafter' ? MONSTERS[1] : MONSTERS[Phaser.Math.Between(0, MONSTERS.length - 1)];
-            slotObj.occupied = true;
-
-            if (monster.key && scene.textures.exists(monster.key)) {
-              slotObj.monsterSpr.setTexture(monster.key).setDisplaySize(slotObj.def.size, slotObj.def.size);
-            } else {
-              slotObj.monsterSpr.setTexture(monster.sheet, monster.frame).setDisplaySize(slotObj.def.size, slotObj.def.size);
-            }
-            slotObj.monsterBaseScaleX = slotObj.monsterSpr.scaleX;
-            slotObj.monsterBaseScaleY = slotObj.monsterSpr.scaleY;
-            slotObj.monsterSpr.setAlpha(0.85).setScale(slotObj.monsterBaseScaleX * 0.35, slotObj.monsterBaseScaleY * 0.35);
-            slotObj.eyeFlame.setAlpha(0.95).setTint(0xc084fc);
+          function startKingLockFinale(visitor) {
+            kingFinaleActive = true;
+            kingTapsLeft = 3;
+            hideAllActionButtons();
             if (Audio) {
-              if (slotObj.def.id === 'rafter') Audio.playBatSwoop();
-              else Audio.playCreakDoor();
+              Audio.playHeavyStomp();
+              Audio.playThunderBoo();
             }
+            scene.cameras.main.shake(240, 0.014);
 
-            slotObj.intrusion = {
-              monster: monster,
-              progress: 0.14,
-              speed: Math.min(0.32, 0.16 + level * 0.032),
-              resolved: false
-            };
-          }
-
-          var kingSpr = null; var kingBsX = 1; var kingBsY = 1; var bossProgress = 0.25;
-          function startKingBoss() {
-            bossActive = true; bossHp = level >= 4 ? 6 : 5; bossProgress = 0.28;
-            if (spawnTimer) spawnTimer.remove(false);
-            clearAllIntrusions();
-            flashFull = true; redrawAtticMask();
-            kingSpr = scene.add.image(480, 268, 'dokkaebi_king_clean').setDisplaySize(230, 230).setDepth(62);
-            kingBsX = kingSpr.scaleX; kingBsY = kingSpr.scaleY;
-            kingSpr.setScale(kingBsX * 0.55, kingBsY * 0.55);
+            var kingSpr = createTextureObj(480, 272, visitor.key, null, 238, 238, 60);
+            kingSpr.setScale(kingSpr._baseScaleX * 0.45, kingSpr._baseScaleY * 0.45);
             scene.foregroundFxContainer.add(kingSpr);
-            if (Audio) { Audio.playHeavyStomp(); Audio.playThunderBoo(); Audio.speakByKey('spooky_king'); }
-            scene.cameras.main.shake(260, 0.015);
-            showBilingualToast('BOSS!!', '대왕 도깨비가 문을 쾅쾅! 빠르게 ' + bossHp + '번 밀어내!');
+            activeVisitorObjs.push(kingSpr);
+
+            addTrackedTween({
+              targets: kingSpr,
+              scaleX: kingSpr._baseScaleX * 1.04,
+              scaleY: kingSpr._baseScaleY * 1.04,
+              duration: 280,
+              ease: 'Back.easeOut'
+            });
+
+            kingLockTxt.setText('🔒 쾅! (3)');
+            kingLockBtn.setVisible(true).setScale(0.4, 0.4);
+            addTrackedTween({
+              targets: kingLockBtn,
+              scaleX: 1.06,
+              scaleY: 1.06,
+              duration: 240,
+              ease: 'Back.easeOut',
+              onComplete: function () {
+                if (!kingFinaleActive || cleanedUp) return;
+                addTrackedTween({
+                  targets: kingLockBtn,
+                  scaleX: 1.12,
+                  scaleY: 0.94,
+                  duration: 260,
+                  yoyo: true,
+                  repeat: -1
+                });
+              }
+            });
+
+            if (Audio && Audio.speakVisitorVoice) {
+              Audio.speakVisitorVoice('대왕 도깨비가 힘껏 민다! 세 번 쾅쾅 잠가줘!', true, level);
+            }
+            showBilingualToast('LOCK 3x!', '대왕 도깨비! 문을 3번 쾅쾅 잠가줘!');
+
+            kingLockHit.removeAllListeners('pointerdown');
+            var onKingSlam = function (p, lx, ly, ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              if (cleanedUp || roundCleared || !kingFinaleActive || kingTapsLeft <= 0) return;
+              kingTapsLeft -= 1;
+              if (Audio) {
+                Audio.playDoorSlam();
+                Audio.playHeavyStomp();
+              }
+              showGoldenBellShieldFlash(480, 270);
+              scene.spawnStarburst(480, 270, 18);
+              scene.cameras.main.shake(170, 0.014);
+              scene.cameras.main.flash(90, 254, 240, 138);
+
+              if (kingSpr && kingSpr.active) {
+                scene.tweens.killTweensOf(kingSpr);
+                kingSpr.setTint(0xfef08a);
+                scheduleSafe(90, function () {
+                  if (kingSpr && kingSpr.active) kingSpr.clearTint();
+                });
+                kingSpr.setScale(kingSpr._baseScaleX * 0.72, kingSpr._baseScaleY * 0.72);
+                addTrackedTween({
+                  targets: kingSpr,
+                  scaleX: kingSpr._baseScaleX * (0.85 + kingTapsLeft * 0.08),
+                  scaleY: kingSpr._baseScaleY * (0.85 + kingTapsLeft * 0.08),
+                  duration: 180,
+                  ease: 'Back.easeOut'
+                });
+              }
+
+              if (kingTapsLeft > 0) {
+                kingLockTxt.setText('🔒 쾅! (' + kingTapsLeft + ')');
+              } else {
+                kingFinaleActive = false;
+                scene.tweens.killTweensOf(kingLockBtn);
+                kingLockBtn.setVisible(false);
+                if (kingSpr && kingSpr.active) {
+                  addTrackedTween({
+                    targets: kingSpr,
+                    x: 155,
+                    y: -120,
+                    angle: 540,
+                    alpha: 0,
+                    scaleX: kingSpr._baseScaleX * 0.25,
+                    scaleY: kingSpr._baseScaleY * 0.25,
+                    duration: 560,
+                    ease: 'Cubic.easeIn',
+                    onComplete: function () {
+                      if (kingSpr && kingSpr.active) kingSpr.destroy();
+                    }
+                  });
+                }
+                if (Audio && Audio.speakVisitorVoice) {
+                  Audio.speakVisitorVoice('으악!! 들켰다!! 대왕 도깨비도 도망간다!!', true, level);
+                }
+                showBilingualToast('DEFEATED!!', '으악! 들켰다! 대왕 도깨비 퇴치 성공!');
+                if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
+                scheduleSafe(3500, function () {
+                  if (cleanedUp || roundCleared) return;
+                  finishVisitorSuccess();
+                });
+              }
+            };
+            kingLockHit.on('pointerdown', onKingSlam);
+            kingSpr._kingSlamRef = onKingSlam;
           }
 
-          var bossRecoilUntil = 0;
-          function handleBossSlam() {
-            if (!bossActive || bossHp <= 0 || roundCleared) return;
-            bossHp -= 1;
-            bossProgress = Math.max(0.18, bossProgress - 0.16);
-            bossRecoilUntil = scene.time.now + 240;
-            if (Audio) { Audio.playDoorSlam(); Audio.playHeavyStomp(); }
-            showGoldenBellFlash(480, 270);
-            scene.cameras.main.shake(170, 0.013);
-            scene.spawnStarburst(480, 268, 18);
-            if (kingSpr && kingSpr.active) {
-              scene.tweens.killTweensOf(kingSpr);
-              kingSpr.setScale(kingBsX * 1.1, kingBsY * 1.1);
-              scene.tweens.add({ targets: kingSpr, scaleX: kingBsX * 0.68, scaleY: kingBsY * 0.68, duration: 110, yoyo: true });
+          function handleGhostLockCorrect(visitor) {
+            if (visitor.isKing) {
+              startKingLockFinale(visitor);
+              return;
             }
-            if (bossHp <= 0) {
-              bossActive = false;
-              if (kingSpr && kingSpr.active) {
-                scene.tweens.add({ targets: kingSpr, y: -120, angle: 540, alpha: 0, duration: 480, onComplete: function () { kingSpr.destroy(); } });
+            if (Audio) {
+              Audio.playDoorSlam();
+              Audio.playHeavyStomp();
+            }
+            scene.cameras.main.shake(200, 0.015);
+            scene.cameras.main.flash(110, 254, 240, 138);
+            showGoldenBellShieldFlash(480, 270);
+            scene.spawnStarburst(480, 270, 24);
+
+            var gSpr = visitor.key && scene.textures.exists(visitor.key)
+              ? createTextureObj(480, 274, visitor.key, null, 186, 186, 56)
+              : createTextureObj(480, 274, visitor.sheet, visitor.frame, 186, 186, 56);
+            scene.foregroundFxContainer.add(gSpr);
+            activeVisitorObjs.push(gSpr);
+            gSpr.setScale(gSpr._baseScaleX * 0.45, gSpr._baseScaleY * 0.45);
+            addTrackedTween({
+              targets: gSpr,
+              scaleX: gSpr._baseScaleX * 1.05,
+              scaleY: gSpr._baseScaleY * 1.05,
+              duration: 160,
+              ease: 'Back.easeOut',
+              onComplete: function () {
+                if (!gSpr || !gSpr.active) return;
+                addTrackedTween({
+                  targets: gSpr,
+                  x: 155,
+                  y: 230,
+                  angle: 540,
+                  scaleX: gSpr._baseScaleX * 0.14,
+                  scaleY: gSpr._baseScaleY * 0.14,
+                  alpha: 0,
+                  duration: 680,
+                  ease: 'Cubic.easeIn',
+                  onComplete: function () {
+                    if (gSpr && gSpr.active) gSpr.destroy();
+                  }
+                });
               }
-              triggerDawnVictory();
+            });
+
+            if (Audio && Audio.speakVisitorVoice) {
+              Audio.speakVisitorVoice('으악!! 들켰다!! 엄마 목소리 아닌 거 어떻게 알았지?! 도망가자!', true, level);
+            }
+            showBilingualToast('GOTCHA!!', '으악! 들켰다! ' + visitor.name + ' 도망가요!');
+            if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
+
+            scheduleSafe(3600, function () {
+              if (cleanedUp || roundCleared) return;
+              finishVisitorSuccess();
+            });
+          }
+
+          function handleGhostOpenSurprise(visitor) {
+            if (Audio) Audio.playCreakDoor();
+            showBilingualToast('CREEEAK...', '끼이이익... 어?! 엄마가 아니라...');
+
+            // 0.32s tension -> 0.14s pitch-black blackout -> 320px ghost lunge! (100% No-Fail!)
+            scheduleSafe(320, function () {
+              if (cleanedUp || roundCleared) return;
+              if (scene.foregroundFxContainer && scene.foregroundFxContainer.bringToTop) {
+                scene.foregroundFxContainer.bringToTop(blackoutRect);
+              }
+              blackoutRect.setAlpha(0.96);
+
+              scheduleSafe(140, function () {
+                if (cleanedUp || roundCleared) return;
+                blackoutRect.setAlpha(0);
+                if (Audio) Audio.playJumpScareSting();
+                scene.cameras.main.flash(220, 239, 68, 68);
+                scene.cameras.main.shake(460, 0.022);
+                showBilingualToast('BOO!!', '으아악!! 속았지?! 귀신이지롱!! 까꿍!!');
+
+                var scareSpr = visitor.key && scene.textures.exists(visitor.key)
+                  ? createTextureObj(480, 270, visitor.key, null, 320, 320, 79)
+                  : createTextureObj(480, 270, visitor.sheet, visitor.frame, 320, 320, 79);
+                scene.foregroundFxContainer.add(scareSpr);
+                activeVisitorObjs.push(scareSpr);
+
+                scareSpr.setScale(scareSpr._baseScaleX * 0.42, scareSpr._baseScaleY * 0.42);
+                addTrackedTween({
+                  targets: scareSpr,
+                  scaleX: scareSpr._baseScaleX * 1.14,
+                  scaleY: scareSpr._baseScaleY * 1.14,
+                  duration: 190,
+                  ease: 'Back.easeOut',
+                  onComplete: function () {
+                    if (cleanedUp || roundCleared) return;
+                    if (Audio && Audio.speakVisitorVoice) {
+                      // Single uninterrupted comic Korean utterance (zero 600ms speech cut-off!)
+                      Audio.speakVisitorVoice('으아악! 속았지? 귀신이지롱! 까꿍! 히히히, 다음엔 목소리 잘 듣고 안 열어줘야 해!', true, level);
+                    }
+                    scheduleSafe(1200, function () {
+                      if (cleanedUp || roundCleared) return;
+                      if (scareSpr && scareSpr.active) {
+                        addTrackedTween({
+                          targets: scareSpr,
+                          scaleX: scareSpr._baseScaleX * 0.16,
+                          scaleY: scareSpr._baseScaleY * 0.16,
+                          alpha: 0,
+                          angle: -20,
+                          duration: 420,
+                          ease: 'Cubic.easeIn',
+                          onComplete: function () {
+                            if (scareSpr && scareSpr.active) scareSpr.destroy();
+                          }
+                        });
+                      }
+                      scheduleSafe(2600, function () {
+                        if (cleanedUp || roundCleared) return;
+                        // Re-knock cleanly on same visitor slot (100% No-Fail!)
+                        startKnockingPhase();
+                      });
+                    });
+                  }
+                });
+              });
+            });
+          }
+
+          function handleGoodLockComicHint(visitor) {
+            if (Audio) Audio.playGiggle();
+            scene.cameras.main.shake(120, 0.005);
+            if (Audio && Audio.speakVisitorVoice) {
+              Audio.speakVisitorVoice(visitor.wrongLockLine, false, level);
+            }
+            showBilingualToast('IT\'S ' + (visitor.name === '엄마' ? 'MOM!' : visitor.name + '!'), '어이쿠~ 나 진짜 ' + visitor.name + '야! 다시 열어줄래?');
+
+            scheduleSafe(1850, function () {
+              if (cleanedUp || roundCleared) return;
+              // Return straight back to choosing with brighter warm crack hint!
+              startChoosingPhase(true);
+            });
+          }
+
+          function handleChoice(choice) {
+            if (cleanedUp || roundCleared || phase !== 'choosing' || actionLocked) return;
+            actionLocked = true;
+            phase = 'reveal';
+            hideAllActionButtons();
+            if (wispTimer) { wispTimer.remove(false); wispTimer = null; }
+
+            var visitor = queue[currentIdx];
+            if (!visitor.isGhost && choice === 'open') {
+              handleGoodOpenCorrect(visitor);
+            } else if (visitor.isGhost && choice === 'lock') {
+              handleGhostLockCorrect(visitor);
+            } else if (visitor.isGhost && choice === 'open') {
+              handleGhostOpenSurprise(visitor);
+            } else {
+              handleGoodLockComicHint(visitor);
             }
           }
 
           function triggerDawnVictory() {
             if (roundCleared) return;
             roundCleared = true;
-            if (spawnTimer) spawnTimer.remove(false);
-            clearAllIntrusions();
-            flashFull = true; redrawAtticMask();
-            updateDawnGauge(1);
-            dawnTint.setAlpha(0.42);
-            if (Audio) { Audio.playFanfare(); Audio.speakByKey('door_watch_dawn'); }
-            showBilingualToast('MORNING SUN!!', '우와! 찬란한 아침 햇살! 다락방 방어 성공!');
+            clearActiveVisitorObjs();
+            stopKnockReminder();
+            hideAllActionButtons();
+            dawnTint.setAlpha(0.38);
+            doorFlood.setTint(0xfef08a).setAlpha(0.85);
+            if (Audio) Audio.playFanfare();
+            if (Audio && Audio.speakVisitorVoice) {
+              Audio.speakVisitorVoice('우와! 우리 아기 귀가 반짝반짝! 엄마랑 친구들 모두 지켰어! 최고야!', false, level);
+            }
+            showBilingualToast('GREAT JOB!!', '우와! Lv.' + level + ' 성공! 귀가 반짝반짝!');
             scene.spawnConfettiShower();
+            scene.spawnStarburst(480, 260, 26);
             level += 1;
-            scheduleSafe(2200, function () {
-              if (appState && appState.mode === 'spooky_door_watch') startDoorWatchRound();
-            });
-          }
-
-          // Real-time frame-by-frame tug-of-war progression!
-          scene.activeSpookyTick = function (time, delta) {
-            if (cleanedUp || roundCleared || inJumpScare) return;
-            var dt = Math.min(0.05, (delta || 16) / 1000);
-            var maxProg = 0;
-
-            if (bossActive && kingSpr && kingSpr.active) {
-              bossProgress = Math.min(0.92, bossProgress + dt * 0.08);
-              if (time >= bossRecoilUntil) {
-                var ks = 0.65 + bossProgress * 0.85;
-                kingSpr.setScale(kingBsX * ks, kingBsY * ks);
-              }
-              maxProg = bossProgress;
-            } else {
-              for (var i = 0; i < slots.length; i++) {
-                var s = slots[i];
-                if (!s.occupied || !s.intrusion || s.intrusion.resolved) continue;
-                var intr = s.intrusion;
-                intr.progress += intr.speed * dt;
-                if (intr.progress > maxProg) maxProg = intr.progress;
-
-                var sc = 0.35 + Math.min(1, intr.progress) * 1.2;
-                s.monsterSpr.setScale(s.monsterBaseScaleX * sc, s.monsterBaseScaleY * sc);
-                s.monsterSpr.setAlpha(0.65 + intr.progress * 0.35);
-
-                // Expanding warning ring & color ramp (purple -> blazing red)
-                s.warnRing.clear();
-                var ringColor = intr.progress > 0.6 ? 0xef4444 : 0xa855f7;
-                s.warnRing.lineStyle(5 + intr.progress * 6, ringColor, 0.45 + intr.progress * 0.5);
-                s.warnRing.strokeCircle(s.def.x, s.def.y, 44 + intr.progress * 58);
-                s.eyeFlame.setTint(intr.progress > 0.6 ? 0xef4444 : 0xc084fc);
-
-                if (intr.progress >= 1.0) {
-                  triggerBlackoutJumpScare(s);
-                  return;
-                }
-              }
-            }
-
-            if (maxProg > 0.6) {
-              dangerBorder.setAlpha(0.35 + 0.55 * Math.abs(Math.sin(time * 0.014)));
-              var hbGap = Math.max(240, 620 - (maxProg - 0.6) * 900);
-              if (time - lastHbAt > hbGap) {
-                lastHbAt = time;
-                if (Audio) Audio.playHeartbeat(0.95);
-              }
-            } else {
-              dangerBorder.setAlpha(0);
-            }
-          };
-
-          var onMove = function (pointer) {
-            if (cleanedUp || !appState || appState.mode !== 'spooky_door_watch') return;
-            lightX = Phaser.Math.Clamp(pointer.x, 40, 920);
-            lightY = Phaser.Math.Clamp(pointer.y, 48, 500);
-            redrawAtticMask();
-          };
-          activeAtticMove = onMove;
-          scene.input.on('pointermove', onMove);
-          scene.input.on('pointerdown', onMove);
-
-          if (level >= 3) {
-            addTrackedEvent({
-              delay: 320, loop: true,
-              callback: function () {
-                if (cleanedUp || roundCleared || !appState || appState.mode !== 'spooky_door_watch') return;
-                lanternDim = Math.random() < 0.28 ? 0.04 : 0.24;
-                redrawAtticMask();
+            scheduleSafe(2900, function () {
+              if (cleanedUp) return;
+              if (appState && appState.mode === 'spooky_door_watch') {
+                startDoorWatchRound();
               }
             });
           }
 
-          spawnTimer = addTrackedEvent({
-            delay: Math.max(1150, 1950 - level * 180),
-            loop: true,
-            callback: spawnDoorThreat
+          // Wire interactions cleanly (giant hitboxes + stopPropagation!)
+          knockHit.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            startListeningPhase();
           });
-          scheduleSafe(420, spawnDoorThreat);
+
+          doorHit.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            if (phase === 'knocking') {
+              startListeningPhase();
+            } else if (kingFinaleActive && kingTapsLeft > 0) {
+              kingLockHit.emit('pointerdown', p, lx, ly, ev);
+            }
+          });
+
+          replayHit.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            if (cleanedUp || roundCleared || (phase !== 'listening' && phase !== 'choosing')) return;
+            var nowMs = Date.now();
+            if (nowMs - lastReplayAt < 600) return;
+            lastReplayAt = nowMs;
+            scene.tweens.killTweensOf(replayBtn);
+            replayBtn.setScale(0.88, 0.88);
+            addTrackedTween({
+              targets: replayBtn,
+              scaleX: 1,
+              scaleY: 1,
+              duration: 180,
+              ease: 'Back.easeOut'
+            });
+            speakCurrentVisitor(queue[currentIdx]);
+          });
+
+          openHit.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            handleChoice('open');
+          });
+
+          lockHit.on('pointerdown', function (p, lx, ly, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            handleChoice('lock');
+          });
 
           scene.spookyCleanup = function () {
             cleanedUp = true;
-            clearAllIntrusions();
-            trackedTimers.forEach(function (t) { if (t && t.remove) t.remove(false); });
-            trackedTimers = [];
-            if (spawnTimer) spawnTimer.remove(false);
-            scene.input.off('pointermove', onMove);
-            scene.input.off('pointerdown', onMove);
+            stopKnockReminder();
+            clearActiveVisitorObjs();
+            clearTimersAndTweens();
+            cancelSpeechSafe();
             scene.activeSpookyTick = null;
+            if (scene.lupaContainer) scene.lupaContainer.setVisible(true);
+            if (scene.mossiContainer) scene.mossiContainer.setVisible(true);
+            [doorHit, knockHit, replayHit, openHit, lockHit, kingLockHit].forEach(function (h) {
+              if (h && h.removeAllListeners) h.removeAllListeners('pointerdown');
+            });
           };
 
-          flashFull = false;
-          redrawAtticMask();
-          if (Audio) {
-            Audio.playSpookyCreep();
-            Audio.speakBilingual('Push back!', '괴물이 밀고 들어와! 여러 번 쾅쾅 막아줘!');
-          }
+          startKnockingPhase();
         }
 
         startDoorWatchRound();
@@ -7066,7 +8717,7 @@
       // =========================================================================
       // MODE 22: SKELETON RATTLE CRYPT (`spooky_skeleton_crypt`) — HOTD 1st-Person Rail Shooter!
       // Room 1 (Stone Pillars) -> Room 2 (Misty Corridor & Bats/Mummies) -> Room 3 (Skeleton King Boss!)
-      // Crosshair + 6-Shot Star Magazine + Snappy Reload + Pulsing Target Rings + Weak-Point Cancel!
+      // Crosshair + Unlimited Rapid-Fire + Pulsing Target Rings + Weak-Point Cancel!
       // =========================================================================
       buildSpookySkeletonCryptMode: function () {
         var scene = this;
@@ -7178,11 +8829,6 @@
           clearPtrHandlers();
           captureBgBaseScale();
 
-          var MAX_AMMO = 6;
-          var ammo = MAX_AMMO;
-          var isReloading = false;
-          var autoReloadTimer = null;
-
           var currentRoom = 1;
           var roomKills = 0;
           var roomTarget = 4;
@@ -7195,7 +8841,6 @@
           var activeEnemies = [];
           var lastEnemyDepth = 30;
           var lastAttackAt = 0;
-          var lastReloadHintAt = 0;
 
           // Atmospheric room overlay inside modeContainer (under enemies!)
           var roomOverlay = scene.add.rectangle(480, 270, 960, 540, 0x1e1033, 0.14);
@@ -7250,108 +8895,6 @@
             bossFill.setDisplaySize(Math.max(0, 452 * ratio), 16);
             bossFill.setFillStyle(ratio > 0.5 ? 0xef4444 : (ratio > 0.25 ? 0xf97316 : 0xfacc15), 1);
           }
-
-          // Bottom-Center 6-Shot Star Magazine HUD (clear of Lupa at x=88!)
-          var magWrap = scene.add.container(396, 492).setDepth(75);
-          var magBg = drawRoundedCard(scene, 0, 0, 342, 62, 24, 0x0f172a, 0.92, 0xfbbf24, 3);
-          magWrap.add(magBg);
-          var ammoSlots = [];
-          for (var ai = 0; ai < MAX_AMMO; ai++) {
-            var ax = -132 + ai * 52.8;
-            var slotIcon = scene.add.image(ax, -2, 'dokkaebi_flame_clean').setDisplaySize(44, 44);
-            var sBsX = slotIcon.scaleX;
-            var sBsY = slotIcon.scaleY;
-            magWrap.add(slotIcon);
-            ammoSlots.push({ spr: slotIcon, bsX: sBsX, bsY: sBsY });
-          }
-          var magEmptyBanner = scene.add.text(0, 20, '장전! 찰칵!', {
-            fontFamily: FONT_STACK, fontSize: '13px', fontStyle: '900', color: '#FEF08A'
-          }).setOrigin(0.5).setVisible(false);
-          magWrap.add(magEmptyBanner);
-          scene.foregroundFxContainer.add(magWrap);
-
-          // Giant Arcade RELOAD Button (clear of Mossi at x=872!)
-          var reloadWrap = scene.add.container(684, 492).setDepth(76);
-          var reloadCard = drawRoundedCard(scene, 0, 0, 178, 64, 24, 0x0284c7, 0.96, 0xfef08a, 4);
-          var reloadMainTxt = scene.add.text(0, -6, '🔄 장전!', {
-            fontFamily: FONT_STACK, fontSize: '24px', fontStyle: '900', color: '#FFFFFF'
-          }).setOrigin(0.5);
-          var reloadSubTxt = scene.add.text(0, 18, 'RELOAD', {
-            fontFamily: FONT_STACK, fontSize: '11px', fontStyle: '900', color: '#E0F2FE'
-          }).setOrigin(0.5);
-          var reloadHit = scene.add.rectangle(0, 0, 186, 72, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-          reloadWrap.add([reloadCard, reloadMainTxt, reloadSubTxt, reloadHit]);
-          scene.foregroundFxContainer.add(reloadWrap);
-
-          function syncAmmoVisual(popIndex) {
-            for (var i = 0; i < MAX_AMMO; i++) {
-              var slot = ammoSlots[i];
-              scene.tweens.killTweensOf(slot.spr);
-              if (i < ammo) {
-                slot.spr.setAlpha(1).clearTint().setScale(slot.bsX, slot.bsY);
-              } else {
-                slot.spr.setAlpha(0.20).setTint(0x475569).setScale(slot.bsX * 0.78, slot.bsY * 0.78);
-              }
-            }
-            if (typeof popIndex === 'number' && ammoSlots[popIndex]) {
-              var pSlot = ammoSlots[popIndex];
-              pSlot.spr.setScale(pSlot.bsX * 1.38, pSlot.bsY * 1.38);
-              scene.tweens.add({
-                targets: pSlot.spr,
-                scaleX: pSlot.bsX * 0.78, scaleY: pSlot.bsY * 0.78,
-                duration: 130, ease: 'Cubic.easeOut'
-              });
-            }
-            var empty = ammo <= 0;
-            magEmptyBanner.setVisible(empty);
-            scene.tweens.killTweensOf(reloadWrap);
-            if (empty) {
-              reloadWrap.setScale(1);
-              scene.tweens.add({
-                targets: reloadWrap,
-                scale: 1.12, duration: 150, yoyo: true, repeat: -1
-              });
-            } else {
-              reloadWrap.setScale(1);
-            }
-          }
-
-          function triggerReload(fromAuto) {
-            if (cleanedUp || stageCleared) return;
-            if (autoReloadTimer) {
-              autoReloadTimer.remove(false);
-              autoReloadTimer = null;
-            }
-            if (isReloading) return;
-            isReloading = true;
-            ammo = MAX_AMMO;
-            if (Audio) Audio.playArcadeReload();
-            showFloatingText(684, 434, fromAuto ? '자동 장전! 찰칵!' : '장전 완료! 찰칵!', '#67E8F9', '22px');
-            syncAmmoVisual();
-            for (var i = 0; i < MAX_AMMO; i++) {
-              (function (idx) {
-                var slot = ammoSlots[idx];
-                slot.spr.setScale(slot.bsX * 0.4, slot.bsY * 0.4);
-                scheduleSafe(idx * 32, function () {
-                  if (!slot.spr || !slot.spr.active) return;
-                  scene.tweens.add({
-                    targets: slot.spr,
-                    scaleX: slot.bsX * 1.18, scaleY: slot.bsY * 1.18,
-                    duration: 95, yoyo: true,
-                    onComplete: function () {
-                      if (slot.spr && slot.spr.active) slot.spr.setScale(slot.bsX, slot.bsY);
-                    }
-                  });
-                });
-              })(i);
-            }
-            scheduleSafe(180, function () { isReloading = false; });
-          }
-
-          reloadHit.on('pointerdown', function (p, lx, ly, ev) {
-            if (ev && ev.stopPropagation) ev.stopPropagation();
-            triggerReload(false);
-          });
 
           // Live 1st-Person Crosshair Reticle (golden-cyan circular HUD crosshair!)
           var crosshairWrap = scene.add.container(480, 260).setDepth(86);
@@ -7758,8 +9301,6 @@
             // Keep crosshair & claw flash above boss!
             scene.foregroundFxContainer.bringToTop(clawFlashGfx);
             scene.foregroundFxContainer.bringToTop(bossHpWrap);
-            scene.foregroundFxContainer.bringToTop(magWrap);
-            scene.foregroundFxContainer.bringToTop(reloadWrap);
             scene.foregroundFxContainer.bringToTop(crosshairWrap);
 
             if (Audio) {
@@ -8019,23 +9560,7 @@
             var py = pointer.y;
             crosshairWrap.setPosition(px, py);
 
-            // Ignore shots directly on the Reload button or magazine tray
-            if (px >= 594 && px <= 776 && py >= 456 && py <= 528) return;
-            if (px >= 224 && px <= 568 && py >= 460 && py <= 524) return;
-
-            // If empty, auto-snappy reload immediately on tap so toddler never stalls!
-            if (ammo <= 0) {
-              var nowR = scene.time.now;
-              if (nowR - lastReloadHintAt > 250) {
-                lastReloadHintAt = nowR;
-                triggerReload(false);
-              }
-              return;
-            }
-
-            // Consume 1 star shot + snappy recoil + muzzle spark!
-            ammo -= 1;
-            syncAmmoVisual(ammo);
+            // Unlimited rapid-fire: shoot immediately wherever toddler taps!
             if (Audio) Audio.playArcadeShot();
             scene.cameras.main.shake(72, 0.0045);
             scene.tweens.killTweensOf(crosshairWrap);
@@ -8049,13 +9574,11 @@
               if (wp && Phaser.Math.Distance.Between(px, py, wp.x, wp.y) <= wp.radius) {
                 flashHitMarker(0xfef08a, 24);
                 bossObj.applyHit(true, px, py);
-                checkEmptyAutoReload();
                 return;
               }
               if (Phaser.Math.Distance.Between(px, py, bossObj.wrap.x, bossObj.wrap.y) <= 148 * Math.max(0.85, bossObj.wrap.scaleX)) {
                 flashHitMarker(0xef4444, 18);
                 bossObj.applyHit(false, px, py);
-                checkEmptyAutoReload();
                 return;
               }
             }
@@ -8072,17 +9595,6 @@
                 break;
               }
             }
-            checkEmptyAutoReload();
-          }
-
-          function checkEmptyAutoReload() {
-            if (ammo <= 0 && !autoReloadTimer && !stageCleared) {
-              showFloatingText(480, 415, '장전! 찰칵!', '#FEF08A', '28px');
-              autoReloadTimer = scheduleSafe(650, function () {
-                autoReloadTimer = null;
-                if (ammo <= 0 && !stageCleared && !cleanedUp) triggerReload(true);
-              });
-            }
           }
 
           var onPtrDown = function (p) { handleShoot(p); };
@@ -8094,7 +9606,6 @@
           scene.input.on('pointerdown', onPtrDown);
           scene.input.on('pointermove', onPtrMove);
 
-          syncAmmoVisual();
           if (Audio) Audio.speakBilingual('Fire!', '해골 지하실 탐험! 빨간 원을 탕탕 쏴봐!');
           advanceToRoom(1);
 
@@ -8104,7 +9615,6 @@
             clearTrackedTimers();
             if (spawnTimer) { spawnTimer.remove(false); spawnTimer = null; }
             if (thunderTimer) { thunderTimer.remove(false); thunderTimer = null; }
-            if (autoReloadTimer) { autoReloadTimer.remove(false); autoReloadTimer = null; }
             clearActiveEnemies();
             bossActive = false;
             bossObj = null;
@@ -8117,6 +9627,877 @@
       },
 
       // =========================================================================
+      // MODE 23: DOKKAEBI IMPOSTOR MIRROR (`dokkaebi_impostor_mirror`)
+      // Drag or tap the Magic Mirror to reveal horned Dokkaebi disguises!
+      // =========================================================================
+      buildDokkaebiImpostorMirrorMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+        var cleanedUp = false;
+        var trackedTimers = [];
+        var activePtrHandlers = null;
+
+        if (scene.lupaContainer) scene.lupaContainer.setVisible(false);
+        if (scene.mossiContainer) scene.mossiContainer.setVisible(false);
+        if (scene.vroomyContainer) scene.vroomyContainer.setVisible(false);
+
+        function later(ms, fn) {
+          var t = scene.time.delayedCall(ms, function () {
+            if (!cleanedUp) fn();
+          });
+          trackedTimers.push(t);
+          return t;
+        }
+        function clearTimers() {
+          trackedTimers.forEach(function (t) { try { t.remove(false); } catch (e) {} });
+          trackedTimers = [];
+        }
+        function clearPtr() {
+          if (activePtrHandlers) {
+            scene.input.off('pointerdown', activePtrHandlers.down);
+            scene.input.off('pointermove', activePtrHandlers.move);
+            scene.input.off('pointerup', activePtrHandlers.up);
+            scene.input.off('pointercancel', activePtrHandlers.up);
+            activePtrHandlers = null;
+          }
+        }
+
+        var level = 1;
+        var bossPhase = 0; // Lv.4 King disguises 3 times in a row
+        var roundLocked = false;
+        var mirrorDragging = false;
+        var mirrorHome = { x: 480, y: 456 };
+        var slotEntities = [];
+        var mirrorWrap = null;
+        var hudTxt = null;
+        var subTxt = null;
+
+        function killTweensInContainer(container) {
+          if (!container) return;
+          scene.tweens.killTweensOf(container);
+          if (container.list && container.list.length) {
+            for (var ki = 0; ki < container.list.length; ki++) {
+              killTweensInContainer(container.list[ki]);
+            }
+          }
+        }
+        scene.spookyCleanup = function () {
+          cleanedUp = true;
+          clearPtr();
+          clearTimers();
+          killTweensInContainer(scene.modeContainer);
+          killTweensInContainer(scene.foregroundFxContainer);
+          if (typeof window !== 'undefined' && window.speechSynthesis) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          if (scene.lupaContainer) scene.lupaContainer.setVisible(true);
+          if (scene.mossiContainer) scene.mossiContainer.setVisible(true);
+          scene.activeSpookyTick = null;
+        };
+
+        var FRIEND_DEFS = [
+          { id: 'lupa', tex: 'lupa_clean', frame: null, fakeFrame: 3, nameKo: '루파' },
+          { id: 'mossi', tex: 'mossi_clean', frame: null, fakeFrame: 4, nameKo: '모시' },
+          { id: 'vroomy', tex: 'cars_sheet', frame: 0, fakeFrame: 5, nameKo: '부릉이' }
+        ];
+
+        function spawnSmokeBurst(x, y, sz) {
+          if (!scene.textures.exists('dokkaebi_more_sheet')) return;
+          var puff = scene.add.sprite(x, y, 'dokkaebi_more_sheet', 2).setDisplaySize(sz || 128, sz || 128).setDepth(58);
+          scene.foregroundFxContainer.add(puff);
+          scene.tweens.add({
+            targets: puff,
+            scale: 1.55,
+            alpha: 0,
+            duration: 520,
+            ease: 'Quad.easeOut',
+            onComplete: function () { puff.destroy(); }
+          });
+        }
+
+        function celebrateTreasure(onDone) {
+          if (Audio) Audio.playFanfare();
+          if (scene.spawnConfettiShower) scene.spawnConfettiShower();
+          if (scene.textures.exists('dokkaebi_more_sheet')) {
+            var pouch = scene.add.sprite(480, 270, 'dokkaebi_more_sheet', 14).setDisplaySize(164, 164).setDepth(64);
+            scene.foregroundFxContainer.add(pouch);
+            scene.tweens.add({
+              targets: pouch,
+              scale: { from: 0.4, to: 1.15 },
+              duration: 420,
+              ease: 'Back.easeOut'
+            });
+            later(1600, function () {
+              pouch.destroy();
+              if (onDone) onDone();
+            });
+          } else {
+            later(1200, function () { if (onDone) onDone(); });
+          }
+        }
+
+        function setupRound() {
+          clearPtr();
+          clearTimers();
+          scene.modeContainer.removeAll(true);
+          scene.foregroundFxContainer.removeAll(true);
+          slotEntities = [];
+          roundLocked = false;
+          mirrorDragging = false;
+
+          var isBoss = level >= 4;
+          var slotCount = level === 1 ? 2 : (level === 2 ? 3 : 4);
+          var fakeCount = level === 3 ? 2 : 1;
+          var xs = slotCount === 2 ? [320, 640] : (slotCount === 3 ? [240, 480, 720] : [180, 380, 580, 780]);
+          var caughtCount = 0;
+
+          var hudBox = drawRoundedCard(scene, 390, 40, 520, 46, 18, 0x1e1b4b, 0.90, 0xa855f7, 3);
+          hudTxt = scene.add.text(390, 40, isBoss
+            ? ('Lv.4 대왕 도깨비 변신 (' + (bossPhase + 1) + '/3) · 거울로 쓱!')
+            : ('Lv.' + level + ' 요술거울 가짜 찾기 (0/' + fakeCount + ')'), {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#fef08a'
+          }).setOrigin(0.5);
+          subTxt = scene.add.text(480, 96, isBoss
+            ? '대왕 도깨비가 친구로 숨었어요! 요술거울로 비춰보세요!'
+            : '요술거울을 끌거나 친구를 톡 눌러 뿔 달린 가짜를 찾아요!', {
+            fontFamily: FONT_STACK, fontSize: '15px', fontStyle: 'bold', color: '#e9d5ff',
+            backgroundColor: 'rgba(15,23,42,0.72)', padding: { x: 14, y: 5 }
+          }).setOrigin(0.5);
+          scene.modeContainer.add([hudBox, hudTxt, subTxt]);
+
+          var indices = [];
+          for (var ii = 0; ii < slotCount; ii++) indices.push(ii);
+          for (var sh = indices.length - 1; sh > 0; sh--) {
+            var rj = Math.floor(Math.random() * (sh + 1));
+            var tmp = indices[sh];
+            indices[sh] = indices[rj];
+            indices[rj] = tmp;
+          }
+          var fakeSet = {};
+          for (var fk = 0; fk < fakeCount; fk++) fakeSet[indices[fk]] = true;
+
+          var hasMore = scene.textures.exists('dokkaebi_more_sheet');
+
+          for (var s = 0; s < slotCount; s++) {
+            (function (idx) {
+              var def = FRIEND_DEFS[idx % FRIEND_DEFS.length];
+              var sx = xs[idx];
+              var sy = 264;
+              var holder = scene.add.container(sx, sy);
+              var pedestal = drawRoundedCard(scene, 0, 12, 148, 174, 24, 0x1e293b, 0.72, 0x6366f1, 3);
+              var spr = def.frame !== null
+                ? scene.add.sprite(0, 4, def.tex, def.frame).setDisplaySize(122, 122)
+                : scene.add.image(0, 4, def.tex).setDisplaySize(122, 122);
+              var badgeIcon = hasMore
+                ? scene.add.sprite(0, -68, 'dokkaebi_more_sheet', 1).setDisplaySize(50, 50).setVisible(false)
+                : scene.add.circle(0, -68, 16, 0x38bdf8, 0.9).setVisible(false);
+              var hit = scene.add.rectangle(0, 10, 150, 178, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+              holder.add([pedestal, spr, badgeIcon, hit]);
+              scene.modeContainer.add(holder);
+
+              var ent = {
+                idx: idx,
+                x: sx,
+                y: sy,
+                def: def,
+                isFake: Boolean(fakeSet[idx]),
+                revealed: false,
+                caught: false,
+                holder: holder,
+                spr: spr,
+                badgeIcon: badgeIcon,
+                pedestal: pedestal
+              };
+              slotEntities.push(ent);
+
+              // Subtle alive bob
+              scene.tweens.add({
+                targets: spr,
+                y: { from: 4, to: -3 },
+                duration: 920 + idx * 110,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut'
+              });
+
+              hit.on('pointerdown', function (pointer, lx, ly, event) {
+                if (event && event.stopPropagation) event.stopPropagation();
+                if (roundLocked || ent.caught) return;
+                // Tap-friendly 3yo fallback: glide mirror smoothly to tapped friend, scan, then auto-return home so impostor stays clickable!
+                if (mirrorWrap) {
+                  scene.tweens.killTweensOf(mirrorWrap);
+                  scene.tweens.add({
+                    targets: mirrorWrap,
+                    x: ent.x,
+                    y: ent.y + 4,
+                    duration: 180,
+                    ease: 'Cubic.easeOut'
+                  });
+                  later(280, function () {
+                    if (!mirrorDragging && mirrorWrap && mirrorWrap.active) {
+                      scene.tweens.killTweensOf(mirrorWrap);
+                      scene.tweens.add({
+                        targets: mirrorWrap,
+                        x: mirrorHome.x,
+                        y: mirrorHome.y,
+                        duration: 280,
+                        ease: 'Back.easeOut'
+                      });
+                    }
+                  });
+                }
+                if (!ent.revealed) {
+                  scanEntity(ent);
+                } else if (ent.isFake) {
+                  catchImpostor(ent);
+                } else {
+                  bounceRealFriend(ent);
+                }
+              });
+            })(s);
+          }
+
+          // Lv.3 smoke shuffle flourish
+          if (level === 3 || isBoss) {
+            for (var sm = 0; sm < slotEntities.length; sm++) {
+              spawnSmokeBurst(slotEntities[sm].x, slotEntities[sm].y, 120);
+            }
+            if (Audio) Audio.playMagicMirrorScan();
+          }
+
+          function bounceRealFriend(ent) {
+            if (Audio) Audio.playGiggle();
+            scene.playSquashStretch(ent.spr, 122, 122);
+            scene.spawnStarburst(ent.x, ent.y - 24, 6);
+            showBilingualToast('REAL FRIEND!', '난 진짜 ' + ent.def.nameKo + ' 친구야~');
+            if (Audio) Audio.speakBilingual('', '난 진짜 ' + ent.def.nameKo + '야! 다른 친구를 비춰볼까?');
+          }
+
+          function scanEntity(ent) {
+            if (ent.caught || ent.revealed) return;
+            if (Audio && Audio.playMagicMirrorScan) Audio.playMagicMirrorScan();
+            scene.spawnShockwaveRing(ent.x, ent.y, ent.isFake ? 0x38bdf8 : 0xfef08a);
+
+            if (ent.isFake) {
+              ent.revealed = true;
+              if (hasMore) {
+                ent.spr.setTexture('dokkaebi_more_sheet', ent.def.fakeFrame).setDisplaySize(124, 124);
+              }
+              ent.badgeIcon.setVisible(true);
+              scene.playSquashStretch(ent.spr, 124, 124);
+              if (Audio) {
+                Audio.playGiggle();
+                Audio.speakBilingual('Caught!', '앗! 파란 뿔 들켰다! 가짜를 톡 눌러봐!');
+              }
+              showBilingualToast('IMPOSTOR REVEALED!', '앗! 파란 뿔이 삐죽! 가짜 도깨비를 톡 눌러요!');
+            } else {
+              bounceRealFriend(ent);
+            }
+          }
+
+          function catchImpostor(ent) {
+            if (ent.caught || !ent.isFake) return;
+            ent.caught = true;
+            caughtCount += 1;
+            ent.badgeIcon.setVisible(false);
+            spawnSmokeBurst(ent.x, ent.y, 152);
+            var revealTex = isBoss ? 'dokkaebi_king_clean' : 'dokkaebi_shy_clean';
+            if (scene.textures.exists(revealTex)) {
+              ent.spr.setTexture(revealTex).setDisplaySize(126, 126);
+            }
+            scene.playSquashStretch(ent.spr, 126, 126);
+            if (Audio) {
+              Audio.playDokkaebiClubBeat();
+              Audio.playGiggle();
+            }
+            scene.spawnStarburst(ent.x, ent.y - 16, 10);
+            if (Types) {
+              dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_magic_mirror' }, { silent: true });
+            }
+            if (hudTxt && hudTxt.active) {
+              hudTxt.setText(isBoss
+                ? ('Lv.4 대왕 도깨비 잡았다! (' + (bossPhase + 1) + '/3)')
+                : ('Lv.' + level + ' 요술거울 가짜 찾기 (' + caughtCount + '/' + fakeCount + ')'));
+            }
+            showBilingualToast('BUSTED! DOKKAEBI!', '에헤헤 들켰다! 도깨비가 뿅 나타났어요!');
+
+            if (caughtCount >= fakeCount) {
+              roundLocked = true;
+              if (isBoss) {
+                bossPhase += 1;
+                if (bossPhase >= 3) {
+                  bossPhase = 0;
+                  level = 1;
+                  if (Audio) Audio.cheerPlayerWithReason('우와! 요술거울로 대왕 도깨비를 모두 찾아냈어요!');
+                  later(650, function () { celebrateTreasure(setupRound); });
+                } else {
+                  if (Audio) Audio.playFanfare();
+                  later(1100, setupRound);
+                }
+              } else {
+                level += 1;
+                if (Audio) Audio.playFanfare();
+                later(1250, setupRound);
+              }
+            }
+          }
+
+          // Giant Interactive Magic Mirror (foregroundFxContainer so friends never cover it!)
+          mirrorWrap = scene.add.container(mirrorHome.x, mirrorHome.y);
+          var mirrorGlow = drawRoundedCard(scene, 0, 0, 114, 114, 34, 0x38bdf8, 0.24, 0xfef08a, 4);
+          var mirrorSpr = hasMore
+            ? scene.add.sprite(0, 0, 'dokkaebi_more_sheet', 0).setDisplaySize(102, 102)
+            : scene.add.circle(0, 0, 42, 0x38bdf8, 0.9);
+          var mirrorLbl = scene.add.text(0, 56, '요술거울', {
+            fontFamily: FONT_STACK, fontSize: '13px', fontStyle: 'bold', color: '#fef08a',
+            backgroundColor: 'rgba(15,23,42,0.82)', padding: { x: 8, y: 2 }
+          }).setOrigin(0.5);
+          var mirrorHit = scene.add.rectangle(0, 0, 124, 124, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          mirrorWrap.add([mirrorGlow, mirrorSpr, mirrorLbl, mirrorHit]);
+          scene.foregroundFxContainer.add(mirrorWrap);
+
+          mirrorHit.on('pointerdown', function (pointer, lx, ly, event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            if (roundLocked) return;
+            mirrorDragging = true;
+            scene.tweens.killTweensOf(mirrorWrap);
+            if (Audio && Audio.playMagicMirrorScan) Audio.playMagicMirrorScan();
+          });
+
+          var onDown = function () {};
+          var onMove = function (pointer) {
+            if (!mirrorDragging || roundLocked || !mirrorWrap) return;
+            mirrorWrap.setPosition(
+              Phaser.Math.Clamp(pointer.x, 64, 896),
+              Phaser.Math.Clamp(pointer.y, 92, 488)
+            );
+            for (var si = 0; si < slotEntities.length; si++) {
+              var ent = slotEntities[si];
+              if (!ent.caught && !ent.revealed && Phaser.Math.Distance.Between(mirrorWrap.x, mirrorWrap.y, ent.x, ent.y) <= 92) {
+                scanEntity(ent);
+              }
+            }
+          };
+          var onUp = function () {
+            if (!mirrorDragging) return;
+            mirrorDragging = false;
+            if (!mirrorWrap || !mirrorWrap.active) return;
+            scene.tweens.killTweensOf(mirrorWrap);
+            scene.tweens.add({
+              targets: mirrorWrap,
+              x: mirrorHome.x,
+              y: mirrorHome.y,
+              duration: 280,
+              ease: 'Back.easeOut'
+            });
+          };
+          activePtrHandlers = { down: onDown, move: onMove, up: onUp };
+          scene.input.on('pointerdown', onDown);
+          scene.input.on('pointermove', onMove);
+          scene.input.on('pointerup', onUp);
+          scene.input.on('pointercancel', onUp);
+
+          if (Audio) {
+            Audio.speakBilingual('Magic Mirror!', isBoss ? '대왕 도깨비가 변신했어요! 거울로 찾아봐!' : '요술거울로 친구들을 쓱 비춰 가짜를 찾아봐!');
+          }
+        }
+
+        setupRound();
+      },
+
+      // =========================================================================
+      // MODE 24: DOKKAEBI FLAME ESCAPE (`dokkaebi_flame_escape`)
+      // Follow the blue spirit flame across moonlit forks to the Hanok gate!
+      // =========================================================================
+      buildDokkaebiFlameEscapeMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+        var cleanedUp = false;
+        var trackedTimers = [];
+
+        if (scene.lupaContainer) scene.lupaContainer.setVisible(false);
+        if (scene.mossiContainer) scene.mossiContainer.setVisible(false);
+        if (scene.vroomyContainer) scene.vroomyContainer.setVisible(false);
+
+        function later(ms, fn) {
+          var t = scene.time.delayedCall(ms, function () {
+            if (!cleanedUp) fn();
+          });
+          trackedTimers.push(t);
+          return t;
+        }
+        function clearTimers() {
+          trackedTimers.forEach(function (t) { try { t.remove(false); } catch (e) {} });
+          trackedTimers = [];
+        }
+
+        function killTweensInContainer(container) {
+          if (!container) return;
+          scene.tweens.killTweensOf(container);
+          if (container.list && container.list.length) {
+            for (var ki = 0; ki < container.list.length; ki++) {
+              killTweensInContainer(container.list[ki]);
+            }
+          }
+        }
+        scene.spookyCleanup = function () {
+          cleanedUp = true;
+          clearTimers();
+          killTweensInContainer(scene.modeContainer);
+          killTweensInContainer(scene.foregroundFxContainer);
+          if (typeof window !== 'undefined' && window.speechSynthesis) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          if (scene.lupaContainer) scene.lupaContainer.setVisible(true);
+          if (scene.mossiContainer) scene.mossiContainer.setVisible(true);
+          scene.activeSpookyTick = null;
+        };
+
+        var level = 1;
+        var stepIdx = 0;
+        var chaseProgress = 0;
+        var phase = 'hint';
+        var safeLane = 0;
+        var laneObjects = [];
+
+        var variantFrameMap = {
+          red_sport: 0,
+          fire_truck: 1,
+          police_car: 2,
+          dump_truck: 3,
+          rainbow_racer: 4
+        };
+
+        function setupEscapeStep() {
+          clearTimers();
+          scene.modeContainer.removeAll(true);
+          scene.foregroundFxContainer.removeAll(true);
+          laneObjects = [];
+          phase = 'hint';
+
+          var laneCount = level === 1 ? 2 : 3;
+          var stepsNeeded = level >= 3 ? 4 : 3;
+          var xs = laneCount === 2 ? [320, 640] : [230, 480, 730];
+          safeLane = Math.floor(Math.random() * laneCount);
+          var decoyLane = laneCount > 1 ? ((safeLane + 1 + Math.floor(Math.random() * (laneCount - 1))) % laneCount) : 0;
+          var hasMore = scene.textures.exists('dokkaebi_more_sheet');
+
+          var hudBox = drawRoundedCard(scene, 390, 40, 520, 46, 18, 0x0f172a, 0.88, 0x38bdf8, 3);
+          var hudTxt = scene.add.text(390, 40, 'Lv.' + level + ' 도깨비불 밤길 탈출 (' + stepIdx + '/' + stepsNeeded + ')', {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#bae6fd'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([hudBox, hudTxt]);
+
+          // Safe Hanok village gate at top center (0px overlap with HUD y<=63 and signSpr y>=183)
+          var gateSpr = hasMore
+            ? scene.add.sprite(480, 118, 'dokkaebi_more_sheet', 7).setDisplaySize(148, 108)
+            : scene.add.rectangle(480, 118, 120, 88, 0xfbbf24, 0.9);
+          scene.modeContainer.add(gateSpr);
+
+          // Active Vroomy waiting below fork
+          var carFrame = variantFrameMap[appState ? appState.selectedCarVariant : 'red_sport'] || 0;
+          var runnerCar = scene.add.sprite(480, 448, 'cars_sheet', carFrame).setDisplaySize(124, 124).setDepth(36);
+          scene.foregroundFxContainer.add(runnerCar);
+
+          // Dokkaebi King chasing from bottom-left (advances closer on playful wrong pick!)
+          var chaserX = 112 + Math.min(chaseProgress, 3) * 76;
+          var chaser = scene.add.sprite(chaserX, 462, 'dokkaebi_king_clean').setDisplaySize(112, 112).setDepth(35);
+          scene.foregroundFxContainer.add(chaser);
+          scene.tweens.add({
+            targets: chaser,
+            y: { from: 462, to: 446 },
+            duration: level >= 4 ? 320 : 520,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+          });
+
+          // Build stone bridge lanes + bamboo signposts (0px overlap: gate 64..172, sign 183..249, bridge 252..356, car 386..510)
+          for (var l = 0; l < laneCount; l++) {
+            (function (laneIdx) {
+              var lx = xs[laneIdx];
+              var bridgeY = 304;
+              var signSpr = hasMore
+                ? scene.add.sprite(lx, 216, 'dokkaebi_more_sheet', 8).setDisplaySize(64, 66)
+                : scene.add.rectangle(lx, 216, 56, 56, 0x38bdf8, 0.7);
+              var bridgeSpr = hasMore
+                ? scene.add.sprite(lx, bridgeY, 'dokkaebi_more_sheet', 9).setDisplaySize(164, 104)
+                : scene.add.rectangle(lx, bridgeY, 148, 86, 0x64748b, 0.9);
+              var hit = scene.add.rectangle(lx, 278, 170, 168, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+              scene.modeContainer.add([signSpr, bridgeSpr, hit]);
+              laneObjects.push({ laneIdx: laneIdx, x: lx, bridgeSpr: bridgeSpr, signSpr: signSpr });
+
+              hit.on('pointerdown', function (pointer, px, py, event) {
+                if (event && event.stopPropagation) event.stopPropagation();
+                if (phase !== 'input') return;
+
+                if (laneIdx === safeLane) {
+                  phase = 'moving';
+                  if (Audio) {
+                    Audio.playBoosterZoom();
+                    Audio.playSpiritBell();
+                  }
+                  scene.spawnStarburst(lx, bridgeY, 10);
+                  scene.tweens.add({
+                    targets: runnerCar,
+                    x: lx,
+                    y: bridgeY - 12,
+                    duration: 380,
+                    ease: 'Cubic.easeOut',
+                    onComplete: function () {
+                      stepIdx += 1;
+                      if (Types) {
+                        dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_red_trick_flame' }, { silent: true });
+                      }
+                      if (stepIdx >= stepsNeeded) {
+                        // Victory at Hanok village gate!
+                        if (Audio) {
+                          Audio.playFanfare();
+                          Audio.playGiggle();
+                          Audio.cheerPlayerWithReason('우와! 달빛 마을 대문에 무사히 도착했어요!');
+                        }
+                        scene.tweens.add({
+                          targets: chaser,
+                          angle: 180,
+                          y: 490,
+                          duration: 420,
+                          ease: 'Bounce.easeOut'
+                        });
+                        scene.tweens.add({
+                          targets: runnerCar,
+                          x: 480,
+                          y: 162,
+                          scale: 0.72,
+                          duration: 420,
+                          ease: 'Cubic.easeInOut'
+                        });
+                        if (hasMore) {
+                          var coinPouch = scene.add.sprite(480, 250, 'dokkaebi_more_sheet', 14).setDisplaySize(148, 148).setDepth(64);
+                          scene.foregroundFxContainer.add(coinPouch);
+                        }
+                        if (scene.spawnConfettiShower) scene.spawnConfettiShower();
+                        stepIdx = 0;
+                        chaseProgress = 0;
+                        level = level >= 4 ? 1 : (level + 1);
+                        later(1700, setupEscapeStep);
+                      } else {
+                        later(520, setupEscapeStep);
+                      }
+                    }
+                  });
+                } else {
+                  // Playful wrong/red-flame lane: boo ghost peek-a-boo + Dokkaebi King steps closer (No-Fail!)
+                  chaseProgress = Math.min(chaseProgress + 1, 3);
+                  if (Audio) {
+                    Audio.playThunderBoo();
+                    Audio.playGiggle();
+                  }
+                  var boo = scene.add.sprite(lx, bridgeY - 22, 'boo_ghost_creep_clean').setDisplaySize(104, 104).setDepth(60);
+                  scene.foregroundFxContainer.add(boo);
+                  scene.tweens.add({
+                    targets: boo,
+                    y: bridgeY - 56,
+                    alpha: 0,
+                    scale: 1.28,
+                    duration: 680,
+                    ease: 'Quad.easeOut',
+                    onComplete: function () { boo.destroy(); }
+                  });
+                  scene.tweens.add({
+                    targets: chaser,
+                    x: 112 + chaseProgress * 76,
+                    duration: 280,
+                    ease: 'Back.easeOut'
+                  });
+                  scene.playSquashStretch(runnerCar, 124, 124);
+                  showBilingualToast('BOO! TRY AGAIN!', '까꿍! 여기는 장난 길! 푸른 불이 간 길을 골라요!');
+                  if (Audio) Audio.speakBilingual('', '까꿍! 푸른 도깨비불이 간 돌다리로 가봐요!');
+                }
+              });
+            })(l);
+          }
+
+          // Hint phase: Blue good spirit flame flies along the safe bridge!
+          var safeX = xs[safeLane];
+          var blueFlame = scene.add.sprite(480, 392, 'dokkaebi_flame_clean').setDisplaySize(76, 76).setDepth(58);
+          scene.foregroundFxContainer.add(blueFlame);
+          if (Audio) {
+            if (level >= 4 && Audio.playHeartbeat) Audio.playHeartbeat();
+            Audio.playSpiritBell();
+            Audio.speakBilingual('Follow blue flame!', level >= 3 ? '붉은 가짜불 조심! 푸른 도깨비불을 따라가!' : '푸른 도깨비불이 간 길을 기억해요!');
+          }
+          scene.tweens.add({
+            targets: blueFlame,
+            x: safeX,
+            y: 266,
+            duration: 540,
+            ease: 'Cubic.easeOut'
+          });
+
+          // Lv.3+ decoy red trick flame hovers cheekily over decoy lane!
+          var trickFlame = null;
+          if (level >= 3 && hasMore) {
+            trickFlame = scene.add.sprite(xs[decoyLane], 266, 'dokkaebi_more_sheet', 6).setDisplaySize(78, 78).setDepth(56);
+            scene.foregroundFxContainer.add(trickFlame);
+            scene.tweens.add({
+              targets: trickFlame,
+              y: { from: 258, to: 274 },
+              duration: 420,
+              yoyo: true,
+              repeat: -1,
+              ease: 'Sine.easeInOut'
+            });
+          }
+
+          var hintMs = level === 1 ? 2400 : (level === 2 ? 1600 : 1500);
+          later(hintMs, function () {
+            if (blueFlame && blueFlame.active) {
+              if (level === 1) {
+                // Keep subtle glow on Lv.1 for 3yo onboarding
+                scene.tweens.add({ targets: blueFlame, alpha: 0.65, y: 244, duration: 400 });
+              } else {
+                scene.tweens.add({ targets: blueFlame, alpha: 0, duration: 350, onComplete: function () { blueFlame.destroy(); } });
+              }
+            }
+            phase = 'input';
+            showBilingualToast('GO! TAP SAFE BRIDGE!', '어느 돌다리였을까? 안전 길을 톡 눌러요!');
+          });
+        }
+
+        setupEscapeStep();
+      },
+
+      // =========================================================================
+      // MODE 25: DOKKAEBI CLUB RHYTHM (`dokkaebi_club_rhythm`)
+      // Match the Dokkaebi challenger's Buk / Club / Bell / Janggu rhythm!
+      // =========================================================================
+      buildDokkaebiClubRhythmMode: function () {
+        var scene = this;
+        var Audio = getAudio();
+        var Types = getTypes();
+        var cleanedUp = false;
+        var trackedTimers = [];
+
+        if (scene.lupaContainer) scene.lupaContainer.setVisible(false);
+        if (scene.mossiContainer) scene.mossiContainer.setVisible(false);
+        if (scene.vroomyContainer) scene.vroomyContainer.setVisible(false);
+
+        function later(ms, fn) {
+          var t = scene.time.delayedCall(ms, function () {
+            if (!cleanedUp) fn();
+          });
+          trackedTimers.push(t);
+          return t;
+        }
+        function clearTimers() {
+          trackedTimers.forEach(function (t) { try { t.remove(false); } catch (e) {} });
+          trackedTimers = [];
+        }
+
+        function killTweensInContainer(container) {
+          if (!container) return;
+          scene.tweens.killTweensOf(container);
+          if (container.list && container.list.length) {
+            for (var ki = 0; ki < container.list.length; ki++) {
+              killTweensInContainer(container.list[ki]);
+            }
+          }
+        }
+        scene.spookyCleanup = function () {
+          cleanedUp = true;
+          clearTimers();
+          killTweensInContainer(scene.modeContainer);
+          killTweensInContainer(scene.foregroundFxContainer);
+          if (typeof window !== 'undefined' && window.speechSynthesis) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          if (scene.lupaContainer) scene.lupaContainer.setVisible(true);
+          if (scene.mossiContainer) scene.mossiContainer.setVisible(true);
+          scene.activeSpookyTick = null;
+        };
+
+        var INSTRUMENTS = [
+          { id: 'buk', frame: 10, label: '큰북', color: 0xef4444, sfx: function () { if (Audio && Audio.playBukDrum) Audio.playBukDrum(); } },
+          { id: 'club', frame: 11, label: '방망이', color: 0xf59e0b, sfx: function () { if (Audio && Audio.playDokkaebiClubBeat) Audio.playDokkaebiClubBeat(); } },
+          { id: 'bell', frame: 12, label: '방울', color: 0xa855f7, sfx: function () { if (Audio && Audio.playSpiritBell) Audio.playSpiritBell(); } },
+          { id: 'janggu', frame: 13, label: '장구', color: 0x14b8a6, sfx: function () { if (Audio && Audio.playJangguBeat) Audio.playJangguBeat(); } }
+        ];
+
+        var level = 1;
+        var phase = 'demo';
+        var pattern = [];
+        var inputIdx = 0;
+
+        function startRhythmLevel() {
+          clearTimers();
+          scene.modeContainer.removeAll(true);
+          scene.foregroundFxContainer.removeAll(true);
+          phase = 'demo';
+          inputIdx = 0;
+
+          var instCount = level === 1 ? 2 : (level <= 3 ? 3 : 4);
+          var patLen = level === 1 ? 2 : (level === 2 ? 3 : (level === 3 ? 4 : 5));
+          pattern = [];
+          for (var pi = 0; pi < patLen; pi++) {
+            pattern.push(Math.floor(Math.random() * instCount));
+          }
+
+          var hasMore = scene.textures.exists('dokkaebi_more_sheet');
+          var challengerTex = level === 1 ? 'dokkaebi_creep_clean' : (level === 2 ? 'boo_ghost_creep_clean' : (level === 3 ? 'dokkaebi_creep_clean' : 'dokkaebi_king_clean'));
+
+          var hudBox = drawRoundedCard(scene, 390, 40, 520, 46, 18, 0x1e1b4b, 0.90, 0xfbbf24, 3);
+          var hudTxt = scene.add.text(390, 40, 'Lv.' + level + ' 도깨비 방망이 뚝딱! (0/' + patLen + ')', {
+            fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#fef08a'
+          }).setOrigin(0.5);
+          scene.modeContainer.add([hudBox, hudTxt]);
+
+          // Dark atmospheric veil used briefly on Lv.3+ during demo so active instrument pops brightly!
+          var dimVeil = scene.add.rectangle(480, 270, 960, 540, 0x090d20, 0).setDepth(42);
+          scene.modeContainer.add(dimVeil);
+
+          var challenger = scene.add.sprite(480, 152, challengerTex).setDisplaySize(134, 134).setDepth(30);
+          scene.modeContainer.add(challenger);
+
+          var campfire = hasMore
+            ? scene.add.sprite(480, 298, 'dokkaebi_more_sheet', 15).setDisplaySize(116, 124).setDepth(28)
+            : scene.add.circle(480, 298, 42, 0xf97316, 0.9).setDepth(28);
+          scene.modeContainer.add(campfire);
+          scene.tweens.add({
+            targets: campfire,
+            scale: { from: 0.96, to: 1.06 },
+            duration: 480,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+          });
+
+          // Giant tactile instrument buttons in foregroundFxContainer (depth 52 > dimVeil!)
+          var xs = instCount === 2 ? [340, 620] : (instCount === 3 ? [250, 480, 710] : [180, 380, 580, 780]);
+          var btnWraps = [];
+
+          function pulseInstrument(idx) {
+            var bw = btnWraps[idx];
+            if (!bw) return;
+            INSTRUMENTS[idx].sfx();
+            scene.spawnShockwaveRing(bw.x, bw.y, INSTRUMENTS[idx].color);
+            scene.playSquashStretch(bw.wrap, 1, 1);
+            scene.tweens.add({
+              targets: bw.icon,
+              scale: { from: bw.baseScale * 1.24, to: bw.baseScale },
+              duration: 240,
+              ease: 'Back.easeOut'
+            });
+            scene.playSquashStretch(challenger, 134, 134);
+          }
+
+          function playDemoSequence() {
+            phase = 'demo';
+            inputIdx = 0;
+            if (hudTxt && hudTxt.active) hudTxt.setText('Lv.' + level + ' 잘 들어보세요! (0/' + patLen + ')');
+            if (level >= 3) {
+              scene.tweens.add({ targets: dimVeil, alpha: 0.58, duration: 260 });
+            }
+            pattern.forEach(function (instIdx, seqPos) {
+              later(480 + seqPos * 680, function () {
+                pulseInstrument(instIdx);
+              });
+            });
+            later(480 + patLen * 680 + 260, function () {
+              if (level >= 3) {
+                scene.tweens.add({ targets: dimVeil, alpha: 0, duration: 260 });
+              }
+              phase = 'input';
+              if (hudTxt && hudTxt.active) hudTxt.setText('Lv.' + level + ' 똑같이 뚝딱! (0/' + patLen + ')');
+              showBilingualToast('YOUR TURN!', '똑같이 악기를 톡톡 눌러봐요!');
+            });
+          }
+
+          for (var ii = 0; ii < instCount; ii++) {
+            (function (idx) {
+              var inst = INSTRUMENTS[idx];
+              var bx = xs[idx];
+              var by = 450;
+              var wrap = scene.add.container(bx, by);
+              var card = drawRoundedCard(scene, 0, 0, 136, 114, 24, 0xffffff, 0.95, inst.color, 4);
+              var icon = hasMore
+                ? scene.add.sprite(0, -10, 'dokkaebi_more_sheet', inst.frame).setDisplaySize(78, 78)
+                : scene.add.circle(0, -10, 32, inst.color, 0.9);
+              var lbl = scene.add.text(0, 38, inst.label, {
+                fontFamily: FONT_STACK, fontSize: '15px', fontStyle: 'bold', color: '#0f172a'
+              }).setOrigin(0.5);
+              var hit = scene.add.rectangle(0, 0, 144, 122, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+              wrap.add([card, icon, lbl, hit]);
+              scene.foregroundFxContainer.add(wrap);
+              var baseScale = icon.scaleX;
+              btnWraps.push({ idx: idx, x: bx, y: by, wrap: wrap, icon: icon, baseScale: baseScale });
+
+              hit.on('pointerdown', function (pointer, px, py, event) {
+                if (event && event.stopPropagation) event.stopPropagation();
+                // Strict lock during demo so random mashing can never cheat!
+                if (phase !== 'input') return;
+
+                if (idx === pattern[inputIdx]) {
+                  pulseInstrument(idx);
+                  scene.spawnStarburst(bx, by - 26, 8);
+                  inputIdx += 1;
+                  if (hudTxt && hudTxt.active) {
+                    hudTxt.setText('Lv.' + level + ' 잘했어요! (' + inputIdx + '/' + patLen + ')');
+                  }
+                  if (inputIdx >= patLen) {
+                    phase = 'victory';
+                    if (Audio) {
+                      Audio.playFanfare();
+                      Audio.playGiggle();
+                    }
+                    scene.spawnConfettiShower();
+                    if (Types) {
+                      dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_golden_club' }, { silent: true });
+                    }
+                    if (level >= 4) {
+                      if (hasMore) {
+                        var pouch = scene.add.sprite(480, 260, 'dokkaebi_more_sheet', 14).setDisplaySize(164, 164).setDepth(64);
+                        scene.foregroundFxContainer.add(pouch);
+                      }
+                      if (Audio) Audio.cheerPlayerWithReason('우와! 도깨비 대왕 리듬 연주 성공! 금화가 와르르!');
+                      showBilingualToast('BOSS RHYTHM CLEAR!', '대왕 도깨비 리듬 성공! 황금 복주머니 보물!');
+                      level = 1;
+                      later(1900, startRhythmLevel);
+                    } else {
+                      showBilingualToast('RHYTHM CLEAR!', '딩동댕! 다음 도깨비 리듬 도전!');
+                      level += 1;
+                      later(1300, startRhythmLevel);
+                    }
+                  }
+                } else {
+                  // Gentle No-Fail wobble & replay sequence (random mashing CANNOT pass!)
+                  phase = 'demo';
+                  inst.sfx();
+                  scene.tweens.add({
+                    targets: wrap,
+                    angle: { from: -10, to: 10 },
+                    duration: 75,
+                    yoyo: true,
+                    repeat: 3,
+                    onComplete: function () { wrap.setAngle(0); }
+                  });
+                  showBilingualToast('LISTEN AGAIN!', '어? 다시 한 번 잘 들어볼까요?');
+                  if (Audio) Audio.speakBilingual('', '어? 다시 들어볼까? 똑같이 눌러봐요!');
+                  later(900, playDemoSequence);
+                }
+              });
+            })(ii);
+          }
+
+          if (Audio) Audio.speakBilingual('Dokkaebi Rhythm!', '도깨비가 치는 소리를 잘 듣고 똑같이 눌러봐요!');
+          playDemoSequence();
+        }
+
+        startRhythmLevel();
+      },
+
+      // =========================================================================
       // MODE 1: VROOMY'S PLAYLEARNING TOWN HUB (`playworld_bg`)
       // =========================================================================
       buildTownHubMode: function () {
@@ -8126,12 +10507,12 @@
 
         scene.setCharacterAnchors(LUPA_HOME_POS.x, LUPA_HOME_POS.y, MOSSI_HOME_POS.x, MOSSI_HOME_POS.y);
 
-        // Town Drive Mission Progress HUD (Clear Goal & Turbo Victory Lap!)
-        var missionWrap = scene.add.container(480, 62);
-        var missionBg = scene.add.rectangle(0, 0, 310, 46, 0x0f172a, 0.82).setStrokeStyle(3, 0xfbbf24, 1);
+        // Town Drive Mission Progress HUD (Empty sky right of sun, clear of #ingame-home-btn!)
+        var missionWrap = scene.add.container(590, 40);
+        var missionBg = scene.add.rectangle(0, 0, 280, 42, 0x0f172a, 0.82).setStrokeStyle(3, 0xfbbf24, 1);
         var missionTxt = scene.add.text(0, 0, '미션: 도로 보물 모으기 (0 / 6)', {
           fontFamily: FONT_STACK,
-          fontSize: '18px',
+          fontSize: '16px',
           fontStyle: 'bold',
           color: '#fef08a'
         }).setOrigin(0.5);
@@ -8139,7 +10520,7 @@
         scene.modeContainer.add(missionWrap);
 
         var lastCollected = -1;
-        scene.time.addEvent({
+        scene.townMissionTimer = scene.time.addEvent({
           delay: 350,
           loop: true,
           callback: function () {
@@ -8168,17 +10549,424 @@
           }
         });
 
-        // Pure Town Drive mode — no accidental portal jumps to other modes!
+        // Safe Explicit Clickable Town Portal Badges (Zero accidental drive-over mode jumps!)
+        var enterPortalMode = function (targetMode) {
+          if (appState && appState.townWorld) {
+            appState.townWorld.returnMode = 'town_hub';
+            saveWorldStatePersistence();
+          }
+          if (typeof window !== 'undefined' && typeof window._enterGameMode === 'function') {
+            window._enterGameMode(targetMode);
+          } else {
+            if (Types) dispatchAction({ type: Types.ACTIONS.SWITCH_MODE, mode: targetMode }, { silent: true });
+            scene.renderActiveMode(targetMode);
+          }
+        };
 
-        // Iridescent Soap-Bubble Collectibles Floating Along the Oval Track
+        var createPortalBadge = function (px, py, texKey, frameIdx, labelText, strokeHex, targetMode, badgeSz) {
+          var wrap = scene.add.container(px, py).setDepth(30);
+          var sz = badgeSz || 64;
+          var bg = drawRoundedCard(scene, 0, 0, sz, sz, 18, 0xffffff, 0.94, strokeHex, 4);
+          var icon = scene.textures.exists(texKey)
+            ? scene.add.sprite(0, -2, texKey, frameIdx).setDisplaySize(sz - 14, sz - 14)
+            : scene.add.sprite(0, -2, 'cars_sheet', 5).setDisplaySize(sz - 14, sz - 14);
+          var lbl = scene.add.text(0, sz / 2 + 11, labelText, {
+            fontFamily: FONT_STACK,
+            fontSize: '12px',
+            fontStyle: 'bold',
+            color: '#ffffff',
+            backgroundColor: 'rgba(15,23,42,0.78)',
+            padding: { x: 6, y: 2 }
+          }).setOrigin(0.5);
+          var hit = scene.add.rectangle(0, 4, sz + 22, sz + 26, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+          wrap.add([bg, icon, lbl, hit]);
+          scene.modeContainer.add(wrap);
+          scene.tweens.add({
+            targets: icon,
+            scale: { from: icon.scaleX, to: icon.scaleX * 1.12 },
+            duration: 920,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+          });
+          hit.on('pointerdown', function (pointer, lx, ly, event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            if (Audio) Audio.playPop();
+            scene.playSquashStretch(wrap, 1, 1);
+            enterPortalMode(targetMode);
+          });
+          return wrap;
+        };
+
+        createPortalBadge(166, 205, 'cars_sheet', 5, '세차장', 0x38bdf8, 'art_carwash', 60);
+        createPortalBadge(826, 208, 'cars_sheet', 8, '과일주유', 0xf97316, 'math_fuel', 60);
+        createPortalBadge(904, 118, 'town_props_sheet', 5, '밤탐험', 0xa855f7, 'spooky_flashlight', 56);
+
+        // Living Town Environment HD Props (town_props_sheet — Zero code shapes for props!)
+        var hasTownSheet = scene.textures.exists('town_props_sheet');
+
+        // Helper: bouncing fruit drop from Apple Tree (or Dump Truck rumble!)
+        var dropTreeFruit = function (originX, originY) {
+          var fruitFrames = [9, 10, 11];
+          var fFrame = fruitFrames[Math.floor(Math.random() * fruitFrames.length)];
+          var fruitSpr = scene.add.sprite(originX + Phaser.Math.Between(-28, 28), originY - 12, 'cars_sheet', fFrame)
+            .setDisplaySize(44, 44).setDepth(46);
+          scene.foregroundFxContainer.add(fruitSpr);
+          scene.tweens.add({
+            targets: fruitSpr,
+            y: originY + 58,
+            x: fruitSpr.x + Phaser.Math.Between(-26, 26),
+            angle: Phaser.Math.Between(-25, 25),
+            duration: 580,
+            ease: 'Bounce.easeOut',
+            onComplete: function () {
+              scene.time.delayedCall(900, function () {
+                scene.tweens.add({
+                  targets: fruitSpr,
+                  scale: 0,
+                  alpha: 0,
+                  duration: 280,
+                  onComplete: function () { fruitSpr.destroy(); }
+                });
+              });
+            }
+          });
+        };
+
+        // 1) Smiling Golden Sun (frame 15) — centered exactly over background sun (346, 89)
+        // Note: frame 15 sun graphic fills 192/256 (75%) of cell -> 172x172 display renders a 129px sun covering the 127x132 bg sun with ZERO double outline!
+        var SUN_SIZE = 172;
+        var sunSpr = hasTownSheet
+          ? scene.add.sprite(346, 89, 'town_props_sheet', 15).setDisplaySize(SUN_SIZE, SUN_SIZE).setInteractive({ useHandCursor: true })
+          : scene.add.sprite(346, 89, 'cars_sheet', 15).setDisplaySize(128, 128).setInteractive({ useHandCursor: true });
+        scene.modeContainer.add(sunSpr);
+        scene.tweens.add({ targets: sunSpr, angle: { from: -5, to: 5 }, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        sunSpr.on('pointerdown', function (pointer, lx, ly, event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          if (Audio && Audio.playSunChime) Audio.playSunChime();
+          scene.playSquashStretch(sunSpr, hasTownSheet ? SUN_SIZE : 128, hasTownSheet ? SUN_SIZE : 128);
+          scene.spawnStarburst(346, 89, 10);
+          if (hasTownSheet) {
+            var starGift = scene.add.sprite(346, 104, 'town_props_sheet', 10).setDisplaySize(48, 48).setDepth(60);
+            scene.foregroundFxContainer.add(starGift);
+            scene.tweens.add({
+              targets: starGift,
+              y: 196,
+              alpha: 0,
+              scale: 1.35,
+              duration: 780,
+              ease: 'Quad.easeOut',
+              onComplete: function () { starGift.destroy(); }
+            });
+          }
+          if (Types) dispatchAction({ type: Types.ACTIONS.TRIGGER_TOWN_PROP, prop: 'sun' }, { silent: true });
+          showBilingualToast('SUNNY SUN!', '방긋방긋 황금 해님! 반짝 별 선물!');
+        });
+
+        // 2) Smiling Fluffy Rain Cloud (frame 2) — washes mud off Vroomy!
+        var cloudSpr = hasTownSheet
+          ? scene.add.sprite(124, 92, 'town_props_sheet', 2).setDisplaySize(100, 88).setInteractive({ useHandCursor: true })
+          : scene.add.sprite(124, 92, 'toys_sheet', 15).setDisplaySize(80, 80).setInteractive({ useHandCursor: true });
+        scene.modeContainer.add(cloudSpr);
+        scene.tweens.add({ targets: cloudSpr, x: { from: 116, to: 132 }, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        cloudSpr.on('pointerdown', function (pointer, lx, ly, event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          if (Audio && Audio.playCloudRain) Audio.playCloudRain();
+          scene.playSquashStretch(cloudSpr, 100, 88);
+          for (var ri = 0; ri < 8; ri++) {
+            var rx = 120 + ri * 85;
+            var rainDrop = hasTownSheet
+              ? scene.add.sprite(rx, 118, 'town_props_sheet', 8).setDisplaySize(28, 28).setDepth(58).setAlpha(0.92)
+              : scene.add.sprite(rx, 118, 'toys_sheet', 15).setDisplaySize(22, 22).setDepth(58);
+            scene.foregroundFxContainer.add(rainDrop);
+            scene.tweens.add({
+              targets: rainDrop,
+              y: 440,
+              alpha: 0,
+              duration: 620 + ri * 55,
+              ease: 'Quad.easeIn',
+              onComplete: function () { rainDrop.destroy(); }
+            });
+          }
+          if (Types) dispatchAction({ type: Types.ACTIONS.TRIGGER_TOWN_PROP, prop: 'cloud' }, { silent: true });
+          scene.syncVroomyMudOverlay(138);
+          showBilingualToast('RAIN CLOUD WASH!', '보슬보슬 비구름! 빗방울 세차 시원해!');
+        });
+
+        // 3) Round Apple Fruit Tree (frame 6) — trunk grounded solidly on green hill (y=252, bottom y=297, clear of Ramp_Top 299..329!)
+        var treeSpr = hasTownSheet
+          ? scene.add.sprite(480, 252, 'town_props_sheet', 6).setDisplaySize(90, 90).setInteractive({ useHandCursor: true })
+          : scene.add.sprite(480, 252, 'cars_sheet', 9).setDisplaySize(82, 82).setInteractive({ useHandCursor: true });
+        scene.modeContainer.add(treeSpr);
+        var shakeAppleTree = function () {
+          if (Audio && Audio.playFruitPluck) Audio.playFruitPluck();
+          scene.tweens.add({
+            targets: treeSpr,
+            angle: { from: -9, to: 9 },
+            duration: 90,
+            yoyo: true,
+            repeat: 3,
+            onComplete: function () { treeSpr.setAngle(0); }
+          });
+          dropTreeFruit(480, 254);
+          dropTreeFruit(480, 260);
+        };
+        treeSpr.on('pointerdown', function (pointer, lx, ly, event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          shakeAppleTree();
+          if (Types) dispatchAction({ type: Types.ACTIONS.TRIGGER_TOWN_PROP, prop: 'tree' }, { silent: true });
+          showBilingualToast('APPLE TREE!', '흔들흔들 사과나무! 달콤한 과일이 톡!');
+        });
+
+        // 4) Cute Mole Peeking from Burrow (frame 7) — open meadow center!
+        var moleSpr = hasTownSheet
+          ? scene.add.sprite(486, 394, 'town_props_sheet', 7).setDisplaySize(78, 66).setInteractive({ useHandCursor: true })
+          : scene.add.sprite(486, 394, 'mossi_clean').setDisplaySize(64, 64).setInteractive({ useHandCursor: true });
+        moleSpr.setAlpha(0.95);
+        scene.modeContainer.add(moleSpr);
+        moleSpr.on('pointerdown', function (pointer, lx, ly, event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          if (Audio) Audio.playGiggle();
+          scene.tweens.add({
+            targets: moleSpr,
+            y: 372,
+            scaleX: moleSpr.scaleX * 1.14,
+            scaleY: moleSpr.scaleY * 1.14,
+            duration: 210,
+            yoyo: true,
+            ease: 'Back.easeOut'
+          });
+          scene.spawnStarburst(486, 376, 6);
+          if (Types) dispatchAction({ type: Types.ACTIONS.TRIGGER_TOWN_PROP, prop: 'mole' }, { silent: true });
+          showBilingualToast('PEEK-A-BOO MOLE!', '까꿍! 땅속 두더지 친구 안녕!');
+        });
+
+        // 5) Cartoon Traffic Light Pole (frame 3) — inner-right grass beside road, 0px overlap with Col_Star/Col_Banana/Fruit Stand!
+        var trafficLightSpr = hasTownSheet
+          ? scene.add.sprite(636, 368, 'town_props_sheet', 3).setDisplaySize(48, 76).setInteractive({ useHandCursor: true })
+          : scene.add.sprite(636, 368, 'cars_sheet', 13).setDisplaySize(54, 54).setInteractive({ useHandCursor: true });
+        var lightStateText = scene.add.text(636, 318, (appState && appState.townWorld && appState.townWorld.trafficLightGreen === false) ? '멈춰!' : '출발!', {
+          fontFamily: FONT_STACK,
+          fontSize: '12px',
+          fontStyle: 'bold',
+          color: '#ffffff',
+          backgroundColor: (appState && appState.townWorld && appState.townWorld.trafficLightGreen === false) ? '#ef4444' : '#22c55e',
+          padding: { x: 7, y: 2 }
+        }).setOrigin(0.5);
+        scene.modeContainer.add([trafficLightSpr, lightStateText]);
+        trafficLightSpr.on('pointerdown', function (pointer, lx, ly, event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          if (Types) dispatchAction({ type: Types.ACTIONS.TRIGGER_TOWN_PROP, prop: 'traffic_light' }, { silent: true });
+          var isGreen = Boolean(!appState || !appState.townWorld || appState.townWorld.trafficLightGreen !== false);
+          if (Audio && Audio.playTrafficDing) Audio.playTrafficDing(isGreen);
+          scene.playSquashStretch(trafficLightSpr, 48, 76);
+          lightStateText.setText(isGreen ? '출발!' : '멈춰!');
+          lightStateText.setBackgroundColor(isGreen ? '#22c55e' : '#ef4444');
+          if (isGreen) {
+            scene.townTrafficPausedUntil = 0;
+            scene.trackBoostTimer = 2000;
+            scene.spawnShockwaveRing(636, 368, 0x22c55e);
+            showBilingualToast('GREEN LIGHT! GO!', '초록불! 부릉부릉 씽씽 출발!');
+          } else {
+            scene.townTrafficPausedUntil = scene.time.now + 1500;
+            scene.spawnShockwaveRing(636, 368, 0xef4444);
+            if (Audio) Audio.playHonk();
+            showBilingualToast('RED LIGHT! PAUSE!', '빨간불! 잠깐 멈췄다가 출발해요!');
+          }
+        });
+
+        // 6) Mud Puddle (frame 0) & 7) Water Puddle (frame 1) — grounded inside actual asphalt road (y=476)!
+        scene.townPuddles = [];
+        var makePuddle = function (px, py, isMud) {
+          var spr = hasTownSheet
+            ? scene.add.sprite(px, py, 'town_props_sheet', isMud ? 0 : 1).setDisplaySize(82, 46).setInteractive({ useHandCursor: true })
+            : scene.add.sprite(px, py, 'toys_sheet', isMud ? 5 : 15).setDisplaySize(70, 44).setInteractive({ useHandCursor: true });
+          scene.roadFxContainer.add(spr);
+
+          var triggerSplash = function (fromDrive) {
+            if (isMud) {
+              if (Types) dispatchAction({ type: Types.ACTIONS.SPLASH_MUD_PUDDLE }, { silent: true });
+              if (Audio) Audio.playBubbleScrub();
+              for (var mi = 0; mi < 6; mi++) {
+                var mudDrop = scene.add.sprite(px, py, 'toys_sheet', 5).setDisplaySize(24, 24).setDepth(48);
+                scene.foregroundFxContainer.add(mudDrop);
+                scene.tweens.add({
+                  targets: mudDrop,
+                  x: px + Phaser.Math.Between(-56, 56),
+                  y: py + Phaser.Math.Between(-48, -14),
+                  alpha: 0,
+                  scale: 0.4,
+                  duration: 460,
+                  onComplete: function () { mudDrop.destroy(); }
+                });
+              }
+              showBilingualToast('MUD SPLASH!', '첨벙! 진흙탕 웅덩이! 부릉이에 진흙이 묻었어요!');
+            } else {
+              if (Types) dispatchAction({ type: Types.ACTIONS.SPLASH_WATER_PUDDLE }, { silent: true });
+              if (Audio) Audio.playWaterSpray();
+              for (var wi = 0; wi < 6; wi++) {
+                var watDrop = hasTownSheet
+                  ? scene.add.sprite(px, py, 'town_props_sheet', 8).setDisplaySize(28, 28).setDepth(48)
+                  : scene.add.sprite(px, py, 'toys_sheet', 15).setDisplaySize(22, 22).setDepth(48);
+                scene.foregroundFxContainer.add(watDrop);
+                scene.tweens.add({
+                  targets: watDrop,
+                  x: px + Phaser.Math.Between(-56, 56),
+                  y: py + Phaser.Math.Between(-54, -14),
+                  alpha: 0,
+                  scale: 0.45,
+                  duration: 460,
+                  onComplete: function () { watDrop.destroy(); }
+                });
+              }
+              scene.spawnBubbleBurst(px, py - 8, 5);
+              showBilingualToast('WATER SPLASH!', '첨벙첨벙! 물웅덩이에서 진흙이 씻겨 내려가요!');
+            }
+            scene.playSquashStretch(spr, 82, 46);
+            scene.syncVroomyMudOverlay(138);
+            if (!fromDrive) {
+              scene.steerVroomyAlongTrackTo(px, py);
+            }
+          };
+
+          spr.on('pointerdown', function (pointer, lx, ly, event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            triggerSplash(false);
+          });
+          scene.townPuddles.push({ x: px, y: py, isMud: isMud, cooldownUntil: 0, onSplash: triggerSplash });
+        };
+        makePuddle(246, 476, true);
+        makePuddle(714, 476, false);
+
+        // Bottom-Left In-Town Garage Toggle (town_props_sheet frame 4) + 5-Car Selector Tray
+        // Added to foregroundFxContainer (depth 52 > vroomyContainer 35 > modeContainer 20) so cars/bubbles NEVER occlude or steal clicks!
+        var garageTray = scene.add.container(308, 382).setDepth(65).setVisible(false);
+        var garageTrayBg = drawRoundedCard(scene, 0, 0, 260, 62, 20, 0xffffff, 0.96, 0x0ea5e9, 4);
+        garageTray.add(garageTrayBg);
+        var garageVariants = [
+          { id: 'red_sport', frame: 0, label: '스포츠' },
+          { id: 'fire_truck', frame: 1, label: '소방차' },
+          { id: 'police_car', frame: 2, label: '경찰차' },
+          { id: 'dump_truck', frame: 3, label: '덤프' },
+          { id: 'rainbow_racer', frame: 4, label: '무지개' }
+        ];
+        garageVariants.forEach(function (gv, gi) {
+          var gx = -100 + gi * 50;
+          var chipSpr = scene.add.sprite(gx, -4, 'cars_sheet', gv.frame).setDisplaySize(42, 42).setInteractive({ useHandCursor: true });
+          var chipLbl = scene.add.text(gx, 21, gv.label, {
+            fontFamily: FONT_STACK, fontSize: '9px', fontStyle: 'bold', color: '#0f172a'
+          }).setOrigin(0.5);
+          chipSpr.on('pointerdown', function (pointer, lx, ly, event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            if (Types) dispatchAction({ type: Types.ACTIONS.SELECT_CAR_VARIANT, variant: gv.id });
+            if (Audio) {
+              if (gv.id === 'fire_truck' || gv.id === 'police_car') Audio.playSiren(gv.id);
+              else Audio.playVroom();
+            }
+            scene.syncVroomyVariantSprite(138);
+            syncSpecialActionBtnIcon();
+            garageTray.setVisible(false);
+          });
+          garageTray.add([chipSpr, chipLbl]);
+        });
+        scene.foregroundFxContainer.add(garageTray);
+
+        var garageBtn = scene.add.container(58, 482).setDepth(66);
+        var garageBg = drawRoundedCard(scene, 0, 0, 72, 70, 22, 0xffffff, 0.95, 0xef4444, 4);
+        var garageIcon = hasTownSheet
+          ? scene.add.sprite(0, -4, 'town_props_sheet', 4).setDisplaySize(50, 50)
+          : scene.add.sprite(0, -4, 'cars_sheet', 0).setDisplaySize(48, 48);
+        var garageLbl = scene.add.text(0, 25, '차고', {
+          fontFamily: FONT_STACK, fontSize: '12px', fontStyle: 'bold', color: '#b91c1c'
+        }).setOrigin(0.5);
+        var garageHit = scene.add.rectangle(0, 0, 80, 78, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+        garageBtn.add([garageBg, garageIcon, garageLbl, garageHit]);
+        scene.foregroundFxContainer.add(garageBtn);
+        garageHit.on('pointerdown', function (pointer, lx, ly, event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          if (Audio) Audio.playPop();
+          scene.playSquashStretch(garageBtn, 1, 1);
+          garageTray.setVisible(!garageTray.visible);
+          if (garageTray.visible && scene.foregroundFxContainer) {
+            scene.foregroundFxContainer.bringToTop(garageTray);
+            scene.foregroundFxContainer.bringToTop(garageBtn);
+          }
+        });
+
+        // Bottom-Right Vehicle Special Action Button (town_props_sheet frames 8 / 9 / 10)
+        var actionBtn = scene.add.container(902, 482).setDepth(66);
+        var actionBg = drawRoundedCard(scene, 0, 0, 74, 70, 22, 0xffffff, 0.95, 0xf59e0b, 4);
+        var actionIcon = hasTownSheet
+          ? scene.add.sprite(0, -4, 'town_props_sheet', 10).setDisplaySize(50, 50)
+          : scene.add.sprite(0, -4, 'cars_sheet', 15).setDisplaySize(48, 48);
+        var actionLbl = scene.add.text(0, 25, '부스터', {
+          fontFamily: FONT_STACK, fontSize: '12px', fontStyle: 'bold', color: '#b45309'
+        }).setOrigin(0.5);
+        var actionHit = scene.add.rectangle(0, 0, 82, 78, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+        actionBtn.add([actionBg, actionIcon, actionLbl, actionHit]);
+        scene.foregroundFxContainer.add(actionBtn);
+
+        var syncSpecialActionBtnIcon = function () {
+          var v = appState ? appState.selectedCarVariant : 'red_sport';
+          if (hasTownSheet) {
+            if (v === 'fire_truck') {
+              actionIcon.setTexture('town_props_sheet', 8).setDisplaySize(52, 52);
+              actionLbl.setText('물대포');
+            } else if (v === 'police_car') {
+              actionIcon.setTexture('town_props_sheet', 9).setDisplaySize(52, 52);
+              actionLbl.setText('사이렌');
+            } else {
+              actionIcon.setTexture('town_props_sheet', 10).setDisplaySize(52, 52);
+              actionLbl.setText(v === 'dump_truck' ? '우르릉' : '부스터');
+            }
+          }
+        };
+        syncSpecialActionBtnIcon();
+
+        actionHit.on('pointerdown', function (pointer, lx, ly, event) {
+          if (event && event.stopPropagation) event.stopPropagation();
+          var v = appState ? appState.selectedCarVariant : 'red_sport';
+          scene.playSquashStretch(actionBtn, 1, 1);
+          if (Types) dispatchAction({ type: Types.ACTIONS.USE_VEHICLE_ACTION, variant: v }, { silent: true });
+          scene.triggerVehicleSpecialVfx(scene.vroomyContainer.x, scene.vroomyContainer.y);
+          if (v === 'fire_truck') {
+            if (Audio) Audio.playWaterSpray();
+            scene.syncVroomyMudOverlay(138);
+            showBilingualToast('FIRE TRUCK SPRAY!', '소방차 쏴아~ 물대포로 진흙 세척!');
+          } else if (v === 'police_car') {
+            if (Audio) Audio.playSiren('police_car');
+            scene.trackBoostTimer = 2400;
+            showBilingualToast('POLICE SIREN TURBO!', '경찰차 삐뽀삐뽀! 초고속 출동!');
+          } else if (v === 'dump_truck') {
+            if (Audio) Audio.playVroom();
+            shakeAppleTree();
+            if (scene.townCollectibles) {
+              for (var ci = 0; ci < scene.townCollectibles.length; ci++) {
+                var colItem = scene.townCollectibles[ci];
+                if (colItem.active && Phaser.Math.Distance.Between(scene.vroomyContainer.x, scene.vroomyContainer.y, colItem.x, colItem.y) < 180) {
+                  colItem.active = false;
+                  colItem.container.setScale(0.01);
+                  scene.spawnBubbleBurst(colItem.x, colItem.y, 5);
+                  break;
+                }
+              }
+            }
+            showBilingualToast('DUMP TRUCK RUMBLE!', '덤프트럭 우르릉! 사과나무 흔들흔들!');
+          } else {
+            scene.activateTurboAndJump();
+            showBilingualToast(v === 'rainbow_racer' ? 'RAINBOW BOOST!' : 'TURBO JUMP!', '부릉부릉! 신나는 점프 부스터!');
+          }
+        });
+
+        // Iridescent Soap-Bubble Collectibles Floating Along the Oval Track (0px overlap with all props/portals/buttons!)
         scene.townCollectibles = [];
         var trackItemDefs = [
-          { angle: 0.04, wordEn: 'APPLE', wordKo: '사과', frame: 9, voiceKey: 'count_1' },
-          { angle: Math.PI * 0.36, wordEn: 'BANANA', wordKo: '바나나', frame: 10, voiceKey: 'count_2' },
-          { angle: Math.PI * 0.72, wordEn: 'DUMP TRUCK', wordKo: '덤프트럭', frame: 3, voiceKey: 'dump_truck' },
-          { angle: Math.PI * 1.02, wordEn: 'STRAWBERRY', wordKo: '딸기', frame: 11, voiceKey: 'count_3' },
-          { angle: -Math.PI * 0.64, wordEn: 'FIRE TRUCK', wordKo: '소방차', frame: 1, voiceKey: 'fire_truck' },
-          { angle: -Math.PI * 0.28, wordEn: 'STAR', wordKo: '반짝반짝 별', frame: 15, voiceKey: 'shape_star' }
+          { angle: 0.16, wordEn: 'APPLE', wordKo: '사과', frame: 9, voiceKey: 'count_1' },
+          { angle: 1.16, wordEn: 'BANANA', wordKo: '바나나', frame: 10, voiceKey: 'count_2' },
+          { angle: 1.98, wordEn: 'DUMP TRUCK', wordKo: '덤프트럭', frame: 3, voiceKey: 'dump_truck' },
+          { angle: 3.00, wordEn: 'STRAWBERRY', wordKo: '딸기', frame: 11, voiceKey: 'count_3' },
+          { angle: -2.20, wordEn: 'FIRE TRUCK', wordKo: '소방차', frame: 1, voiceKey: 'fire_truck' },
+          { angle: -0.96, wordEn: 'STAR', wordKo: '반짝반짝 별', frame: 15, voiceKey: 'shape_star' }
         ];
 
         trackItemDefs.forEach(function (def, idx) {
@@ -10275,6 +13063,7 @@
   function bindMainMenuFlow() {
     var menuOverlay = document.getElementById('main-menu-overlay');
     var homeBtn = document.getElementById('ingame-home-btn');
+    var returnTownBtn = document.getElementById('ingame-return-town-btn');
     var menuCards = document.querySelectorAll('.menu-game-card');
     var menuStickerBtn = document.getElementById('menu-sticker-btn');
     var menuSoundBtn = document.getElementById('menu-sound-btn');
@@ -10415,6 +13204,10 @@
       }
       if (menuOverlay) menuOverlay.classList.remove('hidden');
       if (homeBtn) homeBtn.classList.add('hidden');
+      if (returnTownBtn) returnTownBtn.classList.add('hidden');
+      if (appState && appState.townWorld) {
+        appState.townWorld.returnMode = null;
+      }
       if (Audio && Audio.stopBgm) Audio.stopBgm();
       if (activeScene && activeScene.stopXyloAutoPlay) activeScene.stopXyloAutoPlay();
       if (activeScene && typeof activeScene.spookyCleanup === 'function') {
@@ -10434,6 +13227,10 @@
       currentWorldPage = isSpookyWorldMode(modeId) ? 1 : 0;
       if (menuOverlay) menuOverlay.classList.add('hidden');
       if (homeBtn) homeBtn.classList.remove('hidden');
+      if (modeId === 'town_hub' && appState && appState.townWorld) {
+        appState.townWorld.returnMode = null;
+      }
+      syncReturnTownButton();
       if (activeScene && activeScene.scene && activeScene.scene.isPaused()) {
         activeScene.scene.resume();
       }
@@ -10467,7 +13264,10 @@
             return;
           }
           var m = card.getAttribute('data-mode');
-          if (m) enterGameMode(m);
+          if (m) {
+            if (appState && appState.townWorld) appState.townWorld.returnMode = null;
+            enterGameMode(m);
+          }
         });
       })(menuCards[i]);
     }
@@ -10476,6 +13276,14 @@
       homeBtn.addEventListener('click', function () {
         if (Audio) Audio.playPop();
         openMainMenu();
+      });
+    }
+
+    if (returnTownBtn) {
+      returnTownBtn.addEventListener('click', function () {
+        if (Audio) Audio.playHonk();
+        if (appState && appState.townWorld) appState.townWorld.returnMode = null;
+        enterGameMode('town_hub');
       });
     }
 
@@ -10548,6 +13356,7 @@
     if (Engine && !appState) {
       appState = Engine.createInitialState();
     }
+    restoreWorldStatePersistence();
     bindDomEvents();
     bindMainMenuFlow();
     syncHudFromState();

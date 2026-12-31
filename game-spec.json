@@ -5,7 +5,7 @@
     "subtitle": "루파·모시·부릉이의 부릉부릉 미술·수학 놀이터",
     "targetAge": "2-3",
     "benchmark": ["Lingokids", "Sago Mini Road Trip", "GoodAppMyEdu"],
-    "version": "3.0.0"
+    "version": "3.2.0"
   },
   "uxConfig": {
     "noFail": true,
@@ -116,6 +116,8 @@
     "boo_ghost_back_clean": "assets/boo_ghost_back_clean.png",
     "dokkaebi_king_back_clean": "assets/dokkaebi_king_back_clean.png",
     "shadow_ender_back_clean": "assets/shadow_ender_back_clean.png",
+    "town_props_sheet_clean": "assets/town_props_sheet_clean.png",
+    "dokkaebi_more_sheet_clean": "assets/dokkaebi_more_sheet_clean.png",
     "atlasConfig": {
       "frameWidth": 256,
       "frameHeight": 256,
@@ -363,20 +365,20 @@
     },
     {
       "id": "dokkaebi_magic",
-      "titleEn": "Haunted Hanok Peekaboo Mansion",
+      "titleEn": "Dokkaebi Tip-Peek Hide & Seek House",
       "titleKo": "도깨비 까꿍집",
-      "domain": "cause_effect_play",
+      "domain": "visual_observation",
       "iconKey": "dokkaebi_egg_clean",
-      "description": "어두운 한옥 방 창문·장롱·장독대·병풍 뒤에서 흔들리고 엿보는 도깨비·유령을 2단계 똑똑→까꿍 연출과 정전 번개 라운드로 찾아내는 공포 까꿍집 (Lv.1→4+)"
+      "description": "한옥 방의 장롱·병풍·장독대·궤짝·가마솥 등 여러 오브젝트(5→8개) 뒤에 숨어 뿔·귀·꼬리 끝트머리만 아주 살짝 삐죽 내민 도깨비·유령을 눈으로 찾아내는 진짜 숨바꼭질 (Lv.1→4+)"
     },
     {
       "id": "spooky_door_watch",
-      "titleEn": "Spooky Attic Night Watch",
+      "titleEn": "Knock Knock! Who Is There?",
       "titleKo": "귀신의 집 문 지키기",
-      "domain": "reaction_courage",
+      "domain": "auditory_courage",
       "iconSheet": "spooky_night_sheet",
-      "iconFrame": 8,
-      "description": "한밤중 다락방 창문·나무문·벽장 틈으로 살금살금 기웃거리는 유령·박쥐·도깨비를 타이밍 맞춰 쾅 닫고 랜턴으로 물리쳐 새벽을 맞이하는 스릴 디펜스 (Lv.1→4+)"
+      "iconFrame": 9,
+      "description": "똑똑! 문 너머 목소리와 문틈 빛 힌트를 듣고 엄마·친구이면 문을 열고, 엄마 흉내를 내는 도깨비·귀신이면 황금 방울 방패로 쾅! 잠그는 청각 추리 스릴 놀이 (Lv.1→4+)"
     },
     {
       "id": "spooky_cobweb_forest",
@@ -395,6 +397,33 @@
       "iconSheet": "spooky_night_sheet",
       "iconFrame": 3,
       "description": "번개가 치고 정전되는 으스스한 지하실 석관·마녀 솥에서 달그락거리며 튀어나오는 해골·미라·해골대왕을 빛나는 눈을 노려 와장창 무너뜨리는 스릴 놀이 (Lv.1→4+)"
+    },
+    {
+      "id": "dokkaebi_impostor_mirror",
+      "titleEn": "Magic Mirror Dokkaebi Impostor",
+      "titleKo": "요술거울 가짜 도깨비",
+      "domain": "visual_comparison_thrill",
+      "iconSheet": "dokkaebi_more_sheet",
+      "iconFrame": 0,
+      "description": "루파·모시·부릉이 사이에 변신해 숨은 가짜 도깨비를 요술거울로 비춰 뿔과 장난기 정체를 밝혀내는 관찰 스릴 놀이 (Lv.1→4+)"
+    },
+    {
+      "id": "dokkaebi_flame_escape",
+      "titleEn": "Spirit Flame Night Escape",
+      "titleKo": "도깨비불 밤길 탈출",
+      "domain": "path_memory_thrill",
+      "iconSheet": "dokkaebi_more_sheet",
+      "iconFrame": 6,
+      "description": "대왕 도깨비 추격을 피해 착한 푸른 도깨비불이 안내한 안전한 갈림길을 기억해 선택하고 달빛 마을 대문으로 탈출하는 스릴 놀이 (Lv.1→4+)"
+    },
+    {
+      "id": "dokkaebi_club_rhythm",
+      "titleEn": "Dokkaebi Club Rhythm Duel",
+      "titleKo": "도깨비 방망이 뚝딱!",
+      "domain": "rhythm_memory_thrill",
+      "iconSheet": "dokkaebi_more_sheet",
+      "iconFrame": 11,
+      "description": "달빛 모닥불 앞에서 도깨비가 두드리는 마법 북·방망이·황금방울·장구 박자를 순서대로 따라 쳐서 황금 보물을 뚝딱 쏟아내는 리듬 스릴 대결 (Lv.1→4+)"
     }
   ],
   "colorMixing": {
@@ -617,6 +646,41 @@
     { "id": "sticker_spooky_pumpkin", "nameEn": "Pumpkin Ghost", "nameKo": "호박 도깨비유령", "textureKey": "spooky_night_sheet", "frameIndex": 2, "voiceKey": "spooky_pumpkin" },
     { "id": "sticker_spooky_skeleton", "nameEn": "Rattling Skeleton", "nameKo": "달그락 해골", "textureKey": "spooky_night_sheet", "frameIndex": 3, "voiceKey": "spooky_skeleton" },
     { "id": "sticker_spooky_mummy", "nameEn": "Bandaged Mummy", "nameKo": "붕대 꼬마미라", "textureKey": "spooky_night_sheet", "frameIndex": 4, "voiceKey": "spooky_mummy" },
-    { "id": "sticker_spooky_skeleton_king", "nameEn": "Skeleton King", "nameKo": "황금왕관 해골대왕", "textureKey": "spooky_night_sheet", "frameIndex": 5, "voiceKey": "spooky_skeleton_king" }
-  ]
+    { "id": "sticker_spooky_skeleton_king", "nameEn": "Skeleton King", "nameKo": "황금왕관 해골대왕", "textureKey": "spooky_night_sheet", "frameIndex": 5, "voiceKey": "spooky_skeleton_king" },
+    { "id": "sticker_magic_mirror", "nameEn": "Moon Magic Mirror", "nameKo": "달빛 요술거울", "textureKey": "dokkaebi_more_sheet", "frameIndex": 0, "voiceKey": "spooky_mirror" },
+    { "id": "sticker_red_trick_flame", "nameEn": "Cheeky Red Flame", "nameKo": "장난 붉은 도깨비불", "textureKey": "dokkaebi_more_sheet", "frameIndex": 6, "voiceKey": "spooky_flame" },
+    { "id": "sticker_golden_club", "nameEn": "Golden Dokkaebi Club", "nameKo": "황금 도깨비 방망이", "textureKey": "dokkaebi_more_sheet", "frameIndex": 11, "voiceKey": "spooky_club" }
+  ],
+  "livingTownV1": {
+    "persistenceKey": "GAME_WORLD_STATE_V1",
+    "preservedLegacyKeys": ["GAME_STICKER_SAVE_V1", "game_completed_modes_v1", "GAME_TODDLER_NAME"],
+    "portals": [
+      { "id": "portal_carwash", "targetMode": "art_carwash", "x": 166, "y": 212, "labelKo": "세차장", "labelEn": "Car Wash", "confirmNoAccidentalJump": true },
+      { "id": "portal_fuel", "targetMode": "math_fuel", "x": 826, "y": 214, "labelKo": "과일 주유소", "labelEn": "Fruit Fuel", "confirmNoAccidentalJump": true },
+      { "id": "portal_spooky", "targetMode": "spooky_flashlight", "x": 904, "y": 82, "labelKo": "밤 도깨비 마을", "labelEn": "Night World", "confirmNoAccidentalJump": true }
+    ],
+    "environmentProps": [
+      { "id": "mud_puddle", "frameIndex": 0, "effect": "add_mud", "voiceKo": "철퍽! 진흙탕이다! 세차장 가볼까?" },
+      { "id": "water_puddle", "frameIndex": 1, "effect": "splash_wash", "voiceKo": "첨벙첨벙! 시원한 물웅덩이!" },
+      { "id": "rain_cloud", "frameIndex": 2, "effect": "rain_wash", "voiceKo": "주륵주륵 비가 내려요! 차가 깨끗해져요!" },
+      { "id": "traffic_light", "frameIndex": 3, "effect": "toggle_signal", "voiceKo": "초록불 쌩쌩 출발! 빨간불 잠깐 멈춤!" },
+      { "id": "apple_tree", "frameIndex": 6, "effect": "drop_fruit", "voiceKo": "흔들흔들! 맛있는 과일이 톡 떨어졌어요!" },
+      { "id": "mole_hole", "frameIndex": 7, "effect": "peek_mole", "voiceKo": "까꿍! 두더지 친구가 인사해요!" },
+      { "id": "smiling_sun", "frameIndex": 15, "effect": "sun_sparkle", "voiceKo": "반짝반짝 해님이 활짝 웃어요!" }
+    ],
+    "vehicleActions": {
+      "red_sport": { "actionId": "turbo_jump", "labelKo": "빵빵 점프", "propFrame": 10 },
+      "fire_truck": { "actionId": "water_spray", "labelKo": "물 뿌리기", "propFrame": 8 },
+      "police_car": { "actionId": "siren_flash", "labelKo": "사이렌 출동", "propFrame": 9 },
+      "dump_truck": { "actionId": "dump_shake", "labelKo": "영차 흔들기", "propFrame": 10 },
+      "rainbow_racer": { "actionId": "rainbow_boost", "labelKo": "무지개 부스터", "propFrame": 10 }
+    },
+    "stickerCombos": [
+      { "id": "car_ghost_ride", "groupA": ["car"], "groupB": ["ghost"], "nameKo": "유령이 자동차에 탑승!", "nameEn": "Ghost Car Ride!" },
+      { "id": "dokkaebi_dance", "groupA": ["dokkaebi"], "groupB": ["dokkaebi"], "nameKo": "도깨비 친구들 합동 춤!", "nameEn": "Dokkaebi Dance Party!" },
+      { "id": "friend_eat_fruit", "groupA": ["friend", "car", "dokkaebi", "ghost"], "groupB": ["fruit"], "nameKo": "냠냠 맛있는 과일!", "nameEn": "Yummy Fruit Snack!" },
+      { "id": "fire_extinguish_flame", "groupA": ["fire_truck"], "groupB": ["flame"], "nameKo": "소방차 물대포 치이익!", "nameEn": "Fire Truck Splash!" },
+      { "id": "egg_hatch_friend", "groupA": ["egg"], "groupB": ["egg", "tap", "friend", "dokkaebi", "car"], "nameKo": "똑똑! 알에서 친구 부화!", "nameEn": "Egg Hatch Surprise!" }
+    ]
+  }
 }

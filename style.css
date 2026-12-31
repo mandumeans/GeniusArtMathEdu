@@ -658,6 +658,76 @@ html, body {
   animation: stickerDanceParty 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 2;
 }
 
+@keyframes stickerComboRide {
+  0%, 100% { transform: translate(-50%, -50%) translateX(0) rotate(0deg); }
+  25% { transform: translate(-50%, -50%) translateX(-28px) rotate(-6deg); }
+  55% { transform: translate(-50%, -50%) translateX(34px) rotate(6deg); }
+  80% { transform: translate(-50%, -50%) translateX(-12px) rotate(-3deg); }
+}
+
+@keyframes stickerComboMunch {
+  0%, 100% { transform: translate(-50%, -50%) scale(1, 1); }
+  25% { transform: translate(-50%, -50%) scale(1.22, 0.82); }
+  50% { transform: translate(-50%, -50%) scale(0.92, 1.18); }
+  75% { transform: translate(-50%, -50%) scale(1.14, 0.88); }
+}
+
+@keyframes stickerComboShrink {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  35% { transform: translate(-50%, -50%) scale(0.45) rotate(-14deg); opacity: 0.72; }
+  70% { transform: translate(-50%, -50%) scale(0.55) rotate(10deg); opacity: 0.84; }
+}
+
+@keyframes stickerEggShake {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+  20% { transform: translate(-50%, -50%) rotate(-16deg) scale(1.06); }
+  40% { transform: translate(-50%, -50%) rotate(15deg) scale(1.08); }
+  60% { transform: translate(-50%, -50%) rotate(-12deg) scale(1.05); }
+  80% { transform: translate(-50%, -50%) rotate(10deg) scale(1.03); }
+}
+
+@keyframes stickerHatchPop {
+  0% { transform: translate(-50%, -50%) scale(0.35); }
+  55% { transform: translate(-50%, -50%) scale(1.32) translateY(-10px); }
+  100% { transform: translate(-50%, -50%) scale(1.06); }
+}
+
+.placed-sandbox-sticker.combo-ride {
+  animation: stickerComboRide 0.9s ease-in-out 2;
+}
+
+.placed-sandbox-sticker.combo-munch {
+  animation: stickerComboMunch 0.55s ease-in-out 2;
+}
+
+.placed-sandbox-sticker.combo-shrink {
+  animation: stickerComboShrink 0.9s ease-in-out 1;
+}
+
+.placed-sandbox-sticker.combo-egg-shake {
+  animation: stickerEggShake 0.55s ease-in-out 1;
+}
+
+.placed-sandbox-sticker.combo-hatch-pop {
+  animation: stickerHatchPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+}
+
+.sticker-combo-burst {
+  position: absolute;
+  pointer-events: none;
+  font-size: 1.55rem;
+  transform: translate(-50%, -50%);
+  animation: stickerComboBurstFloat 0.95s ease-out forwards;
+  z-index: 20;
+  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.45));
+}
+
+@keyframes stickerComboBurstFloat {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  25% { opacity: 1; transform: translate(-50%, -95%) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -175%) scale(0.95); }
+}
+
 .sticker-sandbox-stage {
   position: relative;
   width: 100%;
@@ -1459,6 +1529,35 @@ body {
   display: none !important;
 }
 
+.ingame-return-town-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 12px));
+  right: max(158px, env(safe-area-inset-right, 158px));
+  left: auto;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.32);
+  transition: transform 0.14s ease;
+}
+.ingame-return-town-btn:active {
+  transform: scale(0.93);
+}
+.ingame-return-town-btn.hidden {
+  display: none !important;
+}
+
 .main-menu-overlay {
   position: fixed;
   top: 0;
@@ -1684,8 +1783,8 @@ body {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .menu-game-card {
@@ -1722,20 +1821,24 @@ body {
 }
 .menu-game-card.spooky-card {
   background: linear-gradient(180deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.94) 58%, rgba(76, 29, 149, 0.96) 100%);
-  border: 3px solid #a855f7;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border: 2.5px solid #a855f7;
+  padding: 5px 6px;
+  gap: 2px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .menu-game-card.spooky-card.featured .mode-icon-slot {
-  width: clamp(64px, 14.5vh, 118px);
-  height: clamp(64px, 14.5vh, 118px);
+  width: clamp(46px, 10.2vh, 80px);
+  height: clamp(46px, 10.2vh, 80px);
 }
 .menu-game-card.spooky-card .card-title {
   color: #fef08a;
-  font-size: clamp(15px, 2.3vh, 20px);
+  font-size: clamp(13px, 2vh, 17px);
+  line-height: 1.15;
   text-shadow: 0 2px 4px rgba(15, 23, 42, 0.8);
 }
 .menu-game-card.spooky-card .card-sub {
-  font-size: clamp(11px, 1.5vh, 13px);
+  font-size: clamp(10px, 1.35vh, 12px);
+  line-height: 1.15;
   font-weight: 700;
   color: #ddd6fe;
   text-align: center;

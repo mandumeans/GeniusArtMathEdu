@@ -256,9 +256,9 @@ function runEngineTests() {
     assert.strictEqual(s.xylophone.lastSongCompleted, true);
   });
 
-  test('16. All 22 Playlearning & Dokkaebi Spooky modes exist in MODE_LIST and SWITCH_MODE transitions cleanly across all 22', function () {
-    assert.strictEqual(GameTypes.MODE_LIST.length, 22, 'GameTypes.MODE_LIST must contain exactly 22 modes');
-    assert.strictEqual(GameTypes.STICKER_IDS.length, 30, 'GameTypes.STICKER_IDS must contain all 30 stickers (16 base + 14 Dokkaebi/Spooky)');
+  test('16. All 25 Playlearning & Dokkaebi Spooky modes exist in MODE_LIST and SWITCH_MODE transitions cleanly across all 25', function () {
+    assert.strictEqual(GameTypes.MODE_LIST.length, 25, 'GameTypes.MODE_LIST must contain exactly 25 modes');
+    assert.strictEqual(GameTypes.STICKER_IDS.length, 33, 'GameTypes.STICKER_IDS must contain all 33 stickers (16 base + 17 Dokkaebi/Spooky)');
     var s = GameEngine.createInitialState();
     GameTypes.MODE_LIST.forEach(function (modeId) {
       s = GameEngine.dispatch(s, { type: ACTIONS.SWITCH_MODE, mode: modeId });
@@ -269,11 +269,122 @@ function runEngineTests() {
     s = GameEngine.dispatch(s, { type: ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_shadow_ender' });
     s = GameEngine.dispatch(s, { type: ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_spooky_spider' });
     s = GameEngine.dispatch(s, { type: ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_spooky_skeleton_king' });
+    s = GameEngine.dispatch(s, { type: ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_magic_mirror' });
+    s = GameEngine.dispatch(s, { type: ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_red_trick_flame' });
+    s = GameEngine.dispatch(s, { type: ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_golden_club' });
     assert.ok(s.unlockedStickers.indexOf('sticker_dokkaebi_creep') !== -1);
     assert.ok(s.unlockedStickers.indexOf('sticker_shadow_ender') !== -1);
     assert.ok(s.unlockedStickers.indexOf('sticker_spooky_spider') !== -1);
     assert.ok(s.unlockedStickers.indexOf('sticker_spooky_skeleton_king') !== -1);
+    assert.ok(s.unlockedStickers.indexOf('sticker_magic_mirror') !== -1);
+    assert.ok(s.unlockedStickers.indexOf('sticker_red_trick_flame') !== -1);
+    assert.ok(s.unlockedStickers.indexOf('sticker_golden_club') !== -1);
     assert.strictEqual(GameTypes.validateStateInvariants(s).valid, true);
+  });
+
+  test('17. SPLASH_MUD_PUDDLE & SPLASH_WATER_PUDDLE preserve custom paint & decals', function () {
+    var s = GameEngine.createInitialState();
+    s = GameEngine.dispatch(s, { type: ACTIONS.APPLY_CAR_PAINT, color: 'green', replace: true });
+    s = GameEngine.dispatch(s, { type: ACTIONS.ADD_CAR_DECAL, decalId: 'star_booster' });
+    assert.strictEqual(s.carwash.mudLevel, 0);
+    assert.strictEqual(s.carwash.paintColor, 'green');
+
+    s = GameEngine.dispatch(s, { type: ACTIONS.SPLASH_MUD_PUDDLE });
+    assert.strictEqual(s.carwash.mudLevel, 35);
+    assert.strictEqual(s.carwash.isClean, false);
+    assert.strictEqual(s.carwash.paintColor, 'green');
+    assert.strictEqual(s.carwash.hasCustomPaint, true);
+    assert.deepStrictEqual(s.carwash.decals, ['star_booster']);
+    assert.strictEqual(s.townWorld.mudSplashes, 1);
+
+    s = GameEngine.dispatch(s, { type: ACTIONS.SPLASH_WATER_PUDDLE });
+    assert.strictEqual(s.carwash.mudLevel, 0);
+    assert.strictEqual(s.carwash.isClean, true);
+    assert.strictEqual(s.carwash.paintColor, 'green');
+    assert.strictEqual(s.carwash.hasCustomPaint, true);
+    assert.deepStrictEqual(s.carwash.decals, ['star_booster']);
+    assert.strictEqual(s.townWorld.waterSplashes, 1);
+  });
+
+  test('18. TRIGGER_TOWN_PROP, USE_VEHICLE_ACTION, TRIGGER_STICKER_COMBO, COMPLETE_CAR_ASSEMBLY & keepPaint option', function () {
+    var s = GameEngine.createInitialState();
+    s = GameEngine.dispatch(s, { type: ACTIONS.APPLY_CAR_PAINT, color: 'purple', replace: true });
+    s = GameEngine.dispatch(s, { type: ACTIONS.SELECT_CAR_VARIANT, variant: 'police_car', keepPaint: true });
+    assert.strictEqual(s.selectedCarVariant, 'police_car');
+    assert.strictEqual(s.carwash.paintColor, 'purple');
+    assert.strictEqual(s.carwash.hasCustomPaint, true);
+
+    s = GameEngine.dispatch(s, { type: ACTIONS.SPLASH_MUD_PUDDLE, amount: 80 });
+    s = GameEngine.dispatch(s, { type: ACTIONS.TRIGGER_TOWN_PROP, prop: 'cloud' });
+    assert.strictEqual(s.carwash.mudLevel, 30);
+    s = GameEngine.dispatch(s, { type: ACTIONS.TRIGGER_TOWN_PROP, prop: 'sun' });
+    s = GameEngine.dispatch(s, { type: ACTIONS.TRIGGER_TOWN_PROP, prop: 'tree' });
+    s = GameEngine.dispatch(s, { type: ACTIONS.TRIGGER_TOWN_PROP, prop: 'mole' });
+    assert.strictEqual(s.townWorld.trafficLightGreen, true);
+    s = GameEngine.dispatch(s, { type: ACTIONS.TRIGGER_TOWN_PROP, prop: 'traffic_light' });
+    assert.strictEqual(s.townWorld.trafficLightGreen, false);
+    assert.strictEqual(s.townWorld.propTaps, 5);
+
+    s = GameEngine.dispatch(s, { type: ACTIONS.USE_VEHICLE_ACTION, variant: 'fire_truck' });
+    assert.strictEqual(s.carwash.mudLevel, 0);
+    assert.strictEqual(s.carwash.isClean, true);
+    assert.strictEqual(s.townWorld.vehicleActionsUsed, 1);
+
+    GameTypes.STICKER_COMBO_IDS.forEach(function (cid) {
+      s = GameEngine.dispatch(s, { type: ACTIONS.TRIGGER_STICKER_COMBO, comboId: cid });
+    });
+    assert.strictEqual(s.townWorld.stickerCombosTriggered, GameTypes.STICKER_COMBO_IDS.length);
+
+    var stickerCountBefore = s.unlockedStickers.length;
+    s = GameEngine.dispatch(s, { type: ACTIONS.COMPLETE_CAR_ASSEMBLY, variant: 'dump_truck' });
+    assert.strictEqual(s.selectedCarVariant, 'dump_truck');
+    assert.ok(s.unlockedStickers.length >= stickerCountBefore);
+    assert.strictEqual(GameTypes.validateStateInvariants(s).valid, true);
+  });
+
+  test('19. HYDRATE_WORLD_STATE roundtrips cleanly and safely sanitizes corrupted data', function () {
+    var src = GameEngine.createInitialState();
+    src = GameEngine.dispatch(src, { type: ACTIONS.SELECT_CAR_VARIANT, variant: 'police_car' });
+    src = GameEngine.dispatch(src, { type: ACTIONS.APPLY_CAR_PAINT, color: 'blue', replace: true });
+    src = GameEngine.dispatch(src, { type: ACTIONS.ADD_CAR_DECAL, decalId: 'trophy' });
+    src = GameEngine.dispatch(src, { type: ACTIONS.SPLASH_MUD_PUDDLE, amount: 40 });
+    src = GameEngine.dispatch(src, { type: ACTIONS.TRIGGER_TOWN_PROP, prop: 'traffic_light' });
+    src = GameEngine.dispatch(src, { type: ACTIONS.TRIGGER_STICKER_COMBO, comboId: 'egg_hatch_friend' });
+
+    var restored = GameEngine.createInitialState();
+    restored = GameEngine.dispatch(restored, { type: ACTIONS.HYDRATE_WORLD_STATE, snapshot: JSON.parse(JSON.stringify(src)) });
+    assert.strictEqual(restored.selectedCarVariant, 'police_car');
+    assert.strictEqual(restored.carwash.paintColor, 'blue');
+    assert.strictEqual(restored.carwash.hasCustomPaint, true);
+    assert.strictEqual(restored.carwash.mudLevel, 40);
+    assert.deepStrictEqual(restored.carwash.decals, ['trophy']);
+    assert.strictEqual(restored.townWorld.trafficLightGreen, false);
+    assert.strictEqual(restored.townWorld.stickerCombosTriggered, 1);
+    assert.strictEqual(GameTypes.validateStateInvariants(restored).valid, true);
+
+    // Corrupted snapshot must NEVER throw or violate invariants
+    var safe = GameEngine.createInitialState();
+    safe = GameEngine.dispatch(safe, {
+      type: ACTIONS.HYDRATE_WORLD_STATE,
+      snapshot: {
+        selectedCarVariant: 'ufo_999',
+        stars: -500,
+        carwash: { mudLevel: 999, foamLevel: -12, paintColor: 'invisible', appliedPrimaries: ['neon'], decals: ['', 123, 'a', 'b', 'c', 'd', 'e', 'f', 'g'], washCycles: NaN },
+        eduMetrics: { artColorScore: -1, mathCountScore: 'bad', shapeLogicScore: Infinity, bilingualWords: 7.9, fineMotorTaps: -99 },
+        unlockedStickers: ['fake_sticker', 'sticker_vroomy_red', 'sticker_vroomy_red'],
+        townWorld: { returnMode: 'hacked_mode', propTaps: -4, mudSplashes: 'oops', trafficLightGreen: 'yes' }
+      }
+    });
+    assert.strictEqual(safe.selectedCarVariant, CAR_VARIANTS.RED_SPORT);
+    assert.strictEqual(safe.carwash.mudLevel, 100);
+    assert.strictEqual(safe.carwash.foamLevel, 0);
+    assert.strictEqual(safe.carwash.paintColor, 'red');
+    assert.strictEqual(safe.carwash.decals.length, 6);
+    assert.strictEqual(safe.unlockedStickers.length, 1);
+    assert.strictEqual(safe.townWorld.returnMode, null);
+    assert.strictEqual(safe.townWorld.trafficLightGreen, true);
+    assert.strictEqual(safe.eduMetrics.bilingualWords, 7);
+    assert.strictEqual(GameTypes.validateStateInvariants(safe).valid, true);
   });
 
   console.log('=== ALL ' + passed + ' ENGINE UNIT TESTS PASSED ===');

@@ -585,10 +585,30 @@
   }
 
   // Luigi's-Mansion / Boo Haunted House LFO-Vibrato Ghost Theremin ("Oooooh~")
-  function playSpookyCreep() {
-    playTone(415, 'sine', 0.28, 0, 0.13, 587, { vibratoHz: 6.5, vibratoDepth: 16, echo: 0.65, attackSec: 0.04 });
-    playTone(587, 'sine', 0.30, 0.24, 0.13, 370, { vibratoHz: 7.2, vibratoDepth: 18, echo: 0.65, attackSec: 0.03 });
-    playTone(370, 'triangle', 0.28, 0.50, 0.09, 466, { vibratoHz: 6.0, vibratoDepth: 14, filterType: 'lowpass', filterFreq: 1200, echo: 0.6 });
+  function playSpookyCreep(opts) {
+    var o = opts || {};
+    var isLow = Boolean(o.lowLayer);
+    var mul = isLow ? 0.5 : 1.0;
+    var g = isLow ? 0.065 : 0.13;
+    playTone(415 * mul, 'sine', isLow ? 0.42 : 0.28, 0, g, 587 * mul, { vibratoHz: 6.5, vibratoDepth: isLow ? 10 : 16, echo: 0.65, attackSec: 0.04 });
+    playTone(587 * mul, 'sine', isLow ? 0.46 : 0.30, 0.24, g, 370 * mul, { vibratoHz: 7.2, vibratoDepth: isLow ? 11 : 18, echo: 0.65, attackSec: 0.03 });
+    playTone(370 * mul, 'triangle', isLow ? 0.42 : 0.28, 0.50, g * 0.72, 466 * mul, { vibratoHz: 6.0, vibratoDepth: isLow ? 8 : 14, filterType: 'lowpass', filterFreq: isLow ? 620 : 1200, echo: 0.6 });
+  }
+
+  // Genuine Wooden Door Knock ("Ttok! Ttok! Ttok!" 3 hits at 0ms / 240ms / 480ms)
+  function playDoorKnock() {
+    var hits = [0, 0.24, 0.48];
+    for (var i = 0; i < hits.length; i++) {
+      var t = hits[i];
+      var pitchJitter = i === 1 ? 0.96 : (i === 2 ? 1.03 : 1.0);
+      playTone(190 * pitchJitter, 'triangle', 0.095, t, 0.28, 115 * pitchJitter, {
+        filterType: 'lowpass', filterFreq: 540, attackSec: 0.003, echo: 0.18
+      });
+      playTone(98 * pitchJitter, 'sine', 0.085, t, 0.18, 62 * pitchJitter, {
+        attackSec: 0.003
+      });
+      playFilteredNoise(0.065, t, 'bandpass', 680 * pitchJitter, 320 * pitchJitter, 2.2, 0.26);
+    }
   }
 
   // Enderman-Inspired Spectral Violet Teleport ("Vwoop-Bzzzt!" + Crystal Sparkle)
@@ -762,6 +782,43 @@
     playWarmMarimba(1174.66, 0.22, 0.15, 0.20);
   }
 
+  // Korean Traditional Buk (Big Round Drum — Deep Warm Boom + Leather Rim)
+  function playBukDrum() {
+    playTone(126, 'sine', 0.28, 0, 0.34, 58, { attackSec: 0.004 });
+    playTone(192, 'triangle', 0.14, 0, 0.16, 94, { attackSec: 0.003 });
+    playFilteredNoise(0.06, 0, 'lowpass', 480, 160, 0.9, 0.18);
+  }
+
+  // Golden Dokkaebi Bangmangi Club Beat ("Ddook-ddak!" Crisp Wood Knock + Sparkle Ping)
+  function playDokkaebiClubBeat() {
+    playTone(340, 'triangle', 0.11, 0, 0.24, 150, { attackSec: 0.002 });
+    playFilteredNoise(0.045, 0, 'bandpass', 1300, 620, 2.0, 0.18);
+    playWarmMarimba(659.25, 0.02, 0.14, 0.18);
+    playWarmMarimba(987.77, 0.075, 0.10, 0.16);
+  }
+
+  // Korean Golden Temple Spirit Bell (Pure Resonant Shimmering Harmonic Chime)
+  function playSpiritBell() {
+    playTone(784.0, 'sine', 0.56, 0, 0.20, 780.0, { attackSec: 0.004, echo: 0.45 });
+    playTone(1568.0, 'sine', 0.38, 0.004, 0.11, 1560.0, { attackSec: 0.003, echo: 0.38 });
+    playTone(2352.0, 'triangle', 0.22, 0.008, 0.07, 2340.0, { attackSec: 0.002 });
+  }
+
+  // Korean Hourglass Janggu Drum ("Deong-gi-deok!" Bright Slap + Hollow Warm Resonance)
+  function playJangguBeat() {
+    playTone(248, 'triangle', 0.12, 0, 0.22, 132, { attackSec: 0.002 });
+    playTone(540, 'sine', 0.09, 0.055, 0.19, 320, { attackSec: 0.002 });
+    playFilteredNoise(0.055, 0.055, 'bandpass', 2100, 980, 1.8, 0.16);
+  }
+
+  // Moonlit Magic Mirror Scan (Crystalline Rising Sweep + Shimmer Chord)
+  function playMagicMirrorScan() {
+    playTone(523.25, 'sine', 0.22, 0, 0.12, 1174.66, { attackSec: 0.015, echo: 0.42 });
+    playWarmMarimba(1046.5, 0.09, 0.11, 0.24);
+    playWarmMarimba(1318.5, 0.15, 0.12, 0.28);
+    playFilteredNoise(0.14, 0.02, 'bandpass', 2800, 4200, 2.5, 0.07);
+  }
+
   var BGM_PATTERNS = {
     town_hub: [
       { mel: 523.25, bass: 130.81 }, { mel: 659.25, bass: 0 },
@@ -856,6 +913,24 @@
       { mel: 440.00, bass: 110.00 }, { mel: 392.00, bass: 0 },
       { mel: 329.63, bass: 130.81 }, { mel: 293.66, bass: 0 },
       { mel: 261.63, bass: 98.00 }, { mel: 329.63, bass: 0 }
+    ],
+    dokkaebi_impostor_mirror: [
+      { mel: 523.25, bass: 130.81 }, { mel: 622.25, bass: 0 },
+      { mel: 587.33, bass: 146.83 }, { mel: 493.88, bass: 0 },
+      { mel: 523.25, bass: 130.81 }, { mel: 0, bass: 196.00 },
+      { mel: 440.00, bass: 110.00 }, { mel: 392.00, bass: 0 }
+    ],
+    dokkaebi_flame_escape: [
+      { mel: 440.00, bass: 110.00 }, { mel: 523.25, bass: 130.81 },
+      { mel: 587.33, bass: 146.83 }, { mel: 523.25, bass: 0 },
+      { mel: 493.88, bass: 123.47 }, { mel: 440.00, bass: 110.00 },
+      { mel: 392.00, bass: 98.00 }, { mel: 440.00, bass: 0 }
+    ],
+    dokkaebi_club_rhythm: [
+      { mel: 0, bass: 110.00 }, { mel: 0, bass: 0 },
+      { mel: 0, bass: 146.83 }, { mel: 0, bass: 0 },
+      { mel: 0, bass: 130.81 }, { mel: 0, bass: 0 },
+      { mel: 0, bass: 164.81 }, { mel: 0, bass: 0 }
     ]
   };
 
@@ -953,6 +1028,63 @@
         uKo.volume = 0.98;
         window.speechSynthesis.speak(uKo);
       }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Korean-ONLY Visitor Voice for "똑똑! 누구세요?" (Zero English fallback! Verified cachedKoVoice ONLY!)
+  function speakVisitorVoice(koText, isGhost, level) {
+    if (muted || typeof window === 'undefined' || !koText) {
+      return false;
+    }
+    var lv = Math.max(1, Number(level) || 1);
+    var now = Date.now();
+    lastSpeakTimestamp = now;
+    speechDuckUntil = now + 3400;
+
+    // Distinct Web Audio cue BEFORE/UNDER voice so 3yo hears Mom vs Ghost immediately!
+    if (isGhost) {
+      playSpookyCreep({ lowLayer: true });
+      playTone(64, 'sine', 1.05, 0, 0.10, 44, { filterType: 'lowpass', filterFreq: 180, echo: 0.55, attackSec: 0.04 });
+      playTone(96, 'triangle', 0.92, 0.06, 0.055, 68, {
+        vibratoHz: 5.5, vibratoDepth: 6, filterType: 'lowpass', filterFreq: 280, echo: 0.6, attackSec: 0.05
+      });
+    } else {
+      playWarmMarimba(659.25, 0, 0.14, 0.32);
+      playWarmMarimba(987.77, 0.045, 0.09, 0.26);
+    }
+
+    if (!('speechSynthesis' in window)) {
+      return false;
+    }
+    try {
+      refreshPreferredVoices();
+      // Strict Korean-ONLY speech: always force Korean locale and attach preferred Korean voice if loaded.
+      window.speechSynthesis.cancel();
+      var uKo = new window.SpeechSynthesisUtterance(String(koText));
+      uKo.lang = 'ko-KR';
+      if (cachedKoVoice) {
+        uKo.voice = cachedKoVoice;
+      }
+      uKo.volume = 1.0;
+      if (isGhost) {
+        if (lv === 1) {
+          uKo.pitch = 0.42;
+          uKo.rate = 0.76;
+        } else if (lv === 2) {
+          uKo.pitch = 0.50;
+          uKo.rate = 0.80;
+        } else {
+          uKo.pitch = 0.58;
+          uKo.rate = 0.84;
+        }
+      } else {
+        uKo.pitch = 1.26;
+        uKo.rate = 0.96;
+      }
+      window.speechSynthesis.speak(uKo);
       return true;
     } catch (e) {
       return false;
@@ -1061,6 +1193,13 @@
     playJumpScareSting: playJumpScareSting,
     playArcadeShot: playArcadeShot,
     playArcadeReload: playArcadeReload,
+    playBukDrum: playBukDrum,
+    playDokkaebiClubBeat: playDokkaebiClubBeat,
+    playSpiritBell: playSpiritBell,
+    playJangguBeat: playJangguBeat,
+    playMagicMirrorScan: playMagicMirrorScan,
+    playDoorKnock: playDoorKnock,
+    speakVisitorVoice: speakVisitorVoice,
     setBgmMode: setBgmMode,
     startHappyBgm: startHappyBgm,
     stopBgm: stopBgm,

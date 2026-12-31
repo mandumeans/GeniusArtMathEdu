@@ -33,7 +33,10 @@
     DOKKAEBI_MAGIC: 'dokkaebi_magic',
     SPOOKY_DOOR_WATCH: 'spooky_door_watch',
     SPOOKY_COBWEB_FOREST: 'spooky_cobweb_forest',
-    SPOOKY_SKELETON_CRYPT: 'spooky_skeleton_crypt'
+    SPOOKY_SKELETON_CRYPT: 'spooky_skeleton_crypt',
+    DOKKAEBI_IMPOSTOR_MIRROR: 'dokkaebi_impostor_mirror',
+    DOKKAEBI_FLAME_ESCAPE: 'dokkaebi_flame_escape',
+    DOKKAEBI_CLUB_RHYTHM: 'dokkaebi_club_rhythm'
   });
 
   var MODE_LIST = Object.freeze([
@@ -58,7 +61,10 @@
     MODES.DOKKAEBI_MAGIC,
     MODES.SPOOKY_DOOR_WATCH,
     MODES.SPOOKY_COBWEB_FOREST,
-    MODES.SPOOKY_SKELETON_CRYPT
+    MODES.SPOOKY_SKELETON_CRYPT,
+    MODES.DOKKAEBI_IMPOSTOR_MIRROR,
+    MODES.DOKKAEBI_FLAME_ESCAPE,
+    MODES.DOKKAEBI_CLUB_RHYTHM
   ]);
 
   var CHARACTER_IDS = Object.freeze(['lupa', 'mossi', 'vroomy']);
@@ -205,7 +211,10 @@
     'sticker_spooky_pumpkin',
     'sticker_spooky_skeleton',
     'sticker_spooky_mummy',
-    'sticker_spooky_skeleton_king'
+    'sticker_spooky_skeleton_king',
+    'sticker_magic_mirror',
+    'sticker_red_trick_flame',
+    'sticker_golden_club'
   ]);
 
   // Mobile Touch-First UX & Parental Gate Compatibility Constants
@@ -230,12 +239,37 @@
 
   var XYLOPHONE_SOUND_MODES = Object.freeze(['xylophone', 'horn', 'animal']);
 
+  var TOWN_PROP_IDS = Object.freeze([
+    'sun',
+    'cloud',
+    'tree',
+    'mole',
+    'traffic_light',
+    'mud_puddle',
+    'water_puddle'
+  ]);
+
+  var STICKER_COMBO_IDS = Object.freeze([
+    'car_ghost_ride',
+    'dokkaebi_dance',
+    'friend_eat_fruit',
+    'fire_extinguish_flame',
+    'egg_hatch_friend'
+  ]);
+
   var ACTIONS = Object.freeze({
     SWITCH_MODE: 'SWITCH_MODE',
     TAP_WORLD: 'TAP_WORLD',
     POP_TOWN_BUBBLE: 'POP_TOWN_BUBBLE',
     TAP_CHARACTER: 'TAP_CHARACTER',
     SELECT_CAR_VARIANT: 'SELECT_CAR_VARIANT',
+    COMPLETE_CAR_ASSEMBLY: 'COMPLETE_CAR_ASSEMBLY',
+    SPLASH_MUD_PUDDLE: 'SPLASH_MUD_PUDDLE',
+    SPLASH_WATER_PUDDLE: 'SPLASH_WATER_PUDDLE',
+    TRIGGER_TOWN_PROP: 'TRIGGER_TOWN_PROP',
+    USE_VEHICLE_ACTION: 'USE_VEHICLE_ACTION',
+    TRIGGER_STICKER_COMBO: 'TRIGGER_STICKER_COMBO',
+    HYDRATE_WORLD_STATE: 'HYDRATE_WORLD_STATE',
     SCRUB_CAR_MUD: 'SCRUB_CAR_MUD',
     RINSE_CAR_FOAM: 'RINSE_CAR_FOAM',
     APPLY_CAR_PAINT: 'APPLY_CAR_PAINT',
@@ -393,6 +427,15 @@
         songProgress: 0,
         soundMode: 'xylophone'
       },
+      townWorld: {
+        returnMode: null,
+        propTaps: 0,
+        mudSplashes: 0,
+        waterSplashes: 0,
+        vehicleActionsUsed: 0,
+        stickerCombosTriggered: 0,
+        trafficLightGreen: true
+      },
       unlockedStickers: [],
       stickerBookOpen: false,
       parentalReportOpen: false,
@@ -487,6 +530,23 @@
         errors.push('Invalid xylophone.soundMode: ' + String(state.xylophone.soundMode));
       }
     }
+    if (!state.townWorld || typeof state.townWorld !== 'object') {
+      errors.push('Missing townWorld state');
+    } else {
+      if (state.townWorld.returnMode !== null && MODE_LIST.indexOf(state.townWorld.returnMode) === -1) {
+        errors.push('Invalid townWorld.returnMode: ' + String(state.townWorld.returnMode));
+      }
+      var twNumeric = ['propTaps', 'mudSplashes', 'waterSplashes', 'vehicleActionsUsed', 'stickerCombosTriggered'];
+      for (var twi = 0; twi < twNumeric.length; twi++) {
+        var twk = twNumeric[twi];
+        if (!isFiniteNumber(state.townWorld[twk]) || state.townWorld[twk] < 0) {
+          errors.push('townWorld.' + twk + ' must be finite >= 0');
+        }
+      }
+      if (typeof state.townWorld.trafficLightGreen !== 'boolean') {
+        errors.push('townWorld.trafficLightGreen must be boolean');
+      }
+    }
     if (typeof state.parentalReportOpen !== 'boolean') {
       errors.push('parentalReportOpen must be boolean');
     }
@@ -547,6 +607,8 @@
     XYLOPHONE_NOTES: XYLOPHONE_NOTES,
     RHYTHM_SONGS: RHYTHM_SONGS,
     XYLOPHONE_SOUND_MODES: XYLOPHONE_SOUND_MODES,
+    TOWN_PROP_IDS: TOWN_PROP_IDS,
+    STICKER_COMBO_IDS: STICKER_COMBO_IDS,
     PHONICS_ALPHABET: PHONICS_ALPHABET,
     STICKER_IDS: STICKER_IDS,
     MAGNETIC_SNAP_RADIUS: MAGNETIC_SNAP_RADIUS,

@@ -90,7 +90,7 @@
             <rect x="10.2" y="5" width="3.6" height="16" fill="#FDE047"/>
             <path d="M12 5c-2.2-3.2-5.5-2.6-5.5-.5S9.5 5 12 5zm0 0c2.2-3.2 5.5-2.6 5.5-.5S14.5 5 12 5z" fill="#FDE047" stroke="#9D174D" stroke-width="1.4"/>
           </svg>
-          <span id="sticker-count-val">0/30</span>
+          <span id="sticker-count-val">0/33</span>
         </button>
       </div>
 
@@ -180,6 +180,12 @@
           <span>메뉴</span>
         </button>
 
+        <!-- Floating Return-to-Town Button (Visible when visiting a mode from Town Hub portals) -->
+        <button id="ingame-return-town-btn" class="ingame-return-town-btn hidden" type="button" aria-label="타운으로 돌아가기">
+          <span aria-hidden="true">🚗</span>
+          <span>타운</span>
+        </button>
+
         <!-- Fullscreen 2-Page World Hub Overlay (Page 1: Playground 16 | Page 2: Spooky Dokkaebi World) -->
         <div id="main-menu-overlay" class="main-menu-overlay" data-world-page="0">
           <div class="main-menu-topbar">
@@ -207,7 +213,7 @@
               <span class="menu-util-pill stars">⭐ <strong id="menu-star-count">0</strong></span>
               <button id="menu-sticker-btn" class="menu-util-pill sticker" type="button">
                 <span id="menu-sticker-label">🎁 스티커북</span>
-                <strong id="menu-sticker-count">0/30</strong>
+                <strong id="menu-sticker-count">0/33</strong>
               </button>
               <button id="menu-sound-btn" class="menu-util-pill" type="button">🔊 소리</button>
               <button id="menu-fs-btn" class="menu-util-pill" type="button">⛶ 전체화면</button>
@@ -243,7 +249,7 @@
                 </div>
               </section>
 
-              <!-- PAGE 2: Dedicated Moonlit Spooky & Dokkaebi World (Clean 3x2 Grid of 6 Modes!) -->
+              <!-- PAGE 2: Dedicated Moonlit Spooky & Dokkaebi World (Clean 3x3 Grid of 9 Modes!) -->
               <section id="world-page-spooky" class="world-page-pane spooky-pane" aria-label="2페이지 으스스 도깨비 월드">
                 <div class="spooky-world-body">
                   <div id="spooky-menu-grid" class="main-menu-grid spooky-grid">
@@ -260,12 +266,12 @@
                     <button class="menu-game-card spooky-card featured" data-mode="dokkaebi_magic" data-req-clears="0" type="button">
                       <span class="mode-icon-slot" data-single-key="boo_ghost_creep_clean"></span>
                       <span class="card-title">도깨비 까꿍집</span>
-                      <span class="card-sub">삐걱이는 한옥 방 숨은 귀신 찾기</span>
+                      <span class="card-sub">가구 뒤 삐죽! 숨은 도깨비 찾기</span>
                     </button>
                     <button class="menu-game-card spooky-card featured" data-mode="spooky_door_watch" data-req-clears="0" type="button">
                       <span class="mode-icon-slot" data-spooky-night-frame="9"></span>
                       <span class="card-title">귀신의 집 문 지키기</span>
-                      <span class="card-sub">창문·문 틈 귀신 쾅! 막기</span>
+                      <span class="card-sub">똑똑! 엄마일까 귀신일까?</span>
                     </button>
                     <button class="menu-game-card spooky-card featured" data-mode="spooky_cobweb_forest" data-req-clears="0" type="button">
                       <span class="mode-icon-slot" data-spooky-night-frame="0"></span>
@@ -276,6 +282,21 @@
                       <span class="mode-icon-slot" data-spooky-night-frame="3"></span>
                       <span class="card-title">해골 쿵쿵 지하실</span>
                       <span class="card-sub">번개 속 달그락 해골 와장창</span>
+                    </button>
+                    <button class="menu-game-card spooky-card featured" data-mode="dokkaebi_impostor_mirror" data-req-clears="0" type="button">
+                      <span class="mode-icon-slot" data-dokkaebi-more-frame="0"></span>
+                      <span class="card-title">요술거울 가짜 도깨비</span>
+                      <span class="card-sub">거울로 쓱! 뿔 달린 변신 찾기</span>
+                    </button>
+                    <button class="menu-game-card spooky-card featured" data-mode="dokkaebi_flame_escape" data-req-clears="0" type="button">
+                      <span class="mode-icon-slot" data-dokkaebi-more-frame="6"></span>
+                      <span class="card-title">도깨비불 밤길 탈출</span>
+                      <span class="card-sub">푸른 도깨비불 따라 씽씽 탈출</span>
+                    </button>
+                    <button class="menu-game-card spooky-card featured" data-mode="dokkaebi_club_rhythm" data-req-clears="0" type="button">
+                      <span class="mode-icon-slot" data-dokkaebi-more-frame="11"></span>
+                      <span class="card-title">도깨비 방망이 뚝딱!</span>
+                      <span class="card-sub">큰북·방망이·방울·장구 리듬</span>
                     </button>
                   </div>
                 </div>
@@ -384,7 +405,7 @@
           </div>
           <div class="report-kpi-box">
             <span class="kpi-label">수집한 스티커 도감</span>
-            <strong id="report-stickers-val" class="kpi-value">0 / 30</strong>
+            <strong id="report-stickers-val" class="kpi-value">0 / 33</strong>
           </div>
           <div class="report-kpi-box">
             <span class="kpi-label">누적 인터랙션</span>
