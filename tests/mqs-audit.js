@@ -818,6 +818,7 @@ function runMqsAudit() {
   assert.ok(html.indexOf('id="fullscreen-toggle-btn"') !== -1, 'index.html must render #fullscreen-toggle-btn');
   assert.ok(uiCode.indexOf('wakeLock.request') !== -1, 'src/ui.js must activate Screen Wake Lock API to prevent iPad auto-sleep');
   assert.ok(uiCode.indexOf('gesturestart') !== -1, 'src/ui.js must guard Safari multi-finger pinch/gesture exit');
+  assert.strictEqual(uiCode.indexOf('cameras.main.flash('), -1, 'Toddler eye-comfort guard: src/ui.js must NOT use harsh full-screen cameras.main.flash() strobes');
 
   assert.ok(GameTypes.MAGNETIC_SNAP_RADIUS >= 85);
   s = GameEngine.dispatch(s, { type: GameTypes.ACTIONS.HOLD_PARENTAL_GATE, holdDurationMs: 1500 });

@@ -4975,7 +4975,6 @@
             }
             if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'lupa' }, { silent: true });
             showBilingualToast('SUN FLASH!!', '달빛 섬광! 숨은 도깨비가 모두 보여요!');
-            scene.cameras.main.flash(260, 254, 240, 138);
             scene.spawnStarburst(gSpr.x, gSpr.y, 20);
             if (gSpr && gSpr.active) gSpr.destroy();
             if (hit && hit.active) hit.destroy();
@@ -5353,7 +5352,6 @@
             }
           });
           if (level >= 2) {
-            scene.cameras.main.flash(220, 254, 240, 138);
             showBilingualToast('NEW PLACE!', '다음 장소 이동! ' + st.nameKo + '!');
             if (Audio) {
               Audio.playSpookyCreep();
@@ -6819,22 +6817,22 @@
               .setAlpha(1)
               .setVisible(true);
 
-            // Brief 0.28s blackout blink so monster secretly moves into place!
+            // Soft non-flashing veil while monster secretly moves into place
             if (scene.foregroundFxContainer && scene.foregroundFxContainer.bringToTop) {
               scene.foregroundFxContainer.bringToTop(blackoutRect);
             }
-            blackoutRect.setAlpha(0.92);
+            addTrackedTween({ targets: blackoutRect, alpha: 0.48, duration: 140 });
             speakKoOnly(isKingTurn
               ? '우르릉! 대왕 도깨비가 어디 숨었을까?'
               : '꼭꼭 숨어라~ 어디 숨었을까?');
             showBilingualToast(isKingTurn ? 'BOSS HIDE!' : 'HIDE & SEEK!', isKingTurn ? '대왕 도깨비가 어디 숨었을까?' : '꼭꼭 숨어라~ 끝트머리를 찾아봐!');
 
-            scheduleSafe(280, function () {
+            scheduleSafe(260, function () {
               if (cleanedUp || roundCleared) return;
               addTrackedTween({
                 targets: blackoutRect,
                 alpha: 0,
-                duration: 240,
+                duration: 280,
                 onComplete: function () {
                   if (cleanedUp || roundCleared) return;
                   busy = false;
@@ -8022,8 +8020,7 @@
               }
               showGoldenBellShieldFlash(480, 270);
               scene.spawnStarburst(480, 270, 18);
-              scene.cameras.main.shake(170, 0.014);
-              scene.cameras.main.flash(90, 254, 240, 138);
+              scene.cameras.main.shake(170, 0.012);
 
               if (kingSpr && kingSpr.active) {
                 scene.tweens.killTweensOf(kingSpr);
@@ -8087,8 +8084,7 @@
               Audio.playDoorSlam();
               Audio.playHeavyStomp();
             }
-            scene.cameras.main.shake(200, 0.015);
-            scene.cameras.main.flash(110, 254, 240, 138);
+            scene.cameras.main.shake(200, 0.012);
             showGoldenBellShieldFlash(480, 270);
             scene.spawnStarburst(480, 270, 24);
 
@@ -8139,20 +8135,19 @@
             if (Audio) Audio.playCreakDoor();
             showBilingualToast('CREEEAK...', '끼이이익... 어?! 엄마가 아니라...');
 
-            // 0.32s tension -> 0.14s pitch-black blackout -> 320px ghost lunge! (100% No-Fail!)
+            // Gentle suspense dim (zero harsh strobe/flash) -> playful ghost peek! (100% No-Fail!)
             scheduleSafe(320, function () {
               if (cleanedUp || roundCleared) return;
               if (scene.foregroundFxContainer && scene.foregroundFxContainer.bringToTop) {
                 scene.foregroundFxContainer.bringToTop(blackoutRect);
               }
-              blackoutRect.setAlpha(0.96);
+              addTrackedTween({ targets: blackoutRect, alpha: 0.34, duration: 120 });
 
               scheduleSafe(140, function () {
                 if (cleanedUp || roundCleared) return;
-                blackoutRect.setAlpha(0);
+                addTrackedTween({ targets: blackoutRect, alpha: 0, duration: 200 });
                 if (Audio) Audio.playJumpScareSting();
-                scene.cameras.main.flash(220, 239, 68, 68);
-                scene.cameras.main.shake(460, 0.022);
+                scene.cameras.main.shake(320, 0.014);
                 showBilingualToast('BOO!!', '으아악!! 속았지?! 귀신이지롱!! 까꿍!!');
 
                 var scareSpr = visitor.key && scene.textures.exists(visitor.key)
@@ -8553,8 +8548,7 @@
                   cObj.alive = false;
                   if (cObj.threadGfx) cObj.threadGfx.destroy();
                   if (Audio) Audio.playThunderBoo();
-                  scene.cameras.main.shake(220, 0.014);
-                  scene.cameras.main.flash(140, 126, 34, 206);
+                  scene.cameras.main.shake(180, 0.01);
                   showBilingualToast('BOO!!', '부우! 까꿍! 히히 다음엔 번개로 톡!');
                   scene.tweens.add({ targets: wrap, scale: 1.75, alpha: 0, duration: 360, onComplete: function () { wrap.destroy(); } });
                 }
@@ -8649,26 +8643,8 @@
             });
           }
 
-          // Distant thunder-lightning flashes illuminate the dark forest!
-          addTrackedEvent({
-            delay: level >= 3 ? 2800 : 4800,
-            loop: true,
-            callback: function () {
-              if (cleanedUp || roundCleared || bossActive || !appState || appState.mode !== 'spooky_cobweb_forest') return;
-              if (level >= 3) {
-                stormDark.setAlpha(0.72);
-                scheduleSafe(900, function () {
-                  if (cleanedUp || roundCleared || !stormDark.active) return;
-                  if (Audio) Audio.playLightningStrike();
-                  scene.cameras.main.flash(180, 224, 242, 254);
-                  stormDark.setAlpha(0);
-                });
-              } else {
-                if (Audio) Audio.playLightningStrike();
-                scene.cameras.main.flash(140, 224, 242, 254);
-              }
-            }
-          });
+          // Calm, eye-safe moonlit forest (removed periodic full-screen storm blackout & strobe flashes!)
+          stormDark.setAlpha(0);
 
           // Accelerating heartbeat as nearest critter descends closer!
           scene.activeSpookyTick = function (time) {
@@ -8970,9 +8946,8 @@
             if (now - lastAttackAt < 450) return;
             lastAttackAt = now;
             if (Audio) Audio.playJumpScareSting();
-            scene.cameras.main.shake(260, 0.018);
-            scene.cameras.main.flash(140, 239, 68, 68);
-            redBorderGfx.setAlpha(0.95);
+            scene.cameras.main.shake(200, 0.012);
+            redBorderGfx.setAlpha(0.55);
             scene.tweens.killTweensOf(redBorderGfx);
             scene.tweens.add({ targets: redBorderGfx, alpha: 0, duration: 480 });
 
@@ -9308,8 +9283,7 @@
               Audio.playHeavyStomp();
               Audio.speakByKey('spooky_skeleton_king');
             }
-            scene.cameras.main.flash(220, 254, 202, 202);
-            scene.cameras.main.shake(300, 0.018);
+            scene.cameras.main.shake(240, 0.014);
 
             function hideWeakPoint() {
               weakWrap.setVisible(false);
@@ -9388,8 +9362,7 @@
 
                 if (isCritical) {
                   if (Audio) { Audio.playTowerCrash(); Audio.playBoneRattle(); Audio.playHeavyStomp(); }
-                  scene.cameras.main.shake(190, 0.015);
-                  scene.cameras.main.flash(110, 254, 240, 138);
+                  scene.cameras.main.shake(160, 0.012);
                   scene.spawnStarburst(hitX, hitY, 26);
                   showFloatingText(hitX, hitY - 32, 'CRITICAL!!', '#FEF08A', '32px');
                   currentWeakHits += 1;
@@ -9432,10 +9405,9 @@
             if (thunderTimer) { thunderTimer.remove(false); thunderTimer = null; }
             clearActiveEnemies();
 
-            // Arcade slow-mo multi-burst boss KO!
+            // Arcade slow-mo multi-burst boss KO (zero harsh full-screen flash!)
             if (Audio) { Audio.playLightningStrike(); Audio.playTowerCrash(); Audio.playHeavyStomp(); }
-            scene.cameras.main.flash(260, 254, 240, 138);
-            scene.cameras.main.shake(380, 0.02);
+            scene.cameras.main.shake(300, 0.014);
             kingSpr.setTint(0xfef08a);
             showMuzzleSpark(bossWrap.x - 45, bossWrap.y - 30, true);
             scheduleSafe(140, function () { showMuzzleSpark(bossWrap.x + 55, bossWrap.y + 15, true); });
@@ -9538,18 +9510,7 @@
                   loop: true,
                   callback: spawnRoomEnemy
                 });
-                if (roomNum === 2) {
-                  thunderTimer = addTrackedEvent({
-                    delay: 3600, loop: true,
-                    callback: function () {
-                      if (cleanedUp || stageCleared || railAdvancing || currentRoom !== 2) return;
-                      if (Audio) Audio.playLightningStrike();
-                      thunderTint.setAlpha(0.55);
-                      scene.tweens.killTweensOf(thunderTint);
-                      scene.tweens.add({ targets: thunderTint, alpha: 0, duration: 260 });
-                    }
-                  });
-                }
+                // Eye-safe: removed periodic full-screen thunder strobe overlay in Room 2!
               }
             });
           }
@@ -10397,7 +10358,7 @@
             inputIdx = 0;
             if (hudTxt && hudTxt.active) hudTxt.setText('Lv.' + level + ' 잘 들어보세요! (0/' + patLen + ')');
             if (level >= 3) {
-              scene.tweens.add({ targets: dimVeil, alpha: 0.58, duration: 260 });
+              scene.tweens.add({ targets: dimVeil, alpha: 0.24, duration: 260 });
             }
             pattern.forEach(function (instIdx, seqPos) {
               later(480 + seqPos * 680, function () {
