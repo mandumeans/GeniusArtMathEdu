@@ -10484,7 +10484,8 @@
       },
 
       // =========================================================================
-      // MODE 25: DOKKAEBI CLUB RHYTHM (`dokkaebi_club_rhythm`) — Taiko Falling Notes!
+      // MODE 25: DOKKAEBI CLUB RHYTHM (`dokkaebi_club_rhythm`) — Light-Up Drum Hit!
+      // Giant glowing percussion pads: when a pad lights up, tap it to bang the beat!
       // NO playSquashStretch(containerWrap, 1, 1)! Only pure scaleX/scaleY tweens!
       // =========================================================================
       buildDokkaebiClubRhythmMode: function () {
@@ -10493,7 +10494,6 @@
         var Types = getTypes();
         var cleanedUp = false;
         var trackedTimers = [];
-        var activeNotes = [];
 
         if (scene.lupaContainer) scene.lupaContainer.setVisible(false);
         if (scene.mossiContainer) scene.mossiContainer.setVisible(false);
@@ -10522,7 +10522,6 @@
         scene.spookyCleanup = function () {
           cleanedUp = true;
           clearTimers();
-          activeNotes = [];
           killTweensInContainer(scene.modeContainer);
           killTweensInContainer(scene.foregroundFxContainer);
           if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -10541,69 +10540,67 @@
         ];
 
         function getRhythmProfile(lv) {
-          if (lv === 1) return { lanes: 2, fallMs: 2800, spawnMs: 1350, goal: 6, hitWindow: 112, doubleBeat: false };
-          if (lv === 2) return { lanes: 3, fallMs: 2350, spawnMs: 1120, goal: 8, hitWindow: 96, doubleBeat: false };
-          if (lv === 3) return { lanes: 3, fallMs: 1950, spawnMs: 920, goal: 10, hitWindow: 96, doubleBeat: true };
-          return { lanes: 4, fallMs: 1750, spawnMs: 820, goal: 12, hitWindow: 96, doubleBeat: true };
+          if (lv === 1) return { pads: 2, lightMs: 4200, nextDelayMs: 280, goal: 6 };
+          if (lv === 2) return { pads: 3, lightMs: 3400, nextDelayMs: 240, goal: 8 };
+          if (lv === 3) return { pads: 3, lightMs: 2600, nextDelayMs: 200, goal: 10 };
+          return { pads: 4, lightMs: 2100, nextDelayMs: 170, goal: 12 };
         }
 
         var level = 1;
 
         function startRhythmStage() {
           clearTimers();
-          activeNotes = [];
           scene.modeContainer.removeAll(true);
           scene.foregroundFxContainer.removeAll(true);
 
           var prof = getRhythmProfile(level);
-          var laneXs = prof.lanes === 2 ? [340, 620] : (prof.lanes === 3 ? [260, 480, 700] : [190, 383, 577, 770]);
-          var hitY = 446;
-          var startY = 174;
-          var speedPxPerMs = (hitY - startY) / prof.fallMs;
+          var padXs = prof.pads === 2 ? [320, 640] : (prof.pads === 3 ? [220, 480, 740] : [156, 372, 588, 804]);
+          var padW = prof.pads === 2 ? 176 : (prof.pads === 3 ? 164 : 154);
+          var padH = prof.pads === 2 ? 144 : (prof.pads === 3 ? 138 : 132);
+          var padY = 412;
           var hits = 0;
           var combo = 0;
+          var litIdx = -1;
+          var lastLitIdx = -1;
           var stageWon = false;
-          var spawnAcc = prof.spawnMs * 0.65;
+          var shiftTimer = null;
           var hasMore = scene.textures.exists('dokkaebi_more_sheet');
 
           var hudBox = drawRoundedCard(scene, 390, 40, 520, 46, 18, 0x1e1b4b, 0.90, 0xfbbf24, 3);
-          var hudTxt = scene.add.text(390, 40, 'Lv.' + level + ' 박자 타악기 (0 / ' + prof.goal + ')', {
+          var hudTxt = scene.add.text(390, 40, 'Lv.' + level + ' 불 켜진 북 탕탕! (0 / ' + prof.goal + ')', {
             fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#fef08a'
           }).setOrigin(0.5);
           scene.modeContainer.add([hudBox, hudTxt]);
 
           var challengerTex = level >= 4 ? 'dokkaebi_king_clean' : (level === 2 ? 'boo_ghost_creep_clean' : 'dokkaebi_creep_clean');
-          var drummer = scene.add.sprite(480, 118, challengerTex).setDisplaySize(102, 102);
+          var drummer = scene.add.sprite(480, 178, challengerTex).setDisplaySize(134, 134);
           var drummerBaseScale = drummer.scaleX;
           scene.modeContainer.add(drummer);
 
           var campfire = hasMore
-            ? scene.add.sprite(366, 118, 'dokkaebi_more_sheet', 15).setDisplaySize(70, 76)
-            : scene.add.circle(366, 118, 28, 0xf97316, 0.9);
+            ? scene.add.sprite(332, 198, 'dokkaebi_more_sheet', 15).setDisplaySize(90, 98)
+            : scene.add.circle(332, 198, 32, 0xf97316, 0.9);
           scene.modeContainer.add(campfire);
 
-          var comboTxt = scene.add.text(612, 118, '', {
-            fontFamily: FONT_STACK, fontSize: '20px', fontStyle: '900', color: '#fef08a',
+          var comboTxt = scene.add.text(650, 184, '', {
+            fontFamily: FONT_STACK, fontSize: '22px', fontStyle: '900', color: '#fef08a',
             stroke: '#0f172a', strokeThickness: 4
           }).setOrigin(0.5);
           scene.modeContainer.add(comboTxt);
 
-          for (var g = 0; g < prof.lanes; g++) {
-            var gx = laneXs[g];
-            var rail = scene.add.rectangle(gx, (startY + hitY) / 2, 16, hitY - startY, INSTRUMENTS[g].color, 0.18).setStrokeStyle(2, INSTRUMENTS[g].color, 0.35);
-            var ring = scene.add.circle(gx, hitY, 54, INSTRUMENTS[g].color, 0.12).setStrokeStyle(4, 0xfef08a, 0.65);
-            scene.modeContainer.add([rail, ring]);
-          }
+          // Floating spirit-flame marker pointing directly at whichever pad is currently lit!
+          var litMarker = scene.add.sprite(padXs[0], padY - 104, 'dokkaebi_flame_clean').setDisplaySize(66, 66).setVisible(false);
+          scene.foregroundFxContainer.add(litMarker);
 
           function bounceScale(target, baseScale, peakMult) {
             if (!target || !target.active) return;
             scene.tweens.killTweensOf(target);
-            var peak = baseScale * (peakMult || 1.12);
+            var peak = baseScale * (peakMult || 1.14);
             scene.tweens.add({
               targets: target,
               scaleX: peak,
               scaleY: peak,
-              duration: 85,
+              duration: 90,
               yoyo: true,
               ease: 'Back.easeOut',
               onComplete: function () {
@@ -10612,74 +10609,127 @@
             });
           }
 
-          function spawnNote(laneIdx) {
-            if (cleanedUp || stageWon) return;
-            var nx = laneXs[laneIdx];
-            var inst = INSTRUMENTS[laneIdx];
-            var nWrap = scene.add.container(nx, startY);
-            var outerRing = scene.add.circle(0, 0, 38, inst.color, 0.92).setStrokeStyle(4, 0xffffff, 1);
-            var nIcon = hasMore
-              ? scene.add.sprite(0, 0, 'dokkaebi_more_sheet', inst.frame).setDisplaySize(54, 54)
-              : scene.add.circle(0, 0, 20, 0xfef08a, 1);
-            nWrap.add([outerRing, nIcon]);
-            scene.foregroundFxContainer.add(nWrap);
-            activeNotes.push({ lane: laneIdx, y: startY, wrap: nWrap, alive: true });
+          var padObjs = [];
+
+          function applyPadVisuals() {
+            for (var i = 0; i < padObjs.length; i++) {
+              var po = padObjs[i];
+              var isLit = (i === litIdx);
+              scene.tweens.killTweensOf(po.wrap);
+              scene.tweens.killTweensOf(po.glowRing);
+              po.glowRing.setVisible(isLit);
+              po.litBg.setVisible(isLit);
+              po.offBg.setVisible(!isLit);
+              if (isLit) {
+                po.wrap.setAlpha(1).setScale(1.06);
+                po.glowRing.setScale(1);
+                scene.tweens.add({
+                  targets: po.wrap,
+                  scaleX: 1.12,
+                  scaleY: 1.12,
+                  duration: 280,
+                  yoyo: true,
+                  repeat: -1,
+                  ease: 'Sine.easeInOut'
+                });
+                scene.tweens.add({
+                  targets: po.glowRing,
+                  scaleX: 1.16,
+                  scaleY: 1.16,
+                  alpha: { from: 0.92, to: 0.42 },
+                  duration: 340,
+                  yoyo: true,
+                  repeat: -1
+                });
+              } else {
+                po.wrap.setAlpha(0.58).setScale(0.96);
+              }
+            }
+            if (litIdx >= 0 && litIdx < padObjs.length && litMarker && litMarker.active) {
+              var targetX = padObjs[litIdx].x;
+              scene.tweens.killTweensOf(litMarker);
+              litMarker.setPosition(targetX, padY - 102).setVisible(true);
+              scene.tweens.add({
+                targets: litMarker,
+                y: padY - 116,
+                duration: 280,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut'
+              });
+            } else if (litMarker && litMarker.active) {
+              litMarker.setVisible(false);
+            }
           }
 
-          for (var li = 0; li < prof.lanes; li++) {
-            (function (laneIdx) {
-              var inst = INSTRUMENTS[laneIdx];
-              var px = laneXs[laneIdx];
-              var wrap = scene.add.container(px, hitY);
-              var bg = drawRoundedCard(scene, 0, 0, 134, 110, 24, 0xffffff, 0.95, inst.color, 4);
+          function lightUpNextPad() {
+            if (cleanedUp || stageWon) return;
+            if (shiftTimer) { try { shiftTimer.remove(false); } catch (e) {} shiftTimer = null; }
+            var candidates = [];
+            for (var c = 0; c < prof.pads; c++) {
+              if (c !== lastLitIdx) candidates.push(c);
+            }
+            litIdx = candidates.length > 0
+              ? candidates[Math.floor(Math.random() * candidates.length)]
+              : Math.floor(Math.random() * prof.pads);
+            lastLitIdx = litIdx;
+            applyPadVisuals();
+            if (Audio && Audio.playTiptoeStep) Audio.playTiptoeStep();
+
+            // Gentle No-Fail timeout: if kid pauses, light smoothly moves to another pad!
+            shiftTimer = later(prof.lightMs, function () {
+              if (!cleanedUp && !stageWon) {
+                lightUpNextPad();
+              }
+            });
+          }
+
+          for (var li = 0; li < prof.pads; li++) {
+            (function (padIdx) {
+              var inst = INSTRUMENTS[padIdx];
+              var px = padXs[padIdx];
+              var wrap = scene.add.container(px, padY);
+              var glowRing = scene.add.circle(0, 0, Math.round(padW * 0.56), 0xfef08a, 0.34)
+                .setStrokeStyle(6, 0xfacc15, 0.96)
+                .setVisible(false);
+              var offBg = drawRoundedCard(scene, 0, 0, padW, padH, 26, 0x1e293b, 0.88, inst.color, 4);
+              var litBg = drawRoundedCard(scene, 0, 0, padW, padH, 26, 0xfef9c3, 0.98, 0xfacc15, 6).setVisible(false);
               var icon = hasMore
-                ? scene.add.sprite(0, -10, 'dokkaebi_more_sheet', inst.frame).setDisplaySize(76, 76)
-                : scene.add.circle(0, -10, 30, inst.color, 0.9);
-              var lbl = scene.add.text(0, 36, inst.label, {
-                fontFamily: FONT_STACK, fontSize: '14px', fontStyle: 'bold', color: '#0f172a'
+                ? scene.add.sprite(0, -12, 'dokkaebi_more_sheet', inst.frame).setDisplaySize(86, 86)
+                : scene.add.circle(0, -12, 34, inst.color, 0.9);
+              var lbl = scene.add.text(0, 44, inst.label, {
+                fontFamily: FONT_STACK, fontSize: '16px', fontStyle: '900', color: '#ffffff',
+                stroke: '#0f172a', strokeThickness: 4
               }).setOrigin(0.5);
-              var hit = scene.add.rectangle(0, 0, 144, 118, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
-              wrap.add([bg, icon, lbl, hit]);
+              var hit = scene.add.rectangle(0, 0, padW + 14, padH + 14, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+              wrap.add([glowRing, offBg, litBg, icon, lbl, hit]);
               scene.foregroundFxContainer.add(wrap);
+              padObjs.push({ idx: padIdx, x: px, wrap: wrap, glowRing: glowRing, offBg: offBg, litBg: litBg });
 
               hit.on('pointerdown', function (p, lx, ly, ev) {
                 if (ev && ev.stopPropagation) ev.stopPropagation();
                 inst.sfx();
-                bounceScale(wrap, 1, 1.12);
-                scene.spawnShockwaveRing(px, hitY, inst.color);
+                scene.spawnShockwaveRing(px, padY, inst.color);
                 if (stageWon) return;
 
-                var bestNote = null;
-                var bestDiff = prof.hitWindow + 0.001;
-                for (var ni = 0; ni < activeNotes.length; ni++) {
-                  var n = activeNotes[ni];
-                  if (!n.alive || n.lane !== laneIdx) continue;
-                  var diff = Math.abs(n.y - hitY);
-                  if (diff <= prof.hitWindow && diff < bestDiff) {
-                    bestDiff = diff;
-                    bestNote = n;
-                  }
-                }
+                if (padIdx === litIdx) {
+                  if (shiftTimer) { try { shiftTimer.remove(false); } catch (e) {} shiftTimer = null; }
+                  litIdx = -1;
+                  applyPadVisuals();
+                  bounceScale(wrap, 1, 1.18);
+                  bounceScale(drummer, drummerBaseScale, 1.20);
+                  scene.spawnStarburst(px, padY - 26, 12);
 
-                if (bestNote) {
-                  bestNote.alive = false;
-                  var isPerfect = bestDiff <= 42;
-                  bestNote.wrap.destroy();
                   hits += 1;
                   combo += 1;
-                  bounceScale(drummer, drummerBaseScale, 1.18);
-                  scene.spawnStarburst(px, hitY - 24, isPerfect ? 12 : 8);
-                  comboTxt.setText((isPerfect ? 'PERFECT!!' : 'GOOD!!') + (combo >= 2 ? ' ' + combo + '콤보!' : ''));
-                  comboTxt.setColor(isPerfect ? '#fef08a' : '#7dd3fc');
+                  comboTxt.setText(combo >= 2 ? ('탕탕! ' + combo + '콤보!') : '잘했어요!');
                   if (hudTxt && hudTxt.active) {
-                    hudTxt.setText('Lv.' + level + ' 박자 타악기 (' + hits + ' / ' + prof.goal + ')');
+                    hudTxt.setText('Lv.' + level + ' 불 켜진 북 탕탕! (' + hits + ' / ' + prof.goal + ')');
                   }
                   if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'mossi' }, { silent: true });
 
                   if (hits >= prof.goal) {
                     stageWon = true;
-                    activeNotes.forEach(function (rm) { if (rm.alive && rm.wrap) { rm.alive = false; rm.wrap.destroy(); } });
-                    activeNotes = [];
                     if (Audio) {
                       Audio.playFanfare();
                       Audio.playGiggle();
@@ -10688,20 +10738,24 @@
                     scene.spawnConfettiShower();
                     if (level >= 4) {
                       if (hasMore) {
-                        var pouch = scene.add.sprite(480, 260, 'dokkaebi_more_sheet', 14).setDisplaySize(166, 166).setDepth(64);
+                        var pouch = scene.add.sprite(480, 270, 'dokkaebi_more_sheet', 14).setDisplaySize(166, 166).setDepth(64);
                         scene.foregroundFxContainer.add(pouch);
                       }
-                      if (Audio) Audio.cheerPlayerWithReason('우와! 대왕 도깨비 리듬 피날레 성공! 금화가 쏟아져요!');
-                      showBilingualToast('BOSS RHYTHM CLEAR!', '대왕 도깨비 리듬 대성공! 황금 복주머니 보물!');
+                      if (Audio) Audio.cheerPlayerWithReason('우와! 대왕 도깨비 북치기 대성공! 금화가 쏟아져요!');
+                      showBilingualToast('BOSS CLEAR!', '대왕 도깨비 북치기 대성공! 황금 복주머니 보물!');
                       level = 1;
                       later(1900, startRhythmStage);
                     } else {
-                      showBilingualToast('STAGE CLEAR!', '신나는 박자 성공! 다음 레벨 도전!');
+                      showBilingualToast('STAGE CLEAR!', '우와! 불 켜진 북 탕탕 성공! 다음 레벨!');
                       level += 1;
-                      later(1400, startRhythmStage);
+                      later(1350, startRhythmStage);
                     }
+                  } else {
+                    later(prof.nextDelayMs, lightUpNextPad);
                   }
                 } else {
+                  // Unlit pad: fun drum sound & gentle bounce, no penalty, does NOT increment hits!
+                  bounceScale(wrap, 0.96, 1.08);
                   combo = 0;
                   comboTxt.setText('');
                 }
@@ -10709,39 +10763,9 @@
             })(li);
           }
 
-          scene.activeSpookyTick = function (time, delta) {
-            if (cleanedUp || stageWon) return;
-            var dt = Math.min(delta || 16, 50);
-
-            spawnAcc += dt;
-            if (spawnAcc >= prof.spawnMs) {
-              spawnAcc = 0;
-              var firstLane = Math.floor(Math.random() * prof.lanes);
-              spawnNote(firstLane);
-              if (prof.doubleBeat && Math.random() < 0.34) {
-                var secondLane = (firstLane + 1 + Math.floor(Math.random() * (prof.lanes - 1))) % prof.lanes;
-                later(220, function () { spawnNote(secondLane); });
-              }
-            }
-
-            for (var i = activeNotes.length - 1; i >= 0; i--) {
-              var n = activeNotes[i];
-              if (!n.alive) {
-                activeNotes.splice(i, 1);
-                continue;
-              }
-              n.y += speedPxPerMs * dt;
-              n.wrap.setPosition(laneXs[n.lane], n.y);
-              if (n.y > 515) {
-                n.alive = false;
-                var fadeWrap = n.wrap;
-                activeNotes.splice(i, 1);
-                scene.tweens.add({ targets: fadeWrap, alpha: 0, scale: 0.5, duration: 200, onComplete: function () { fadeWrap.destroy(); } });
-              }
-            }
-          };
-
-          if (Audio) Audio.speakBilingual('Hit the beat!', '내려오는 악기가 아래 버튼에 오면 탕탕 눌러봐!');
+          applyPadVisuals();
+          if (Audio) Audio.speakBilingual('Tap the glowing drum!', '반짝! 불 켜진 북을 탕탕 눌러봐!');
+          later(320, lightUpNextPad);
         }
 
         startRhythmStage();

@@ -418,12 +418,12 @@
     },
     {
       "id": "dokkaebi_club_rhythm",
-      "titleEn": "Dokkaebi Taiko Rhythm",
+      "titleEn": "Dokkaebi Light-Up Drum",
       "titleKo": "도깨비 방망이 뚝딱!",
-      "domain": "rhythm_timing_thrill",
+      "domain": "rhythm_reaction_thrill",
       "iconSheet": "dokkaebi_more_sheet",
       "iconFrame": 11,
-      "description": "달빛 모닥불 앞에서 위에서 내려오는 리듬 노트에 맞춰 큰북·도깨비 방망이·황금방울·장구를 탕탕 두드려 콤보와 황금 보물을 터뜨리는 타악기 리듬 게임 (Lv.1→4+)"
+      "description": "불이 반짝 켜진 큰북·도깨비 방망이·황금방울·장구를 탕탕 두드려 도깨비와 신나게 춤추고 황금 보물을 터뜨리는 라이트업 타악기 놀이 (Lv.1→4+)"
     }
   ],
   "colorMixing": {

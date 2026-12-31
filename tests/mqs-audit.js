@@ -708,7 +708,7 @@ function runMqsAudit() {
     assert.strictEqual(solved, true, 'Maze Lv.' + lv + ' (' + cols + 'x' + rows + ') MUST be BFS-solvable from S to E!');
   });
 
-  // Mode 25: Taiko Falling-Note Percussion Rhythm (ZERO playSquashStretch on Container!)
+  // Mode 25: Light-Up Percussion Hit (ZERO playSquashStretch on Container!)
   var rhythmMatch = spookyCode.match(/buildDokkaebiClubRhythmMode:\s*function[\s\S]*$/);
   assert.ok(rhythmMatch, 'buildDokkaebiClubRhythmMode block must exist');
   var rhythmCode = rhythmMatch[0];
@@ -719,12 +719,12 @@ function runMqsAudit() {
   );
   [
     'dokkaebi_more_sheet', 'playBukDrum', 'playDokkaebiClubBeat', 'playSpiritBell', 'playJangguBeat',
-    'getRhythmProfile', 'spawnNote', 'activeNotes', 'bounceScale', 'hitY = 446', 'PERFECT!!', 'GOOD!!',
+    'getRhythmProfile', 'lightUpNextPad', 'applyPadVisuals', 'litMarker', 'bounceScale', 'padIdx === litIdx',
     'killTweensInContainer', 'speechSynthesis.cancel()',
     'scene.lupaContainer.setVisible(false)', 'scene.lupaContainer.setVisible(true)',
     'scene.mossiContainer.setVisible(false)', 'scene.mossiContainer.setVisible(true)'
   ].forEach(function (tok) {
-    assert.ok(rhythmCode.indexOf(tok) !== -1, 'buildDokkaebiClubRhythmMode missing required Taiko rhythm logic: ' + tok);
+    assert.ok(rhythmCode.indexOf(tok) !== -1, 'buildDokkaebiClubRhythmMode missing required light-up drum logic: ' + tok);
   });
 
   var s = GameEngine.createInitialState();
