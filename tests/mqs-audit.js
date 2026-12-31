@@ -591,17 +591,39 @@ function runMqsAudit() {
   assert.strictEqual(visitorVoiceMatch[0].indexOf('cachedEnVoice'), -1, 'speakVisitorVoice must NEVER reference cachedEnVoice');
   assert.strictEqual(visitorVoiceMatch[0].indexOf('en-US'), -1, 'speakVisitorVoice must NEVER use en-US locale');
 
-  // Door Watch QA regression static checks (Z-order, replay cooldown, timer/tween prune, character hide/restore)
+  // Door Watch QA regression static checks (Z-order, replay cooldown, timer/tween prune, character hide/restore, 10-ghost non-repeating deck)
   assert.ok(dwCode.indexOf('bringToTop(blackoutRect)') !== -1, 'Door Watch must bring blackoutRect above HUD/buttons');
   assert.ok(dwCode.indexOf('lastReplayAt') !== -1 && dwCode.indexOf('600') !== -1, 'Door Watch replayHit must enforce 600ms cooldown');
   assert.ok(dwCode.indexOf('removeFromList(trackedTweens') !== -1 && dwCode.indexOf('removeFromList(trackedTimers') !== -1, 'Door Watch must prune finished timers/tweens');
   assert.ok(dwCode.indexOf('scene.lupaContainer.setVisible(false)') !== -1 && dwCode.indexOf('scene.mossiContainer.setVisible(false)') !== -1, 'Door Watch must hide Lupa/Mossi on entry');
   assert.ok(dwCode.indexOf('scene.lupaContainer.setVisible(true)') !== -1 && dwCode.indexOf('scene.mossiContainer.setVisible(true)') !== -1, 'Door Watch spookyCleanup must restore Lupa/Mossi');
+  var ghostVisitorsMatch = dwCode.match(/var\s+GHOST_VISITORS\s*=\s*\[([\s\S]*?)\];/);
+  assert.ok(ghostVisitorsMatch, 'Door Watch must define GHOST_VISITORS array');
+  var ghostIdMatches = ghostVisitorsMatch[1].match(/\bid\s*:\s*'[^']+'/g) || [];
+  assert.strictEqual(ghostIdMatches.length, 10, 'Door Watch GHOST_VISITORS must contain 10 distinct ghost variations, found ' + ghostIdMatches.length);
+  ['usedGoodIds', 'usedGhostIds', 'lastVisitorId', 'pickFreshFromDeck', 'swapCurrentVisitorToFresh'].forEach(function (tok) {
+    assert.ok(dwCode.indexOf(tok) !== -1, 'Door Watch missing non-repeating visitor deck logic: ' + tok);
+  });
+  var swapCalls = dwCode.match(/swapCurrentVisitorToFresh\s*\(\s*visitor\s*\)/g) || [];
+  assert.ok(swapCalls.length >= 2, 'Door Watch must swap visitor on both ghost-open and good-lock failure paths');
 
-  // Skeleton Crypt unlimited rapid-fire regression guard (ZERO magazine/reload UI or blocking logic)
+  // Mode 21 Cobweb Forest eye-safe & progressive toddler curve audit
+  var forestMatch = spookyCode.match(/buildSpookyCobwebForestMode:\s*function[\s\S]*?buildSpookySkeletonCryptMode:/);
+  assert.ok(forestMatch, 'buildSpookyCobwebForestMode block must exist');
+  var forestCode = forestMatch[0];
+  assert.strictEqual(forestCode.indexOf('cameras.main.flash'), -1, 'Cobweb Forest must NOT call cameras.main.flash (eye-safe)');
+  ['getSpeedProfile', 'size: 168', 'dropMs: 6200', 'size: 96', 'dropMs: 2450', "ease: 'Linear'", 'stormDark.setAlpha(0)'].forEach(function (tok) {
+    assert.ok(forestCode.indexOf(tok) !== -1, 'buildSpookyCobwebForestMode missing progressive/eye-safe token: ' + tok);
+  });
+
+  // Skeleton Crypt unlimited rapid-fire & progressive stage profile regression guard (ZERO magazine/reload, ZERO flash)
   var cryptMatch = spookyCode.match(/buildSpookySkeletonCryptMode:\s*function[\s\S]*?buildDokkaebiImpostorMirrorMode:/);
   assert.ok(cryptMatch, 'buildSpookySkeletonCryptMode block must exist');
   var cryptCode = cryptMatch[0];
+  assert.strictEqual(cryptCode.indexOf('cameras.main.flash'), -1, 'Skeleton Crypt must NOT call cameras.main.flash (eye-safe)');
+  ['getCryptStageProfile', 'baseSize: 176', 'startScale: 0.78', 'rushDur: 6800', 'bossMaxHp: 8', 'bossCycleDur: 5400', "ease: 'Linear'"].forEach(function (tok) {
+    assert.ok(cryptCode.indexOf(tok) !== -1, 'buildSpookySkeletonCryptMode missing stage profile token: ' + tok);
+  });
   [
     'reloadWrap',
     'reloadHit',
@@ -636,26 +658,73 @@ function runMqsAudit() {
     assert.ok(mirrorMatch[0].indexOf(tok) !== -1, 'buildDokkaebiImpostorMirrorMode missing required logic: ' + tok);
   });
 
+  // Mode 24: Moonlit Maze Exploration + Real BFS Solvability Verification for ALL 4 Levels
   var flameMatch = spookyCode.match(/buildDokkaebiFlameEscapeMode:\s*function[\s\S]*?buildDokkaebiClubRhythmMode:/);
   assert.ok(flameMatch, 'buildDokkaebiFlameEscapeMode block must exist');
+  var flameCode = flameMatch[0];
   [
-    'dokkaebi_more_sheet', 'safeLane', 'decoyLane', 'dokkaebi_flame_clean',
-    'dokkaebi_king_clean', 'boo_ghost_creep_clean', "phase !== 'input'",
+    'dokkaebi_more_sheet', 'var MAZES', 'computeNextHintStep', 'tryMoveTo', 'dist !== 1',
+    'showBlueFlameHint', 'isDraggingPath', 'clearPtr()', 'killTweensInContainer',
+    'dokkaebi_flame_clean', 'dokkaebi_king_clean', 'boo_ghost_creep_clean',
     'speechSynthesis.cancel()', 'scene.lupaContainer.setVisible(false)', 'scene.lupaContainer.setVisible(true)',
     'scene.mossiContainer.setVisible(false)', 'scene.mossiContainer.setVisible(true)'
   ].forEach(function (tok) {
-    assert.ok(flameMatch[0].indexOf(tok) !== -1, 'buildDokkaebiFlameEscapeMode missing required logic: ' + tok);
+    assert.ok(flameCode.indexOf(tok) !== -1, 'buildDokkaebiFlameEscapeMode missing required maze logic: ' + tok);
+  });
+  var mazesObjMatch = flameCode.match(/var\s+MAZES\s*=\s*(\{[\s\S]*?\});/);
+  assert.ok(mazesObjMatch, 'Could not parse MAZES from buildDokkaebiFlameEscapeMode');
+  var parsedMazes = new Function('return ' + mazesObjMatch[1])();
+  [1, 2, 3, 4].forEach(function (lv) {
+    var grid = parsedMazes[lv];
+    assert.ok(Array.isArray(grid) && grid.length >= 3, 'Missing maze grid for Lv.' + lv);
+    var rows = grid.length;
+    var cols = grid[0].length;
+    var sx = -1, sy = -1, ex = -1, ey = -1;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        if (grid[r][c] === 'S') { sx = c; sy = r; }
+        if (grid[r][c] === 'E') { ex = c; ey = r; }
+      }
+    }
+    assert.ok(sx >= 0 && ex >= 0, 'Maze Lv.' + lv + ' must contain S and E');
+    var q = [{ x: sx, y: sy }];
+    var vis = {};
+    vis[sx + ',' + sy] = true;
+    var solved = false;
+    while (q.length > 0) {
+      var cur = q.shift();
+      if (cur.x === ex && cur.y === ey) { solved = true; break; }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var nx = cur.x + d[0], ny = cur.y + d[1], k = nx + ',' + ny;
+        if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !vis[k]) {
+          var ch = grid[ny][nx];
+          if (ch === '.' || ch === 'E' || ch === 'B' || ch === 'S') {
+            vis[k] = true;
+            q.push({ x: nx, y: ny });
+          }
+        }
+      });
+    }
+    assert.strictEqual(solved, true, 'Maze Lv.' + lv + ' (' + cols + 'x' + rows + ') MUST be BFS-solvable from S to E!');
   });
 
+  // Mode 25: Taiko Falling-Note Percussion Rhythm (ZERO playSquashStretch on Container!)
   var rhythmMatch = spookyCode.match(/buildDokkaebiClubRhythmMode:\s*function[\s\S]*$/);
   assert.ok(rhythmMatch, 'buildDokkaebiClubRhythmMode block must exist');
+  var rhythmCode = rhythmMatch[0];
+  assert.strictEqual(
+    rhythmCode.indexOf('playSquashStretch'),
+    -1,
+    'buildDokkaebiClubRhythmMode MUST NOT call playSquashStretch (use pure scaleX/scaleY bounceScale)'
+  );
   [
     'dokkaebi_more_sheet', 'playBukDrum', 'playDokkaebiClubBeat', 'playSpiritBell', 'playJangguBeat',
-    "phase = 'demo'", "phase !== 'input'", 'pattern[inputIdx]',
-    'speechSynthesis.cancel()', 'scene.lupaContainer.setVisible(false)', 'scene.lupaContainer.setVisible(true)',
+    'getRhythmProfile', 'spawnNote', 'activeNotes', 'bounceScale', 'hitY = 446', 'PERFECT!!', 'GOOD!!',
+    'killTweensInContainer', 'speechSynthesis.cancel()',
+    'scene.lupaContainer.setVisible(false)', 'scene.lupaContainer.setVisible(true)',
     'scene.mossiContainer.setVisible(false)', 'scene.mossiContainer.setVisible(true)'
   ].forEach(function (tok) {
-    assert.ok(rhythmMatch[0].indexOf(tok) !== -1, 'buildDokkaebiClubRhythmMode missing required logic: ' + tok);
+    assert.ok(rhythmCode.indexOf(tok) !== -1, 'buildDokkaebiClubRhythmMode missing required Taiko rhythm logic: ' + tok);
   });
 
   var s = GameEngine.createInitialState();

@@ -409,21 +409,21 @@
     },
     {
       "id": "dokkaebi_flame_escape",
-      "titleEn": "Spirit Flame Night Escape",
+      "titleEn": "Spirit Flame Maze Escape",
       "titleKo": "도깨비불 밤길 탈출",
-      "domain": "path_memory_thrill",
+      "domain": "maze_navigation_thrill",
       "iconSheet": "dokkaebi_more_sheet",
       "iconFrame": 6,
-      "description": "대왕 도깨비 추격을 피해 착한 푸른 도깨비불이 안내한 안전한 갈림길을 기억해 선택하고 달빛 마을 대문으로 탈출하는 스릴 놀이 (Lv.1→4+)"
+      "description": "어두운 대나무 숲 미로(3x3→5x4)에서 인접한 달빛 돌다리를 탭하거나 드래그해 갈림길과 붉은 가짜불·유령 함정을 피해 한옥 달빛 대문으로 탈출하는 미로 길찾기 놀이 (Lv.1→4+)"
     },
     {
       "id": "dokkaebi_club_rhythm",
-      "titleEn": "Dokkaebi Club Rhythm Duel",
+      "titleEn": "Dokkaebi Taiko Rhythm",
       "titleKo": "도깨비 방망이 뚝딱!",
-      "domain": "rhythm_memory_thrill",
+      "domain": "rhythm_timing_thrill",
       "iconSheet": "dokkaebi_more_sheet",
       "iconFrame": 11,
-      "description": "달빛 모닥불 앞에서 도깨비가 두드리는 마법 북·방망이·황금방울·장구 박자를 순서대로 따라 쳐서 황금 보물을 뚝딱 쏟아내는 리듬 스릴 대결 (Lv.1→4+)"
+      "description": "달빛 모닥불 앞에서 위에서 내려오는 리듬 노트에 맞춰 큰북·도깨비 방망이·황금방울·장구를 탕탕 두드려 콤보와 황금 보물을 터뜨리는 타악기 리듬 게임 (Lv.1→4+)"
     }
   ],
   "colorMixing": {
