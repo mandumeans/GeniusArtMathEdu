@@ -91,6 +91,7 @@
     "toys_spritesheet_clean": "assets/toys_spritesheet_clean.png",
     "new_modes_sheet_clean": "assets/new_modes_sheet_clean.png",
     "good_habits_sheet_clean": "assets/good_habits_sheet_clean.png",
+    "good_habits_extra_sheet_clean": "assets/good_habits_extra_sheet_clean.png",
     "house_fire_clean": "assets/house_fire_clean.png",
     "paper_sheet_clean": "assets/paper_sheet_clean.png",
     "crosswalk_road_clean": "assets/crosswalk_road_clean.png",
@@ -345,7 +346,10 @@
       "titleKo": "바른 생활 고르기",
       "domain": "social_safety",
       "iconFrame": "car_police",
-      "description": "교통안전·분리수거·위생·화재대피 12문항 HD 그림 퀴즈 및 예의 바른 어린이 상"
+      "totalRulesPool": 24,
+      "roundLength": 10,
+      "randomMode": "fisher_yates_deck_bag",
+      "description": "교통안전·분리수거·위생·건강·정리·생활예절 24가지 바른 생활 규칙 풀에서 매판 10문항씩 무작위(Deck-Bag 셔플) 출제하는 HD 그림 퀴즈 및 예의 바른 어린이 상"
     },
     {
       "id": "spooky_flashlight",

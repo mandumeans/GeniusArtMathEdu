@@ -2,8 +2,8 @@
  * GeniusArtMathEdu (G.A.M.E.) — Commercial-Grade 5-MQS + Visual/DOM Integrity Audit
  * Verifies:
  *   [MQS-1] Zero-CORS & Zero-CDN 100% Offline Local Execution (vendor/phaser.min.js, no external @import)
- *   [MQS-2] ALL 40 Clean HD PNGs (13 BGs, 8 HD 1024x1024 Sprite Sheets, 18 RGBA Sprites, 1 Crosswalk) + Full Bundle Integrity
- *   [MQS-3] ALL 25 Playlearning & Spooky v5 Modes (9 Spooky), 33 Stickers, Living Car Town v1, Main Slop Removal, Sticker Room z-index/Handlers, 9 Spooky Modes Anti-Slop & Namespace Guards
+ *   [MQS-2] ALL 41 Clean HD PNGs (13 BGs, 9 HD 1024x1024 Sprite Sheets, 18 RGBA Sprites, 1 Crosswalk) + Full Bundle Integrity
+ *   [MQS-3] ALL 25 Playlearning & Spooky v5 Modes (9 Spooky), Good Habits 24-Rule Fisher-Yates Expansion, 33 Stickers, Living Car Town v1, Main Slop Removal, Sticker Room z-index/Handlers, 9 Spooky Modes Anti-Slop & Namespace Guards
  *   [MQS-4] Strict 16:9 Canvas Aspect Ratio, 95px Magnetic Snap, Real DOM 3s Hold Parental Gate & 47 Audio APIs
  *   [MQS-5] 19 Engine Unit Tests & 1,000-Episode Toddler Archetype Simulation
  */
@@ -132,8 +132,8 @@ function runMqsAudit() {
   });
   console.log('  [PASS] MQS-1: Local Phaser bundle, Zero-CDN, and Zero-CORS script order verified.');
 
-  // [MQS-2] ALL 40 Clean HD PNG Assets & SnowmanAssetBundle Integrity
-  console.log('\n[MQS-2] Auditing ALL 40 Clean HD PNGs (13 BGs, 8 Sheets, 18 RGBA Sprites, 1 Crosswalk) & SnowmanAssetBundle...');
+  // [MQS-2] ALL 41 Clean HD PNG Assets & SnowmanAssetBundle Integrity
+  console.log('\n[MQS-2] Auditing ALL 41 Clean HD PNGs (13 BGs, 9 Sheets, 18 RGBA Sprites, 1 Crosswalk) & SnowmanAssetBundle...');
   var bgFiles = [
     'playworld_bg',
     'bg_carwash',
@@ -163,18 +163,23 @@ function runMqsAudit() {
     'toys_spritesheet_clean',
     'new_modes_sheet_clean',
     'good_habits_sheet_clean',
+    'good_habits_extra_sheet_clean',
     'spooky_props_sheet_clean',
     'spooky_night_sheet_clean',
     'town_props_sheet_clean',
     'dokkaebi_more_sheet_clean'
   ];
-  assert.strictEqual(sheetFiles.length, 8, 'Must audit all 8 HD 1024x1024 sprite sheets');
+  assert.strictEqual(sheetFiles.length, 9, 'Must audit all 9 HD 1024x1024 sprite sheets');
   sheetFiles.forEach(function (name) {
     var rel = 'assets/' + name + '.png';
     var info = readPngInfo(path.join(ROOT, rel));
     assert.strictEqual(info.width, 1024, rel + ' must be 1024px HD');
     assert.strictEqual(info.height, 1024, rel + ' must be 1024px HD');
   });
+  assert.ok(
+    checkPngCornersTransparent(path.join(ROOT, 'assets/good_habits_extra_sheet_clean.png'), 1024, 1024),
+    'assets/good_habits_extra_sheet_clean.png must be 1024x1024 RGBA with all 4 corners transparent'
+  );
   assert.ok(
     checkPngCornersTransparent(path.join(ROOT, 'assets/spooky_night_sheet_clean.png'), 1024, 1024),
     'assets/spooky_night_sheet_clean.png must be 1024x1024 RGBA with all 4 corners transparent'
@@ -221,9 +226,9 @@ function runMqsAudit() {
 
   var bundle = require(path.join(ROOT, 'src/assets-bundle.js'));
   assert.strictEqual(bundle.ATLAS_CONFIG.frameWidth, 256, 'ATLAS_CONFIG.frameWidth must be 256px HD');
-  var all40Keys = bgFiles.concat(sheetFiles, transparentSprites, ['crosswalk_road_clean']);
-  assert.strictEqual(all40Keys.length, 40, 'Audit must cover all 40 clean PNG assets');
-  all40Keys.forEach(function (key) {
+  var all41Keys = bgFiles.concat(sheetFiles, transparentSprites, ['crosswalk_road_clean']);
+  assert.strictEqual(all41Keys.length, 41, 'Audit must cover all 41 clean PNG assets');
+  all41Keys.forEach(function (key) {
     var entry = bundle.PNG_TEXTURES[key];
     assert.ok(entry && entry.width > 0 && entry.height > 0, 'Bundle missing dimensions in PNG_TEXTURES for ' + key);
     assert.ok(entry.dataUri.indexOf('data:image/png;base64,iVBOR') === 0, 'Bundle missing valid Data-URI for ' + key);
@@ -233,6 +238,7 @@ function runMqsAudit() {
     'bg_kitchen_cafe',
     'new_modes_sheet_clean',
     'good_habits_sheet_clean',
+    'good_habits_extra_sheet_clean',
     'spooky_props_sheet_clean',
     'spooky_night_sheet_clean',
     'town_props_sheet_clean',
@@ -254,7 +260,7 @@ function runMqsAudit() {
     assert.strictEqual(typeof bundle[key], 'string', 'Bundle missing top-level alias string for ' + key);
     assert.strictEqual(bundle[key], bundle.PNG_TEXTURES[key].dataUri, 'Top-level alias mismatch for ' + key);
   });
-  console.log('  [PASS] MQS-2: All 40 HD PNGs (13 BGs, 8x 1024x1024 sheets, 18 RGBA transparent sprites, 1 crosswalk) & Base64 bundle verified.');
+  console.log('  [PASS] MQS-2: All 41 HD PNGs (13 BGs, 9x 1024x1024 sheets, 18 RGBA transparent sprites, 1 crosswalk) & Base64 bundle verified.');
 
   // [MQS-3] ALL 25 Playlearning & Spooky World v5 Modes (9 Spooky), 33 Stickers, Sticker Room & Anti-Slop Guards
   console.log('\n[MQS-3] Auditing ALL 25 Playlearning & Spooky v5 Modes, 33 Stickers, Sticker Room & Anti-Slop Guards...');
@@ -658,54 +664,64 @@ function runMqsAudit() {
     assert.ok(mirrorMatch[0].indexOf(tok) !== -1, 'buildDokkaebiImpostorMirrorMode missing required logic: ' + tok);
   });
 
-  // Mode 24: Moonlit Maze Exploration + Real BFS Solvability Verification for ALL 4 Levels
+  // Mode 24: True Wall-Edge Square Maze + Real BFS Solvability Verification for ALL 4 Levels
   var flameMatch = spookyCode.match(/buildDokkaebiFlameEscapeMode:\s*function[\s\S]*?buildDokkaebiClubRhythmMode:/);
   assert.ok(flameMatch, 'buildDokkaebiFlameEscapeMode block must exist');
   var flameCode = flameMatch[0];
   [
-    'dokkaebi_more_sheet', 'var MAZES', 'computeNextHintStep', 'tryMoveTo', 'dist !== 1',
+    'dokkaebi_more_sheet', 'var MAZES', 'parseWallMaze', 'canStep', 'drawWallSegment', 'redrawTrail',
+    'computeNextHintStep', 'tryMoveTo', 'dist !== 1',
     'showBlueFlameHint', 'isDraggingPath', 'clearPtr()', 'killTweensInContainer',
     'dokkaebi_flame_clean', 'dokkaebi_king_clean', 'boo_ghost_creep_clean',
     'speechSynthesis.cancel()', 'scene.lupaContainer.setVisible(false)', 'scene.lupaContainer.setVisible(true)',
     'scene.mossiContainer.setVisible(false)', 'scene.mossiContainer.setVisible(true)'
   ].forEach(function (tok) {
-    assert.ok(flameCode.indexOf(tok) !== -1, 'buildDokkaebiFlameEscapeMode missing required maze logic: ' + tok);
+    assert.ok(flameCode.indexOf(tok) !== -1, 'buildDokkaebiFlameEscapeMode missing required wall-edge maze logic: ' + tok);
   });
   var mazesObjMatch = flameCode.match(/var\s+MAZES\s*=\s*(\{[\s\S]*?\});/);
   assert.ok(mazesObjMatch, 'Could not parse MAZES from buildDokkaebiFlameEscapeMode');
   var parsedMazes = new Function('return ' + mazesObjMatch[1])();
   [1, 2, 3, 4].forEach(function (lv) {
-    var grid = parsedMazes[lv];
-    assert.ok(Array.isArray(grid) && grid.length >= 3, 'Missing maze grid for Lv.' + lv);
-    var rows = grid.length;
-    var cols = grid[0].length;
+    var ascii = parsedMazes[lv];
+    assert.ok(Array.isArray(ascii) && ascii.length >= 7, 'Missing wall-edge maze for Lv.' + lv);
+    var rows = Math.floor((ascii.length - 1) / 2);
+    var cols = Math.floor((ascii[0].length - 1) / 2);
     var sx = -1, sy = -1, ex = -1, ey = -1;
     for (var r = 0; r < rows; r++) {
+      assert.strictEqual(ascii[r * 2 + 1].length, cols * 2 + 1, 'Maze Lv.' + lv + ' row length mismatch at row ' + r);
       for (var c = 0; c < cols; c++) {
-        if (grid[r][c] === 'S') { sx = c; sy = r; }
-        if (grid[r][c] === 'E') { ex = c; ey = r; }
+        var ch = ascii[r * 2 + 1][c * 2 + 1];
+        if (ch === 'S') { sx = c; sy = r; }
+        if (ch === 'E') { ex = c; ey = r; }
       }
     }
     assert.ok(sx >= 0 && ex >= 0, 'Maze Lv.' + lv + ' must contain S and E');
-    var q = [{ x: sx, y: sy }];
+    var q = [{ x: sx, y: sy, d: 0 }];
     var vis = {};
     vis[sx + ',' + sy] = true;
-    var solved = false;
+    var solvedDist = -1;
     while (q.length > 0) {
       var cur = q.shift();
-      if (cur.x === ex && cur.y === ey) { solved = true; break; }
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
-        var nx = cur.x + d[0], ny = cur.y + d[1], k = nx + ',' + ny;
+      if (cur.x === ex && cur.y === ey) { solvedDist = cur.d; break; }
+      var ar = cur.y * 2 + 1, ac = cur.x * 2 + 1;
+      [
+        { dx: 1, dy: 0, open: ascii[ar][ac + 1] === ' ' },
+        { dx: -1, dy: 0, open: ascii[ar][ac - 1] === ' ' },
+        { dx: 0, dy: 1, open: ascii[ar + 1][ac] === ' ' },
+        { dx: 0, dy: -1, open: ascii[ar - 1][ac] === ' ' }
+      ].forEach(function (step) {
+        if (!step.open) return;
+        var nx = cur.x + step.dx, ny = cur.y + step.dy, k = nx + ',' + ny;
         if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !vis[k]) {
-          var ch = grid[ny][nx];
-          if (ch === '.' || ch === 'E' || ch === 'B' || ch === 'S') {
+          var nch = ascii[ny * 2 + 1][nx * 2 + 1];
+          if (nch !== 'T' && nch !== 'G') {
             vis[k] = true;
-            q.push({ x: nx, y: ny });
+            q.push({ x: nx, y: ny, d: cur.d + 1 });
           }
         }
       });
     }
-    assert.strictEqual(solved, true, 'Maze Lv.' + lv + ' (' + cols + 'x' + rows + ') MUST be BFS-solvable from S to E!');
+    assert.ok(solvedDist >= 4, 'Wall-edge Maze Lv.' + lv + ' (' + cols + 'x' + rows + ') MUST be BFS-solvable from S to E without traps (got dist=' + solvedDist + ')');
   });
 
   // Mode 25: Light-Up Percussion Hit (ZERO playSquashStretch on Container!)
@@ -803,6 +819,203 @@ function runMqsAudit() {
   assert.ok(dokkaebiMoreBlockMatch[0].indexOf('data-dokkaebi-more-frame') !== -1, 'dokkaebi_more_sheet branch must hydrate [data-dokkaebi-more-frame]');
   assert.strictEqual(dokkaebiMoreBlockMatch[0].indexOf('data-new-frame'), -1, 'dokkaebi_more_sheet branch MUST NOT touch [data-new-frame]');
   assert.strictEqual(dokkaebiMoreBlockMatch[0].indexOf('data-spooky-night-frame'), -1, 'dokkaebi_more_sheet branch MUST NOT touch [data-spooky-night-frame]');
+
+  // Good Habits 24-Rule Expansion, Extra Sprite Sheet Cell Hygiene & Fisher-Yates Deck-Bag Audit
+  assert.ok(
+    /if\s*\(\s*bundle\.good_habits_extra_sheet_clean\s*\)\s*extraList\.push\(\{\s*key:\s*'good_habits_extra_sheet'\s*,\s*uri:\s*bundle\.good_habits_extra_sheet_clean\s*,\s*sheet:\s*true\s*\}\)/.test(uiCode),
+    'src/ui.js must register good_habits_extra_sheet_clean under dedicated spritesheet key good_habits_extra_sheet'
+  );
+  assert.strictEqual(
+    /if\s*\(\s*item\.key\s*===\s*'good_habits_extra_sheet'\s*\)/.test(uiCode),
+    false,
+    'good_habits_extra_sheet must NOT overwrite any existing menu icon hydration slots'
+  );
+  assert.ok(
+    html.indexOf('24가지 바른 생활 랜덤 퀴즈') !== -1,
+    'index.html good_habits menu card must reflect 24-rule random quiz metadata'
+  );
+
+  // Per-cell 256x256 transparency & zero boundary-bleed audit for good_habits_extra_sheet_clean.png
+  var ghExtraPng = decodePngRgba(path.join(ROOT, 'assets/good_habits_extra_sheet_clean.png'));
+  assert.strictEqual(ghExtraPng.w, 1024, 'good_habits_extra_sheet_clean.png must be 1024px wide');
+  assert.strictEqual(ghExtraPng.h, 1024, 'good_habits_extra_sheet_clean.png must be 1024px tall');
+  for (var ghCell = 0; ghCell < 16; ghCell++) {
+    var ghCellFr = extractAlphaFrame(ghExtraPng, 4, 4, ghCell);
+    var ghCellCorners = [
+      ghCellFr.a[0],
+      ghCellFr.a[255],
+      ghCellFr.a[255 * 256],
+      ghCellFr.a[255 * 256 + 255]
+    ];
+    assert.deepStrictEqual(
+      ghCellCorners,
+      [0, 0, 0, 0],
+      'good_habits_extra_sheet_clean frame ' + ghCell + ' must have all 4 corners transparent (alpha=0)'
+    );
+    var ghCellOpaque = 0;
+    var ghBorderBleed = 0;
+    for (var gy = 0; gy < 256; gy++) {
+      for (var gx = 0; gx < 256; gx++) {
+        var ga = ghCellFr.a[gy * 256 + gx];
+        if (ga > 10) {
+          ghCellOpaque += 1;
+          if (gx === 0 || gx === 255 || gy === 0 || gy === 255) ghBorderBleed += 1;
+        }
+      }
+    }
+    assert.ok(ghCellOpaque > 5000, 'good_habits_extra_sheet_clean frame ' + ghCell + ' appears empty/missing artwork');
+    assert.strictEqual(ghBorderBleed, 0, 'good_habits_extra_sheet_clean frame ' + ghCell + ' bleeds across 256x256 cell boundary');
+  }
+
+  // Structural, Anti-Slop, Semantic & Fisher-Yates Deck-Bag Runtime Audit on buildGoodHabitsMode
+  var goodHabitsMatch = uiCode.match(/buildGoodHabitsMode:\s*function\s*\(\s*\)\s*\{[\s\S]*?(?=\n\s*\/\/\s*={10,}\s*\n\s*\/\/\s*MODE 17:)/);
+  assert.ok(goodHabitsMatch, 'buildGoodHabitsMode block must exist in src/ui.js');
+  var ghCode = goodHabitsMatch[0];
+  var ghCodeNoComments = ghCode.replace(/\/\/[^\n]*/g, '');
+  ['add.circle', 'add.triangle', 'add.ellipse', 'fillRect', 'fillCircle', 'fillTriangle'].forEach(function (badShape) {
+    assert.strictEqual(
+      ghCodeNoComments.indexOf(badShape),
+      -1,
+      'Good Habits Anti-Slop violation: forbidden geometric draw "' + badShape + '" found in buildGoodHabitsMode'
+    );
+  });
+  var ghRectCalls = ghCodeNoComments.match(/scene\.add\.rectangle\s*\(/g) || [];
+  assert.strictEqual(
+    ghRectCalls.length,
+    5,
+    'buildGoodHabitsMode must only use scene.add.rectangle for the 5 UI frames/buttons (awardBg, againBg, qBg, cardBg, bg), found ' + ghRectCalls.length
+  );
+  assert.strictEqual(
+    /Math\.random\s*\(\s*\)\s*-\s*0\.5/.test(ghCodeNoComments),
+    false,
+    'buildGoodHabitsMode MUST NOT use biased Math.random() - 0.5 sort shuffle'
+  );
+  [
+    'var ROUND_LENGTH = 10;',
+    'function shuffleArray(arr)',
+    'function drawHabitSession(count)',
+    'var sessionQuizzes = drawHabitSession(ROUND_LENGTH);',
+    'sessionQuizzes = drawHabitSession(ROUND_LENGTH);',
+    'var shuffled = shuffleArray(q.choices);',
+    'Audio.playPop()'
+  ].forEach(function (reqTok) {
+    assert.ok(ghCode.indexOf(reqTok) !== -1, 'buildGoodHabitsMode missing required Fisher-Yates / No-Fail token: ' + reqTok);
+  });
+
+  var ghQuizzesMatch = ghCode.match(/var\s+QUIZZES\s*=\s*(\[[\s\S]*?\n\s*\]);/);
+  assert.ok(ghQuizzesMatch, 'Could not parse QUIZZES array from buildGoodHabitsMode');
+  var ghQuizzes = new Function('return ' + ghQuizzesMatch[1])();
+  assert.strictEqual(ghQuizzes.length, 24, 'buildGoodHabitsMode QUIZZES must contain exactly 24 rules, found ' + ghQuizzes.length);
+  var expected24HabitIds = [
+    'traffic_green', 'traffic_red', 'trash_bin', 'recycle_plastic',
+    'recycle_paper', 'recycle_leaf', 'wash_hands', 'brush_teeth',
+    'crosswalk_safe', 'fire_emergency', 'police_help', 'park_clean',
+    'seatbelt_click', 'bike_helmet', 'rainy_umbrella', 'sneeze_tissue',
+    'tidy_toys', 'bedtime_sleep', 'healthy_veggies', 'ambulance_help',
+    'drink_water', 'neat_shoes', 'potty_habit', 'wash_after_potty'
+  ];
+  var allowedHabitSheets = {
+    good_habits_sheet: true,
+    good_habits_extra_sheet: true,
+    new_modes_sheet: true,
+    cars_sheet: true
+  };
+  var seenHabitIds = {};
+  var usedExtraFrames = {};
+  ghQuizzes.forEach(function (q, qIdx) {
+    assert.ok(q && typeof q.id === 'string' && q.id.length > 0, 'Rule #' + qIdx + ' missing id');
+    assert.ok(!seenHabitIds[q.id], 'Duplicate good_habits rule id: ' + q.id);
+    seenHabitIds[q.id] = true;
+    assert.ok(typeof q.titleKo === 'string' && q.titleKo.length > 4, 'Rule ' + q.id + ' missing titleKo');
+    assert.ok(typeof q.voiceQ === 'string' && q.voiceQ.length > 4, 'Rule ' + q.id + ' missing voiceQ');
+    assert.ok(typeof q.voiceOk === 'string' && q.voiceOk.length > 4, 'Rule ' + q.id + ' missing voiceOk');
+    assert.ok(allowedHabitSheets[q.promptSheet], 'Rule ' + q.id + ' invalid promptSheet: ' + q.promptSheet);
+    assert.ok(Number.isInteger(q.promptFrame) && q.promptFrame >= 0 && q.promptFrame <= 15, 'Rule ' + q.id + ' invalid promptFrame: ' + q.promptFrame);
+    if (q.promptSheet === 'good_habits_extra_sheet') usedExtraFrames[q.promptFrame] = true;
+    assert.ok(Array.isArray(q.choices) && q.choices.length === 3, 'Rule ' + q.id + ' must have exactly 3 choices');
+    var okCount = 0;
+    var choiceSpriteKeys = {};
+    q.choices.forEach(function (ch, cIdx) {
+      if (ch.ok === true) okCount += 1;
+      else assert.strictEqual(ch.ok, false, 'Rule ' + q.id + ' choice #' + cIdx + ' ok must be boolean');
+      assert.ok(allowedHabitSheets[ch.sheet], 'Rule ' + q.id + ' choice #' + cIdx + ' invalid sheet: ' + ch.sheet);
+      assert.ok(Number.isInteger(ch.frame) && ch.frame >= 0 && ch.frame <= 15, 'Rule ' + q.id + ' choice #' + cIdx + ' invalid frame: ' + ch.frame);
+      assert.ok(typeof ch.label === 'string' && ch.label.length > 0, 'Rule ' + q.id + ' choice #' + cIdx + ' missing label');
+      var sprKey = ch.sheet + ':' + ch.frame;
+      assert.ok(!choiceSpriteKeys[sprKey], 'Rule ' + q.id + ' has duplicate choice sprite ' + sprKey);
+      choiceSpriteKeys[sprKey] = true;
+      if (ch.sheet === 'good_habits_extra_sheet') usedExtraFrames[ch.frame] = true;
+    });
+    assert.strictEqual(okCount, 1, 'Rule ' + q.id + ' must have exactly 1 correct choice, found ' + okCount);
+  });
+  expected24HabitIds.forEach(function (eid) {
+    assert.ok(seenHabitIds[eid], 'Missing expected good_habits rule id: ' + eid);
+  });
+  for (var ef = 0; ef < 16; ef++) {
+    assert.ok(usedExtraFrames[ef], 'good_habits_extra_sheet frame ' + ef + ' is unused across all 24 rules');
+  }
+
+  // Empirical runtime execution of extracted Fisher-Yates shuffleArray + drawHabitSession across 30 rounds (300 questions)
+  function extractNamedFn(src, fnName) {
+    var start = src.indexOf('function ' + fnName + '(');
+    assert.ok(start !== -1, 'Could not locate function ' + fnName + ' in buildGoodHabitsMode');
+    var braceStart = src.indexOf('{', start);
+    var depth = 0;
+    for (var i = braceStart; i < src.length; i++) {
+      if (src[i] === '{') depth += 1;
+      else if (src[i] === '}') {
+        depth -= 1;
+        if (depth === 0) return src.slice(start, i + 1);
+      }
+    }
+    throw new Error('Unbalanced braces in function ' + fnName);
+  }
+  var ghShuffleFnSrc = extractNamedFn(ghCode, 'shuffleArray');
+  var ghDrawFnSrc = extractNamedFn(ghCode, 'drawHabitSession');
+  var ghDeckHarness = new Function(
+    'QUIZZES',
+    'var scene = {};\n' +
+    ghShuffleFnSrc + '\n' +
+    ghDrawFnSrc + '\n' +
+    'return { shuffleArray: shuffleArray, drawHabitSession: drawHabitSession, scene: scene };'
+  )(ghQuizzes);
+
+  var allSeenAcrossFirst3 = {};
+  var prevRoundSet = null;
+  var uniqueRoundOrders = {};
+  for (var ghRound = 0; ghRound < 30; ghRound++) {
+    var pickedRound = ghDeckHarness.drawHabitSession(10);
+    assert.strictEqual(pickedRound.length, 10, 'drawHabitSession(10) must return exactly 10 quizzes');
+    var roundIds = {};
+    var orderSig = [];
+    pickedRound.forEach(function (item) {
+      assert.ok(!roundIds[item.id], 'Intra-round duplicate detected in good_habits round ' + ghRound + ': ' + item.id);
+      roundIds[item.id] = true;
+      orderSig.push(item.id);
+      if (ghRound < 3) allSeenAcrossFirst3[item.id] = true;
+      if (prevRoundSet) {
+        assert.ok(!prevRoundSet[item.id], 'Immediate back-to-back repeat across consecutive good_habits rounds: ' + item.id);
+      }
+    });
+    uniqueRoundOrders[orderSig.join(',')] = true;
+    prevRoundSet = roundIds;
+  }
+  assert.strictEqual(Object.keys(allSeenAcrossFirst3).length, 24, 'Deck-Bag must exhaust all 24 unique rules within the first 3 rounds (30 draws)');
+  assert.ok(Object.keys(uniqueRoundOrders).length >= 25, 'Fisher-Yates Deck-Bag must produce randomized non-repeating round orders');
+
+  // Verify choice shuffle does not mutate original q.choices and varies correct-answer slot position
+  var sampleChoices = ghQuizzes[0].choices;
+  var origChoiceSnapshot = JSON.stringify(sampleChoices);
+  var okSlotPositions = {};
+  for (var shTry = 0; shTry < 60; shTry++) {
+    var shOut = ghDeckHarness.shuffleArray(sampleChoices);
+    assert.strictEqual(shOut.length, 3, 'Shuffled choices must keep all 3 options');
+    var okIdx = shOut.findIndex(function (c) { return c.ok === true; });
+    okSlotPositions[okIdx] = true;
+  }
+  assert.strictEqual(JSON.stringify(sampleChoices), origChoiceSnapshot, 'shuffleArray must NOT mutate original q.choices');
+  assert.strictEqual(Object.keys(okSlotPositions).length, 3, 'Choice Fisher-Yates shuffle must distribute correct answer across all 3 slots (0, 1, 2)');
+  console.log('  [PASS] Good Habits 24-Rule & Fisher-Yates Deck-Bag Audit: 16/16 extra sheet cells clean, 24 unique rules, 30-round Deck-Bag 0 intra-round/back-to-back duplicates.');
 
   // Living Car Town v1 Core Guards (Persistence, Namespace Isolation, Return Button, 5 Sticker Combos, 7 New Actions)
   assert.ok(uiCode.indexOf("'GAME_WORLD_STATE_V1'") !== -1, 'src/ui.js must persist world state to GAME_WORLD_STATE_V1');

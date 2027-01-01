@@ -1168,6 +1168,7 @@
                     if (bundle.bg_kitchen_cafe) extraList.push({ key: 'bg_kitchen_cafe', uri: bundle.bg_kitchen_cafe, sheet: false });
                     if (bundle.new_modes_sheet_clean) extraList.push({ key: 'new_modes_sheet', uri: bundle.new_modes_sheet_clean, sheet: true });
                     if (bundle.good_habits_sheet_clean) extraList.push({ key: 'good_habits_sheet', uri: bundle.good_habits_sheet_clean, sheet: true });
+                    if (bundle.good_habits_extra_sheet_clean) extraList.push({ key: 'good_habits_extra_sheet', uri: bundle.good_habits_extra_sheet_clean, sheet: true });
                     if (bundle.spooky_props_sheet_clean) extraList.push({ key: 'spooky_props_sheet', uri: bundle.spooky_props_sheet_clean, sheet: true });
                     if (bundle.bg_spooky_attic) extraList.push({ key: 'bg_spooky_attic', uri: bundle.bg_spooky_attic, sheet: false });
                     if (bundle.bg_spooky_forest) extraList.push({ key: 'bg_spooky_forest', uri: bundle.bg_spooky_forest, sheet: false });
@@ -4599,25 +4600,224 @@
               { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙탕' },
               { ok: false, sheet: 'good_habits_sheet', frame: 7, label: '도로' }
             ]
+          },
+          // --- New 12 Rules (Total 24 Rules Pool, powered by good_habits_extra_sheet) ---
+          {
+            id: 'seatbelt_click',
+            titleKo: '자동차를 탈 때는 꼭 무엇을 찰칵 맬까요?',
+            voiceQ: '자동차를 탈 때는 안전하게 무엇을 찰칵 매야 할까?',
+            voiceOk: '정답! 카시트에 앉아 안전벨트를 찰칵! 아주 잘했어요!',
+            promptSheet: 'cars_sheet', promptFrame: 0,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 0, label: '안전벨트' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙탕' },
+              { ok: false, sheet: 'good_habits_extra_sheet', frame: 6, label: '침대' }
+            ]
+          },
+          {
+            id: 'bike_helmet',
+            titleKo: '자전거를 탈 때 머리를 지켜주는 것은?',
+            voiceQ: '자전거를 탈 때 소중한 머리를 지켜주는 안전용품은 무엇일까?',
+            voiceOk: '정답! 안전 헬멧을 쓰고 씽씽 달려요!',
+            promptSheet: 'good_habits_extra_sheet', promptFrame: 15,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 1, label: '안전 헬멧' },
+              { ok: false, sheet: 'good_habits_extra_sheet', frame: 2, label: '우산' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 5, label: '쓰레기통' }
+            ]
+          },
+          {
+            id: 'rainy_umbrella',
+            titleKo: '비가 주룩주룩 올 때는 무엇을 쓸까요?',
+            voiceQ: '하늘에서 비가 주룩주룩 내릴 때는 무엇을 써야 할까?',
+            voiceOk: '정답! 노란 우산을 쓰고 보송보송하게 걸어요!',
+            promptSheet: 'good_habits_extra_sheet', promptFrame: 10,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 2, label: '우산' },
+              { ok: false, sheet: 'good_habits_extra_sheet', frame: 15, label: '자전거' },
+              { ok: false, sheet: 'good_habits_extra_sheet', frame: 6, label: '침대' }
+            ]
+          },
+          {
+            id: 'sneeze_tissue',
+            titleKo: '에취! 재채기가 나올 때는 무엇을 쓸까요?',
+            voiceQ: '에취! 재채기가 나올 때는 입과 코를 무엇으로 가릴까?',
+            voiceOk: '정답! 부드러운 휴지로 톡톡 닦고 가려요!',
+            promptSheet: 'new_modes_sheet', promptFrame: 5,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 3, label: '휴지' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙' },
+              { ok: false, sheet: 'good_habits_extra_sheet', frame: 15, label: '자전거' }
+            ]
+          },
+          {
+            id: 'tidy_toys',
+            titleKo: '장난감을 가지고 논 뒤 어디에 정리할까요?',
+            voiceQ: '신나게 장난감을 가지고 논 뒤에는 어디에 깔끔하게 정리할까?',
+            voiceOk: '정답! 장난감 상자에 쏙 정리하는 멋진 어린이!',
+            promptSheet: 'good_habits_extra_sheet', promptFrame: 5,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 4, label: '장난감 상자' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙탕' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 7, label: '도로' }
+            ]
+          },
+          {
+            id: 'bedtime_sleep',
+            titleKo: '달님과 별님이 뜬 깜깜한 밤! 어디서 잘까요?',
+            voiceQ: '달님과 별님이 반짝이는 밤이 되었어요! 어디서 코 잘까?',
+            voiceOk: '정답! 포근한 침대에서 코~ 잘 자고 쑥쑥 커요!',
+            promptSheet: 'good_habits_extra_sheet', promptFrame: 7,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 6, label: '포근한 침대' },
+              { ok: false, sheet: 'good_habits_extra_sheet', frame: 15, label: '자전거' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 7, label: '도로' }
+            ]
+          },
+          {
+            id: 'healthy_veggies',
+            titleKo: '공룡처럼 쑥쑥 튼튼해지려면 무엇을 먹을까요?',
+            voiceQ: '공룡처럼 쑥쑥 튼튼해지려면 어떤 음식을 골고루 먹을까?',
+            voiceOk: '정답! 신선한 야채를 냠냠 먹으면 힘도 불끈!',
+            promptSheet: 'new_modes_sheet', promptFrame: 3,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 8, label: '야채' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 4, label: '쓰레기' }
+            ]
+          },
+          {
+            id: 'ambulance_help',
+            titleKo: '아프거나 다쳤을 때 도와주는 차는 무엇일까요?',
+            voiceQ: '누군가 아프거나 다쳤을 때 빨리 도와주는 차는 무엇일까?',
+            voiceOk: '정답! 삐뽀삐뽀 고마운 구급차가 도와줘요!',
+            promptSheet: 'good_habits_extra_sheet', promptFrame: 9,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 13, label: '구급차' },
+              { ok: false, sheet: 'cars_sheet', frame: 3, label: '덤프트럭' },
+              { ok: false, sheet: 'new_modes_sheet', frame: 9, label: '아이스크림' }
+            ]
+          },
+          {
+            id: 'drink_water',
+            titleKo: '신나게 뛰어놀아 목이 마를 때 무엇을 마실까요?',
+            voiceQ: '사자처럼 신나게 뛰어놀아 목이 마를 때는 무엇을 마실까?',
+            voiceOk: '정답! 시원하고 맑은 물을 꿀꺽꿀꺽 마셔요!',
+            promptSheet: 'new_modes_sheet', promptFrame: 0,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 11, label: '시원한 물' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 13, label: '비누' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙탕' }
+            ]
+          },
+          {
+            id: 'neat_shoes',
+            titleKo: '집에 돌아왔을 때 신발은 어떻게 둘까요?',
+            voiceQ: '밖에 놀다 집에 돌아왔어요! 신발은 어떻게 정리할까?',
+            voiceOk: '정답! 현관에 신발을 나란히 가지런히 놓아요!',
+            promptSheet: 'new_modes_sheet', promptFrame: 7,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 12, label: '신발 나란히' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙탕' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 5, label: '쓰레기통' }
+            ]
+          },
+          {
+            id: 'potty_habit',
+            titleKo: '쉬야나 응가가 마려울 때는 어디로 갈까요?',
+            voiceQ: '쉬야나 응가가 마려울 때는 어디에 가서 할까?',
+            voiceOk: '정답! 깨끗한 어린이 변기에 앉아 씩씩하게 해요!',
+            promptSheet: 'new_modes_sheet', promptFrame: 2,
+            choices: [
+              { ok: true, sheet: 'good_habits_extra_sheet', frame: 14, label: '어린이 변기' },
+              { ok: false, sheet: 'good_habits_extra_sheet', frame: 6, label: '침대' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 6, label: '꽃밭' }
+            ]
+          },
+          {
+            id: 'wash_after_potty',
+            titleKo: '화장실에 다녀온 뒤에는 무엇으로 손을 씻을까요?',
+            voiceQ: '화장실에 다녀온 뒤에는 무엇으로 손을 깨끗이 씻을까?',
+            voiceOk: '정답! 비누 거품으로 뽀득뽀득 깨끗한 손 완성!',
+            promptSheet: 'good_habits_extra_sheet', promptFrame: 14,
+            choices: [
+              { ok: true, sheet: 'good_habits_sheet', frame: 13, label: '비누 거품' },
+              { ok: false, sheet: 'good_habits_sheet', frame: 14, label: '진흙' },
+              { ok: false, sheet: 'good_habits_extra_sheet', frame: 5, label: '장난감' }
+            ]
           }
         ];
-        if (typeof scene.habitIdx !== 'number') scene.habitIdx = 0;
+
+        var ROUND_LENGTH = 10;
+
+        function shuffleArray(arr) {
+          var copy = arr.slice();
+          for (var i = copy.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = copy[i];
+            copy[i] = copy[j];
+            copy[j] = tmp;
+          }
+          return copy;
+        }
+
+        function drawHabitSession(count) {
+          if (!Array.isArray(scene.habitDeck)) scene.habitDeck = [];
+          if (!Array.isArray(scene.lastHabitRoundIds)) scene.lastHabitRoundIds = [];
+          var picked = [];
+          var pickedIds = {};
+          var recentIds = {};
+          scene.lastHabitRoundIds.forEach(function (id) { recentIds[id] = true; });
+
+          while (picked.length < count) {
+            if (scene.habitDeck.length === 0) {
+              var fresh = [];
+              var fallback = [];
+              for (var k = 0; k < QUIZZES.length; k++) {
+                var qid = QUIZZES[k].id;
+                if (pickedIds[qid]) continue;
+                if (recentIds[qid]) fallback.push(k);
+                else fresh.push(k);
+              }
+              var nextDeck = shuffleArray(fresh).concat(shuffleArray(fallback));
+              if (nextDeck.length === 0) {
+                var allIdx = QUIZZES.map(function (_, i) { return i; });
+                nextDeck = shuffleArray(allIdx);
+              }
+              scene.habitDeck = nextDeck;
+            }
+            var nextIdx = scene.habitDeck.shift();
+            var nextQ = QUIZZES[nextIdx];
+            if (!nextQ || pickedIds[nextQ.id]) continue;
+            picked.push(nextQ);
+            pickedIds[nextQ.id] = true;
+          }
+
+          scene.lastHabitRoundIds = picked.map(function (item) { return item.id; });
+          return picked;
+        }
+
+        var sessionQuizzes = drawHabitSession(ROUND_LENGTH);
+        scene.habitIdx = 0;
 
         function showPoliteAward() {
           scene.modeContainer.removeAll(true);
-          var awardBg = scene.add.rectangle(480, 270, 520, 340, 0xffffff, 0.98).setStrokeStyle(8, 0xfbbf24, 1);
-          var trophy = scene.add.sprite(480, 198, 'cars_sheet', 7).setDisplaySize(136, 136);
-          var title = scene.add.text(480, 304, '🏆 예의 바른 어린이 상!', {
+          var awardBg = scene.add.rectangle(480, 270, 540, 356, 0xffffff, 0.98).setStrokeStyle(8, 0xfbbf24, 1);
+          var trophy = scene.add.sprite(480, 194, 'cars_sheet', 7).setDisplaySize(136, 136);
+          var title = scene.add.text(480, 298, '🏆 예의 바른 어린이 상!', {
             fontFamily: FONT_STACK, fontSize: '30px', fontStyle: 'bold', color: '#b45309'
           }).setOrigin(0.5);
-          var sub = scene.add.text(480, 348, '12가지 바른 생활 규칙을 모두 맞췄어요!', {
+          var sub = scene.add.text(480, 340, ROUND_LENGTH + '가지 바른 생활 규칙을 모두 맞췄어요!', {
             fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#334155'
           }).setOrigin(0.5);
-          var againBg = scene.add.rectangle(480, 404, 190, 46, 0x22c55e, 1).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
-          var againTxt = scene.add.text(480, 404, '다시 놀기 ▶', {
+          var poolNote = scene.add.text(480, 368, '총 ' + QUIZZES.length + '가지 규칙 랜덤 퀴즈 · 다시 놀면 새 문제가 나와요!', {
+            fontFamily: FONT_STACK, fontSize: '13px', fontStyle: 'bold', color: '#16a34a'
+          }).setOrigin(0.5);
+          var againBg = scene.add.rectangle(480, 412, 198, 46, 0x22c55e, 1).setStrokeStyle(3, 0xffffff, 1).setInteractive({ useHandCursor: true });
+          var againTxt = scene.add.text(480, 412, '다시 놀기 ▶', {
             fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#ffffff'
           }).setOrigin(0.5);
-          scene.modeContainer.add([awardBg, trophy, title, sub, againBg, againTxt]);
+          scene.modeContainer.add([awardBg, trophy, title, sub, poolNote, againBg, againTxt]);
 
           if (Audio) {
             Audio.playFanfare();
@@ -4627,6 +4827,7 @@
 
           againBg.on('pointerdown', function (p, lx, ly, ev) {
             if (ev && ev.stopPropagation) ev.stopPropagation();
+            sessionQuizzes = drawHabitSession(ROUND_LENGTH);
             scene.habitIdx = 0;
             startHabitRound();
           });
@@ -4634,16 +4835,16 @@
 
         function startHabitRound() {
           scene.modeContainer.removeAll(true);
-          if (scene.habitIdx >= QUIZZES.length) {
+          if (scene.habitIdx >= sessionQuizzes.length) {
             showPoliteAward();
             return;
           }
-          var q = QUIZZES[scene.habitIdx];
+          var q = sessionQuizzes[scene.habitIdx];
           var solved = false;
 
           // Readable Korean Question Banner for Parent & Child Co-Play!
-          var qBg = scene.add.rectangle(480, 56, 520, 44, 0x0f172a, 0.86).setStrokeStyle(3, 0x22c55e, 1);
-          var qTxt = scene.add.text(480, 56, '(' + (scene.habitIdx + 1) + '/' + QUIZZES.length + ') ' + q.titleKo, {
+          var qBg = scene.add.rectangle(480, 56, 610, 46, 0x0f172a, 0.86).setStrokeStyle(3, 0x22c55e, 1);
+          var qTxt = scene.add.text(480, 56, '(' + (scene.habitIdx + 1) + '/' + sessionQuizzes.length + ') ' + q.titleKo, {
             fontFamily: FONT_STACK, fontSize: '17px', fontStyle: 'bold', color: '#dcfce7'
           }).setOrigin(0.5);
 
@@ -4690,7 +4891,7 @@
 
           if (Audio) Audio.speakBilingual('', q.voiceQ);
 
-          var shuffled = q.choices.slice().sort(function () { return Math.random() - 0.5; });
+          var shuffled = shuffleArray(q.choices);
           shuffled.forEach(function (ch, idx) {
             var cx = 270 + idx * 210;
             var cy = 408;
@@ -10079,8 +10280,9 @@
       },
 
       // =========================================================================
-      // MODE 24: DOKKAEBI FLAME ESCAPE (`dokkaebi_flame_escape`) — Moonlit Bamboo Maze!
-      // BFS-verified solvable mazes (3x3 -> 4x3 -> 5x3 -> 5x4) with dead-end traps & bonus treasure!
+      // MODE 24: DOKKAEBI FLAME ESCAPE (`dokkaebi_flame_escape`) — True Wall-Edge Square Maze!
+      // Strict 1:1 square rooms, continuous connected corridors, thick beveled maze walls,
+      // glowing breadcrumb trail, tap/drag steering, dead-end ghost/flame traps & Hanok gate!
       // =========================================================================
       buildDokkaebiFlameEscapeMode: function () {
         var scene = this;
@@ -10136,25 +10338,94 @@
           scene.activeSpookyTick = null;
         };
 
+        // True wall-edge ASCII mazes: odd indices (2*c+1, 2*r+1) are 1:1 square rooms;
+        // even indices between two rooms are either open (' ') or real maze walls ('|', '-').
         var MAZES = {
-          1: ['.GE', '.#.', 'S..'],
-          2: ['.T.E', '.#.#', 'S..G'],
-          3: ['B.#TE', '#....', 'S.#G#'],
-          4: ['B#T.E', '...#.', '#.#..', 'S...G']
-        };
-        var variantFrameMap = {
-          red_sport: 0,
-          fire_truck: 1,
-          police_car: 2,
-          dump_truck: 3,
-          rainbow_racer: 4
+          1: [
+            '+-+-+-+-+',
+            '|G .|. E|',
+            '+ +-+ +-+',
+            '|. . .|T|',
+            '+-+ + + +',
+            '|S .|. .|',
+            '+-+-+-+-+'
+          ],
+          2: [
+            '+-+-+-+-+-+',
+            '|. . .|. E|',
+            '+ +-+ + +-+',
+            '|.|T|. .|G|',
+            '+ + +-+ + +',
+            '|S . .|. .|',
+            '+-+-+-+-+-+'
+          ],
+          3: [
+            '+-+-+-+-+-+-+',
+            '|B .|. . . E|',
+            '+-+ + +-+-+-+',
+            '|. .|.|T .|G|',
+            '+ +-+ +-+ + +',
+            '|.|. . . . .|',
+            '+ + +-+-+-+ +',
+            '|S .|. . . .|',
+            '+-+-+-+-+-+-+'
+          ],
+          4: [
+            '+-+-+-+-+-+-+-+',
+            '|B . .|. .|. E|',
+            '+-+ +-+ + + +-+',
+            '|. .|T .|. .|G|',
+            '+ +-+-+ +-+-+ +',
+            '|.|. . .|. . .|',
+            '+ + +-+ + +-+ +',
+            '|S .|G . .|T .|',
+            '+-+-+-+-+-+-+-+'
+          ]
         };
 
-        var level = 1;
+        function parseWallMaze(asciiRows) {
+          var rows = Math.floor((asciiRows.length - 1) / 2);
+          var cols = Math.floor((asciiRows[0].length - 1) / 2);
+          var cells = [];
+          var start = { x: 0, y: rows - 1 };
+          var end = { x: cols - 1, y: 0 };
+          for (var r = 0; r < rows; r++) {
+            var rowArr = [];
+            var ar = r * 2 + 1;
+            for (var c = 0; c < cols; c++) {
+              var ac = c * 2 + 1;
+              var ch = asciiRows[ar][ac];
+              if (ch === 'S') start = { x: c, y: r };
+              if (ch === 'E') end = { x: c, y: r };
+              rowArr.push({
+                x: c,
+                y: r,
+                ch: ch,
+                openN: asciiRows[ar - 1][ac] === ' ',
+                openS: asciiRows[ar + 1][ac] === ' ',
+                openW: asciiRows[ar][ac - 1] === ' ',
+                openE: asciiRows[ar][ac + 1] === ' '
+              });
+            }
+            cells.push(rowArr);
+          }
+          return { rows: rows, cols: cols, cells: cells, start: start, end: end };
+        }
 
-        function computeNextHintStep(grid, curX, curY, endX, endY) {
-          var rows = grid.length;
-          var cols = grid[0].length;
+        function canStep(maze, x1, y1, x2, y2) {
+          var dx = x2 - x1;
+          var dy = y2 - y1;
+          if (Math.abs(dx) + Math.abs(dy) !== 1) return false;
+          if (x2 < 0 || x2 >= maze.cols || y2 < 0 || y2 >= maze.rows) return false;
+          var cell = maze.cells[y1][x1];
+          if (dx === 1) return cell.openE;
+          if (dx === -1) return cell.openW;
+          if (dy === 1) return cell.openS;
+          if (dy === -1) return cell.openN;
+          return false;
+        }
+
+        function computeNextHintStep(maze, curX, curY, endX, endY) {
           var queue = [{ x: curX, y: curY, first: null }];
           var visited = {};
           visited[curX + ',' + curY] = true;
@@ -10166,9 +10437,9 @@
               var nx = cur.x + dirs[i][0];
               var ny = cur.y + dirs[i][1];
               var key = nx + ',' + ny;
-              if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !visited[key]) {
-                var ch = grid[ny][nx];
-                if (ch === '.' || ch === 'E' || ch === 'B' || ch === 'S') {
+              if (!visited[key] && canStep(maze, cur.x, cur.y, nx, ny)) {
+                var nch = maze.cells[ny][nx].ch;
+                if (nch !== 'T' && nch !== 'G') {
                   visited[key] = true;
                   queue.push({ x: nx, y: ny, first: cur.first || { x: nx, y: ny } });
                 }
@@ -10178,102 +10449,190 @@
           return null;
         }
 
+        var variantFrameMap = {
+          red_sport: 0,
+          fire_truck: 1,
+          police_car: 2,
+          dump_truck: 3,
+          rainbow_racer: 4
+        };
+
+        var level = 1;
+
         function startMazeLevel() {
           clearPtr();
           clearTimers();
           scene.modeContainer.removeAll(true);
           scene.foregroundFxContainer.removeAll(true);
 
-          var grid = MAZES[level] || MAZES[1];
-          var rows = grid.length;
-          var cols = grid[0].length;
-          var cellW = Math.min(148, Math.floor(740 / cols));
-          var cellH = Math.min(114, Math.floor(382 / rows));
-          var originX = Math.floor((960 - cellW * cols) / 2);
-          var originY = 104 + Math.floor((382 - cellH * rows) / 2);
+          var maze = parseWallMaze(MAZES[level] || MAZES[1]);
+          var rows = maze.rows;
+          var cols = maze.cols;
+          // Strict 1:1 square cells inside balanced play area (x: 120..840, y: 92..504)!
+          var cellSize = Math.min(Math.floor(700 / cols), Math.floor(392 / rows), 114);
+          var boardW = cellSize * cols;
+          var boardH = cellSize * rows;
+          var originX = Math.floor((960 - boardW) / 2);
+          var originY = 92 + Math.floor((412 - boardH) / 2);
           var hasMore = scene.textures.exists('dokkaebi_more_sheet');
 
-          var startPos = { x: 0, y: rows - 1 };
-          var endPos = { x: cols - 1, y: 0 };
-          var cellMap = {};
+          var startPos = { x: maze.start.x, y: maze.start.y };
+          var endPos = { x: maze.end.x, y: maze.end.y };
           var bonusCollected = {};
           var trapNodes = {};
           var bonusNodes = {};
-          var highlightRects = {};
+          var highlightNodes = {};
 
           function cellCenter(cx, cy) {
             return {
-              x: originX + cx * cellW + cellW / 2,
-              y: originY + cy * cellH + cellH / 2
+              x: originX + cx * cellSize + cellSize / 2,
+              y: originY + cy * cellSize + cellSize / 2
             };
           }
 
           var hudBox = drawRoundedCard(scene, 390, 40, 520, 46, 18, 0x0f172a, 0.90, 0x38bdf8, 3);
-          var hudTxt = scene.add.text(390, 40, 'Lv.' + level + ' 달빛 미로 길찾기 (' + cols + '×' + rows + ')', {
+          var hudTxt = scene.add.text(390, 40, 'Lv.' + level + ' 달빛 미로 탈출 (' + cols + '×' + rows + ')', {
             fontFamily: FONT_STACK, fontSize: '18px', fontStyle: 'bold', color: '#bae6fd'
           }).setOrigin(0.5);
           scene.modeContainer.add([hudBox, hudTxt]);
 
+          // 1. Unified Moonlit Maze Courtyard Base (continuous stone corridor floor!)
+          var outerFrame = drawRoundedCard(scene, originX + boardW / 2, originY + boardH / 2, boardW + 24, boardH + 24, 20, 0x091024, 0.94, 0x38bdf8, 3);
+          var floorGfx = scene.add.graphics();
+          floorGfx.fillStyle(0x1e2c4d, 1);
+          floorGfx.fillRoundedRect(originX, originY, boardW, boardH, 10);
+
+          // Subtle balanced square paving stones & seamless corridor connectors
+          var inset = 7;
+          for (var fr = 0; fr < rows; fr++) {
+            for (var fc = 0; fc < cols; fc++) {
+              var fCell = maze.cells[fr][fc];
+              var fx = originX + fc * cellSize;
+              var fy = originY + fr * cellSize;
+              var isStart = (fc === startPos.x && fr === startPos.y);
+              var isEnd = (fc === endPos.x && fr === endPos.y);
+              floorGfx.fillStyle(isEnd ? 0x3b2f1e : (isStart ? 0x1e3a5f : 0x26385e), 1);
+              floorGfx.fillRoundedRect(fx + inset, fy + inset, cellSize - inset * 2, cellSize - inset * 2, 10);
+              // Bridge open doorway floors so corridors look 100% continuous!
+              floorGfx.fillStyle(0x26385e, 1);
+              if (fCell.openE) {
+                floorGfx.fillRect(fx + cellSize - inset - 4, fy + inset + 6, (inset + 4) * 2, cellSize - (inset + 6) * 2);
+              }
+              if (fCell.openS) {
+                floorGfx.fillRect(fx + inset + 6, fy + cellSize - inset - 4, cellSize - (inset + 6) * 2, (inset + 4) * 2);
+              }
+            }
+          }
+          scene.modeContainer.add([outerFrame, floorGfx]);
+
+          // 2. Glowing Visited Breadcrumb Trail Layer
+          var trailGfx = scene.add.graphics();
+          scene.modeContainer.add(trailGfx);
+          var trailSegments = [];
+          function redrawTrail() {
+            trailGfx.clear();
+            if (trailSegments.length === 0) return;
+            trailGfx.lineStyle(12, 0x38bdf8, 0.28);
+            for (var ti = 0; ti < trailSegments.length; ti++) {
+              var seg = trailSegments[ti];
+              trailGfx.lineBetween(seg.x1, seg.y1, seg.x2, seg.y2);
+            }
+            trailGfx.lineStyle(5, 0xfef08a, 0.85);
+            for (var tj = 0; tj < trailSegments.length; tj++) {
+              var seg2 = trailSegments[tj];
+              trailGfx.lineBetween(seg2.x1, seg2.y1, seg2.x2, seg2.y2);
+            }
+          }
+
+          // 3. Thick Beveled 3D Real Maze Walls (outer boundary + every blocked interior edge!)
+          var wallGfx = scene.add.graphics();
+          var wallThick = cellSize >= 108 ? 13 : 11;
+          var halfW = wallThick / 2;
+          function drawWallSegment(x1, y1, x2, y2) {
+            var minX = Math.min(x1, x2) - halfW;
+            var minY = Math.min(y1, y2) - halfW;
+            var w = Math.abs(x2 - x1) + wallThick;
+            var h = Math.abs(y2 - y1) + wallThick;
+            // Deep drop shadow
+            wallGfx.fillStyle(0x050914, 0.72);
+            wallGfx.fillRoundedRect(minX + 2, minY + 3, w, h, halfW);
+            // Raised moonlit jade-slate wall body
+            wallGfx.fillStyle(0x0f253f, 1);
+            wallGfx.fillRoundedRect(minX, minY, w, h, halfW);
+            // Crisp glowing moonlit top bevel
+            wallGfx.lineStyle(2, 0x67e8f9, 0.72);
+            wallGfx.strokeRoundedRect(minX + 1, minY + 1, w - 2, h - 2, Math.max(2, halfW - 1));
+          }
+
+          // Draw horizontal & vertical walls cleanly
+          for (var wr = 0; wr < rows; wr++) {
+            for (var wc = 0; wc < cols; wc++) {
+              var wCell = maze.cells[wr][wc];
+              var wx = originX + wc * cellSize;
+              var wy = originY + wr * cellSize;
+              if (!wCell.openN) drawWallSegment(wx, wy, wx + cellSize, wy);
+              if (!wCell.openW) drawWallSegment(wx, wy, wx, wy + cellSize);
+              if (wr === rows - 1 && !wCell.openS) drawWallSegment(wx, wy + cellSize, wx + cellSize, wy + cellSize);
+              if (wc === cols - 1 && !wCell.openE) drawWallSegment(wx + cellSize, wy, wx + cellSize, wy + cellSize);
+            }
+          }
+          // Glowing corner pillar rivets at every grid vertex for crisp architectural polish!
+          for (var vr = 0; vr <= rows; vr++) {
+            for (var vc = 0; vc <= cols; vc++) {
+              var vx = originX + vc * cellSize;
+              var vy = originY + vr * cellSize;
+              wallGfx.fillStyle(0x38bdf8, 0.85);
+              wallGfx.fillCircle(vx, vy, 3.2);
+            }
+          }
+          scene.modeContainer.add(wallGfx);
+
+          // 4. Interactive Room Cells, Stepping Guides, Traps, Bonuses & Hanok Village Gate
           for (var r = 0; r < rows; r++) {
             for (var c = 0; c < cols; c++) {
-              var ch = grid[r][c];
+              var cell = maze.cells[r][c];
               var pos = cellCenter(c, r);
               var key = c + ',' + r;
-              cellMap[key] = ch;
-              if (ch === 'S') startPos = { x: c, y: r };
-              if (ch === 'E') endPos = { x: c, y: r };
 
-              if (ch === '#') {
-                var wallBg = drawRoundedCard(scene, pos.x, pos.y, cellW - 10, cellH - 10, 16, 0x0b1224, 0.88, 0x1e293b, 2);
-                scene.modeContainer.add(wallBg);
-                if (hasMore) {
-                  var wallSign = scene.add.sprite(pos.x, pos.y, 'dokkaebi_more_sheet', 8).setDisplaySize(Math.min(54, cellH - 24), Math.min(54, cellH - 24)).setAlpha(0.36);
-                  scene.modeContainer.add(wallSign);
-                }
-              } else {
-                var openTile = drawRoundedCard(scene, pos.x, pos.y, cellW - 6, cellH - 6, 16, 0x1e293b, 0.65, 0x334155, 2);
-                scene.modeContainer.add(openTile);
-                if (hasMore) {
-                  var bridgeImg = scene.add.sprite(pos.x, pos.y, 'dokkaebi_more_sheet', 9).setDisplaySize(cellW - 8, Math.min(cellH - 8, 92));
-                  scene.modeContainer.add(bridgeImg);
-                }
-                var hl = scene.add.rectangle(pos.x, pos.y, cellW - 6, cellH - 6, 0x38bdf8, 0.16)
-                  .setStrokeStyle(4, 0x38bdf8, 0.96)
-                  .setVisible(false);
-                scene.modeContainer.add(hl);
-                highlightRects[key] = hl;
+              var hl = scene.add.circle(pos.x, pos.y, Math.round(cellSize * 0.24), 0x38bdf8, 0.24)
+                .setStrokeStyle(3.5, 0x7dd3fc, 0.95)
+                .setVisible(false);
+              scene.modeContainer.add(hl);
+              highlightNodes[key] = hl;
 
-                if (ch === 'E') {
-                  var gateSpr = hasMore
-                    ? scene.add.sprite(pos.x, pos.y - 6, 'dokkaebi_more_sheet', 7).setDisplaySize(Math.min(116, cellW - 6), Math.min(92, cellH - 2))
-                    : scene.add.rectangle(pos.x, pos.y, 72, 62, 0xfbbf24, 0.9);
-                  scene.modeContainer.add(gateSpr);
-                  scene.tweens.add({ targets: gateSpr, scaleX: gateSpr.scaleX * 1.05, scaleY: gateSpr.scaleY * 1.05, duration: 760, yoyo: true, repeat: -1 });
-                } else if (ch === 'T' || ch === 'G') {
-                  var trapSpr = ch === 'T'
-                    ? (hasMore ? scene.add.sprite(pos.x, pos.y - 4, 'dokkaebi_more_sheet', 6).setDisplaySize(54, 54).setAlpha(0.75) : scene.add.circle(pos.x, pos.y, 20, 0xef4444, 0.85))
-                    : scene.add.sprite(pos.x, pos.y - 4, 'boo_ghost_creep_clean').setDisplaySize(52, 52).setAlpha(0.55);
-                  scene.modeContainer.add(trapSpr);
-                  trapNodes[key] = trapSpr;
-                } else if (ch === 'B') {
-                  var pouchSpr = hasMore
-                    ? scene.add.sprite(pos.x, pos.y - 4, 'dokkaebi_more_sheet', 14).setDisplaySize(60, 60)
-                    : scene.add.circle(pos.x, pos.y, 22, 0xfbbf24, 0.9);
-                  scene.modeContainer.add(pouchSpr);
-                  scene.tweens.add({ targets: pouchSpr, y: pos.y - 10, duration: 640, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-                  bonusNodes[key] = pouchSpr;
-                }
+              if (cell.ch === 'E') {
+                var gateSz = Math.round(cellSize * 0.78);
+                var gateSpr = hasMore
+                  ? scene.add.sprite(pos.x, pos.y - 2, 'dokkaebi_more_sheet', 7).setDisplaySize(gateSz, gateSz)
+                  : scene.add.rectangle(pos.x, pos.y, gateSz * 0.8, gateSz * 0.8, 0xfbbf24, 0.9);
+                scene.modeContainer.add(gateSpr);
+                scene.tweens.add({ targets: gateSpr, scaleX: gateSpr.scaleX * 1.06, scaleY: gateSpr.scaleY * 1.06, duration: 760, yoyo: true, repeat: -1 });
+              } else if (cell.ch === 'T' || cell.ch === 'G') {
+                var trapSz = Math.round(cellSize * 0.54);
+                var trapSpr = cell.ch === 'T'
+                  ? (hasMore ? scene.add.sprite(pos.x, pos.y, 'dokkaebi_more_sheet', 6).setDisplaySize(trapSz, trapSz).setAlpha(0.82) : scene.add.circle(pos.x, pos.y, 20, 0xef4444, 0.85))
+                  : scene.add.sprite(pos.x, pos.y, 'boo_ghost_creep_clean').setDisplaySize(trapSz, trapSz).setAlpha(0.72);
+                scene.modeContainer.add(trapSpr);
+                trapNodes[key] = trapSpr;
+              } else if (cell.ch === 'B') {
+                var pouchSz = Math.round(cellSize * 0.58);
+                var pouchSpr = hasMore
+                  ? scene.add.sprite(pos.x, pos.y, 'dokkaebi_more_sheet', 14).setDisplaySize(pouchSz, pouchSz)
+                  : scene.add.circle(pos.x, pos.y, 22, 0xfbbf24, 0.9);
+                scene.modeContainer.add(pouchSpr);
+                scene.tweens.add({ targets: pouchSpr, y: pos.y - 6, duration: 640, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+                bonusNodes[key] = pouchSpr;
               }
 
-              (function (tc, tr, tch, tPos) {
-                var hit = scene.add.rectangle(tPos.x, tPos.y, cellW, cellH, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+              (function (tc, tr, tPos) {
+                var hit = scene.add.rectangle(tPos.x, tPos.y, cellSize, cellSize, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
                 scene.modeContainer.add(hit);
                 hit.on('pointerdown', function (p, lx, ly, ev) {
                   if (ev && ev.stopPropagation) ev.stopPropagation();
                   isDraggingPath = true;
-                  tryMoveTo(tc, tr);
+                  handleCellTap(tc, tr);
                 });
-              })(c, r, ch, pos);
+              })(c, r, pos);
             }
           }
 
@@ -10282,21 +10641,22 @@
           var levelCleared = false;
           var isDraggingPath = false;
           var lastStepAt = scene.time.now;
+          var pendingStepQueue = [];
 
           var sCenter = cellCenter(startPos.x, startPos.y);
           var carFrame = variantFrameMap[appState ? appState.selectedCarVariant : 'red_sport'] || 0;
-          var carSz = Math.min(82, cellH - 12);
-          var runnerCar = scene.add.sprite(sCenter.x, sCenter.y - 2, 'cars_sheet', carFrame).setDisplaySize(carSz, carSz).setDepth(36);
+          var carSz = Math.round(cellSize * 0.72);
+          var runnerCar = scene.add.sprite(sCenter.x, sCenter.y, 'cars_sheet', carFrame).setDisplaySize(carSz, carSz).setDepth(36);
           scene.foregroundFxContainer.add(runnerCar);
 
-          var guideFlame = scene.add.sprite(sCenter.x, sCenter.y - 34, 'dokkaebi_flame_clean').setDisplaySize(48, 48).setDepth(40).setVisible(false);
+          var guideFlame = scene.add.sprite(sCenter.x, sCenter.y - 26, 'dokkaebi_flame_clean').setDisplaySize(46, 46).setDepth(40).setVisible(false);
           scene.foregroundFxContainer.add(guideFlame);
 
           var patrolKing = null;
           if (level >= 4) {
-            patrolKing = scene.add.sprite(56, 400, 'dokkaebi_king_clean').setDisplaySize(86, 86).setDepth(38);
+            patrolKing = scene.add.sprite(56, 396, 'dokkaebi_king_clean').setDisplaySize(82, 82).setDepth(38);
             scene.foregroundFxContainer.add(patrolKing);
-            scene.tweens.add({ targets: patrolKing, y: { from: 400, to: 170 }, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+            scene.tweens.add({ targets: patrolKing, y: { from: 396, to: 168 }, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
           }
 
           var hintBtnWrap = scene.add.container(58, 482);
@@ -10308,35 +10668,35 @@
           scene.foregroundFxContainer.add(hintBtnWrap);
 
           function updateReachableHighlights() {
-            var keys = Object.keys(highlightRects);
+            var keys = Object.keys(highlightNodes);
             for (var i = 0; i < keys.length; i++) {
-              highlightRects[keys[i]].setVisible(false);
+              highlightNodes[keys[i]].setVisible(false);
             }
             var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
             for (var d = 0; d < dirs.length; d++) {
               var nx = curPos.x + dirs[d][0];
               var ny = curPos.y + dirs[d][1];
               var nKey = nx + ',' + ny;
-              if (highlightRects[nKey] && cellMap[nKey] !== '#') {
-                highlightRects[nKey].setVisible(true);
+              if (highlightNodes[nKey] && canStep(maze, curPos.x, curPos.y, nx, ny)) {
+                highlightNodes[nKey].setVisible(true);
               }
             }
           }
 
           function showBlueFlameHint() {
             if (cleanedUp || levelCleared) return;
-            var nextStep = computeNextHintStep(grid, curPos.x, curPos.y, endPos.x, endPos.y);
+            var nextStep = computeNextHintStep(maze, curPos.x, curPos.y, endPos.x, endPos.y);
             if (!nextStep) return;
             var np = cellCenter(nextStep.x, nextStep.y);
             var cp = cellCenter(curPos.x, curPos.y);
-            guideFlame.setVisible(true).setAlpha(1).setPosition(cp.x, cp.y - 18);
+            guideFlame.setVisible(true).setAlpha(1).setPosition(cp.x, cp.y - 14);
             scene.tweens.killTweensOf(guideFlame);
             if (Audio && Audio.playSpiritBell) Audio.playSpiritBell();
             scene.tweens.add({
               targets: guideFlame,
               x: np.x,
-              y: np.y - 12,
-              duration: 520,
+              y: np.y - 10,
+              duration: 500,
               ease: 'Cubic.easeOut',
               onComplete: function () {
                 scene.tweens.add({ targets: guideFlame, alpha: 0.35, duration: 480, yoyo: true, repeat: 2 });
@@ -10350,44 +10710,86 @@
             showBilingualToast('FOLLOW FLAME!', '푸른 도깨비불이 다음 길로 슝!');
           });
 
+          // Allow tapping an adjacent square OR any square along a straight open hallway!
+          function handleCellTap(tx, ty) {
+            if (cleanedUp || levelCleared) return;
+            if (tx === curPos.x && ty === curPos.y) return;
+            var dist = Math.abs(tx - curPos.x) + Math.abs(ty - curPos.y);
+            if (dist === 1) {
+              pendingStepQueue = [];
+              tryMoveTo(tx, ty);
+              return;
+            }
+            if ((tx === curPos.x || ty === curPos.y) && !moving) {
+              var sx = tx === curPos.x ? 0 : (tx > curPos.x ? 1 : -1);
+              var sy = ty === curPos.y ? 0 : (ty > curPos.y ? 1 : -1);
+              var path = [];
+              var px = curPos.x;
+              var py = curPos.y;
+              var clearLine = true;
+              while (px !== tx || py !== ty) {
+                var nx = px + sx;
+                var ny = py + sy;
+                if (!canStep(maze, px, py, nx, ny)) {
+                  clearLine = false;
+                  break;
+                }
+                path.push({ x: nx, y: ny });
+                px = nx;
+                py = ny;
+              }
+              if (clearLine && path.length > 0) {
+                pendingStepQueue = path.slice(1);
+                tryMoveTo(path[0].x, path[0].y);
+                return;
+              }
+            }
+            tryMoveTo(tx, ty);
+          }
+
           function tryMoveTo(tx, ty) {
             if (cleanedUp || moving || levelCleared) return;
             if (tx === curPos.x && ty === curPos.y) return;
             var dist = Math.abs(tx - curPos.x) + Math.abs(ty - curPos.y);
-            var tKey = tx + ',' + ty;
-            var ch = cellMap[tKey];
-            if (dist !== 1 || !ch || ch === '#') {
+            if (dist !== 1 || !canStep(maze, curPos.x, curPos.y, tx, ty)) {
+              pendingStepQueue = [];
               if (Audio && Audio.playPop) Audio.playPop();
               var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
               for (var d = 0; d < dirs.length; d++) {
-                var hl = highlightRects[(curPos.x + dirs[d][0]) + ',' + (curPos.y + dirs[d][1])];
-                if (hl) {
+                var nx = curPos.x + dirs[d][0];
+                var ny = curPos.y + dirs[d][1];
+                var hl = highlightNodes[nx + ',' + ny];
+                if (hl && canStep(maze, curPos.x, curPos.y, nx, ny)) {
                   scene.tweens.killTweensOf(hl);
                   hl.setAlpha(1);
-                  scene.tweens.add({ targets: hl, alpha: { from: 1, to: 0.3 }, duration: 220, yoyo: true, repeat: 1 });
+                  scene.tweens.add({ targets: hl, alpha: { from: 1, to: 0.35 }, duration: 220, yoyo: true, repeat: 1 });
                 }
               }
-              showBilingualToast('STEP NEXT DOOR!', '파란 불이 켜진 바로 옆 칸으로 가봐요!');
+              showBilingualToast('FOLLOW THE PATH!', '벽이 막혀있어요! 열린 길로 가봐요!');
               return;
             }
 
             var prevX = curPos.x;
             var prevY = curPos.y;
+            var prevCenter = cellCenter(prevX, prevY);
             var dest = cellCenter(tx, ty);
+            var ch = maze.cells[ty][tx].ch;
+            var tKey = tx + ',' + ty;
             moving = true;
             lastStepAt = scene.time.now;
             guideFlame.setVisible(false);
-            runnerCar.setFlipX(tx > prevX);
+            if (tx !== prevX) runnerCar.setFlipX(tx > prevX);
             if (Audio && Audio.playTiptoeStep) Audio.playTiptoeStep();
 
             scene.tweens.add({
               targets: runnerCar,
               x: dest.x,
-              y: dest.y - 2,
-              duration: 210,
+              y: dest.y,
+              duration: 185,
               ease: 'Cubic.easeOut',
               onComplete: function () {
                 if (ch === 'T' || ch === 'G') {
+                  pendingStepQueue = [];
                   if (Audio) {
                     Audio.playThunderBoo();
                     Audio.playGiggle();
@@ -10395,21 +10797,22 @@
                   var tNode = trapNodes[tKey];
                   if (tNode) {
                     tNode.setAlpha(1);
-                    scene.tweens.add({ targets: tNode, scaleX: tNode.scaleX * 1.35, scaleY: tNode.scaleY * 1.35, duration: 180, yoyo: true });
+                    scene.tweens.add({ targets: tNode, scaleX: tNode.scaleX * 1.32, scaleY: tNode.scaleY * 1.32, duration: 180, yoyo: true });
                   }
-                  showBilingualToast('BOO! DEAD END!', '까꿍! 여기는 막혔지롱~ 다른 길로 가봐요!');
-                  var back = cellCenter(prevX, prevY);
+                  showBilingualToast('BOO! DEAD END!', '까꿍! 막다른 길이지롱~ 돌아서 가봐요!');
                   scene.tweens.add({
                     targets: runnerCar,
-                    x: back.x,
-                    y: back.y - 2,
-                    duration: 280,
+                    x: prevCenter.x,
+                    y: prevCenter.y,
+                    duration: 240,
                     ease: 'Back.easeOut',
                     onComplete: function () { moving = false; }
                   });
                   return;
                 }
 
+                trailSegments.push({ x1: prevCenter.x, y1: prevCenter.y, x2: dest.x, y2: dest.y });
+                redrawTrail();
                 curPos.x = tx;
                 curPos.y = ty;
                 moving = false;
@@ -10419,15 +10822,16 @@
                   bonusCollected[tKey] = true;
                   var bNode = bonusNodes[tKey];
                   if (bNode) {
-                    scene.tweens.add({ targets: bNode, scale: 0, alpha: 0, duration: 280, onComplete: function () { bNode.destroy(); } });
+                    scene.tweens.add({ targets: bNode, scale: 0, alpha: 0, duration: 260, onComplete: function () { bNode.destroy(); } });
                   }
                   if (Audio && Audio.playChestOpen) Audio.playChestOpen();
                   scene.spawnStarburst(dest.x, dest.y, 12);
                   if (Types) dispatchAction({ type: Types.ACTIONS.TAP_CHARACTER, characterId: 'vroomy' }, { silent: true });
-                  showBilingualToast('TREASURE BONUS!', '우와! 숨은 황금 복주머니를 찾았어요!');
+                  showBilingualToast('TREASURE BONUS!', '우와! 미로 속 황금 복주머니를 찾았어요!');
                 }
 
                 if (ch === 'E') {
+                  pendingStepQueue = [];
                   levelCleared = true;
                   if (Audio) {
                     Audio.playFanfare();
@@ -10446,6 +10850,12 @@
                   if (Types) dispatchAction({ type: Types.ACTIONS.OPEN_GIFT_STICKER, stickerId: 'sticker_red_trick_flame' }, { silent: true });
                   level = level >= 4 ? 1 : (level + 1);
                   later(1650, startMazeLevel);
+                  return;
+                }
+
+                if (pendingStepQueue.length > 0) {
+                  var nextQ = pendingStepQueue.shift();
+                  tryMoveTo(nextQ.x, nextQ.y);
                 }
               }
             });
@@ -10453,10 +10863,11 @@
 
           var onMove = function (pointer) {
             if (!isDraggingPath || !pointer.isDown || moving || levelCleared) return;
-            var tc = Math.floor((pointer.x - originX) / cellW);
-            var tr = Math.floor((pointer.y - originY) / cellH);
+            var tc = Math.floor((pointer.x - originX) / cellSize);
+            var tr = Math.floor((pointer.y - originY) / cellSize);
             if (tc >= 0 && tc < cols && tr >= 0 && tr < rows) {
               if (Math.abs(tc - curPos.x) + Math.abs(tr - curPos.y) === 1) {
+                pendingStepQueue = [];
                 tryMoveTo(tc, tr);
               }
             }
@@ -10469,7 +10880,7 @@
 
           scene.activeSpookyTick = function (time) {
             if (cleanedUp || levelCleared || moving) return;
-            if (time - lastStepAt > 4000) {
+            if (time - lastStepAt > 4500) {
               lastStepAt = time;
               showBlueFlameHint();
             }
@@ -10477,7 +10888,7 @@
 
           updateReachableHighlights();
           showBlueFlameHint();
-          if (Audio) Audio.speakBilingual('Moonlit Maze!', '푸른 불이 켜진 돌다리를 따라 대문까지 달려봐!');
+          if (Audio) Audio.speakBilingual('Moonlit Maze!', '열린 미로 길을 따라 한옥 대문까지 달려봐!');
         }
 
         startMazeLevel();
